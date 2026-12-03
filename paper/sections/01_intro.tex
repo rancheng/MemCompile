@@ -1,0 +1,91 @@
+\section{Introduction}
+\label{sec:intro}
+
+A language agent can preserve the exact observation that settles a future question and still answer it incorrectly.
+Consider a concrete episode from our ServiceNow archive~\citep{drouin2024workarena}: during an earlier session, an agent opens a \texttt{Report} record page (\texttt{sys\_report.do}) whose accessibility tree spans over $24{,}000$ characters.
+Deep past character $6{,}000$, under the heading \texttt{Related Links}, sits a single link: \texttt{Launch Dependency Assessment}.
+Days later, a user asks: \emph{``On a Report record page, what is the only entry under Related Links?''}
+A lossy prose summary written at the time of the original task omits that unremarkable link before the question is ever known.
+Standard per-state RAG (\texttt{axtree[:6000]}) silently truncates the page before \texttt{Related Links} appears, making the answer invisible to BM25, dense embeddings, and rerankers alike.
+Meanwhile, feeding the raw $36{,}000$-character DOM into a compact 4B reader retains the link verbatim, yet drowns it in navigation chrome and empty wrappers until the model guesses or falsely abstains~\citep{liu2024lost}.
+All three failures produce the same wrong answer, yet they stem from three distinct mechanisms: \emph{retention}, \emph{accessibility}, and \emph{usability}.
+
+This distinction reframes how we should evaluate and build agent memory~\citep{packer2023memgpt,wu2025longmemeval,martin2026components}.
+Real software agents operating across enterprise portals~\citep{drouin2024workarena} and web applications~\citep{zhou2024webarena} rapidly accumulate tens of megabytes of deeply nested, highly redundant logs ($79.5$\,MB across $3{,}358$ states in Enterprise; $65.8$\,MB across $1{,}737$ states in WebArena, with individual states reaching $322.5$\,k characters).
+Crucially, the question is not merely whether an archive \emph{contains} a fact, but whether a specific reader, under a bounded online token budget, can recover and reason over it.
+
+\paragraph{Why Existing Intuitions Break.}
+Through a pre-registered, zero-leakage multi-backbone study ($>6{,}500$ evaluated runs on \lme{} Small: $n{=}422$ total, $n{=}120$ development, $n{=}302$ untouched confirmatory holdout, $n{=}210$ zero-judge deterministic items), we find that three widely held intuitions about agent memory break down in practice:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{``Keeping raw logs lets an agent look up anything.''} This holds on frontier \texttt{gpt-6.2-sol} ($4{,}220$ frozen runs), where zero-write raw archive navigation (\texttt{raw\_agent\_no\_memory}) reaches $86.8\%$ on Locked-302 ($+31.1\pp$ over hybrid-rerank RAG at $55.6\%$, $p{=}7.24\times 10^{-21}$). On open-weight \texttt{Qwen/Qwen3-4B-Instruct-2507}~\citep{qwen2025qwen3}, however, the exact same raw-archive agent \emph{collapses} to $21.2\%$ $\allacc$ ($30.0\%$ $\detacc$) while consuming $19{,}239$ prompt tokens/question. Reader identity reverses which representation wins---an \textbf{empirical capacity--memory crossover} (Figure~\ref{fig:crossover}).
+  \item \textbf{``Writing prose summaries or notes turns logs into usable memory.''} Free-form prose consolidation decides what survives before future queries are known. On \texttt{gpt-6.2-sol}, flat prose consolidation (\texttt{ram\_flat\_consolidated}) drops to $49.3\%$ ($-36.8\pp$ below recursive lossless access, $p{=}8.42\times 10^{-28}$). On \texttt{Qwen3-4B}, prior prose recursive memory (\texttt{v2\_prose\_recursive}, $26.2\%$), compiled hooks (\texttt{v4\_det\_only}, $27.7\%$), depth-2 agentic consolidation (\texttt{arwc\_recursive\_d2}, $27.7\%$), and even frontier-authored hooks read by 4B (\texttt{v4\_recursive\_frontier}, $25.5\%$ $\detacc$) \emph{all} stalled at $22.4\%$--$28.6\%$ enterprise $\detacc$ because they remained coupled to truncated \texttt{raw\_index[:6000]} ($93.9\%$ Enterprise / $90.4\%$ Web states exceed 6,000 chars) and noisy $26$\,k--$36$\,k DOM packets.
+  \item \textbf{``Adding a verification pass catches errors and improves reliability.''} On \texttt{gpt-6.2-sol}, enabling a post-hoc verbal verifier (\texttt{ram\_recursive\_full}, $81.1\%$) \emph{degraded} locked accuracy by $-5.0\pp$ ($p{=}0.0107$) vs.\ the identical reader without verifier ($86.1\%$); a controlled $2\times 2$ causal replay proved that injecting verifier prose into the answerer overrides grounded raw observations ($5/5 \to 2/5$). On \texttt{Qwen3-4B}, letting a verifier hard-prune Step-0 units dropped \texttt{dev60} $\detacc$ by $-7.0\pp$ via false deletions.
+\end{enumerate}
+
+\paragraph{Our Solution: \mc{} (Lossless Write-Time Compilation + Prose-Isolated Additive Verification).}
+Rather than asking a model to summarize logs into lossy prose, \mcv{} treats agent memory as a \textbf{compiler} that retains the full raw archive alongside a denoised, losslessly indexed multi-view representation (Figure~\ref{fig:arch}):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Deterministic Bigram-Complete Atomic Compilation (0 offline LLM calls):} Denoises \emph{all} lines $1\dots N$ of every state, enforces a per-route \emph{bigram-completeness invariant} (Theorem~\ref{thm:bigram}) guaranteeing zero loss of unique denoised lines or adjacent sibling pairs under arbitrary single-line/banner phase shifts while eliminating $81.0\%$--$86.4\%$ of redundant chunks, and compiles verbatim \texttt{diff\_unit}s, interactive control \texttt{edge\_unit}s, multi-visit \texttt{schema\_unit}s, and \texttt{proc\_unit}s---shrinking storage to $16.9\%$--$29.4\%$ of raw in $<8$\,s on CPU.
+  \item \textbf{Dual-Axis Offline Compute-for-Context Compilation:} \emph{Axis~1 (Semantic Surface Anchoring)} compiles canonical page names, entities, and UI capabilities per unique route ($287$ Enterprise / $154$ Web) and prepends them as lossless retrieval prefixes without altering a single verbatim DOM line. \emph{Axis~2 (2-Pass Recursive Playbooks \& SOPs)} uses corpus IDF-rarity ($\mathrm{df}\le 15\%$) to separate trajectory-specific KB/SOP documents from global site chrome, compiles Pass-1 playbooks ($100/100$ per domain), and clusters multi-episode runs (contrasting successes vs.\ failures) into canonical Pass-2 SOPs and cross-workflow matrices.
+  \item \textbf{Stratified 4-Channel Retrieval \& Prose-Isolated Additive Verify-and-Augment:} Prevents verbose diff prose from drowning UI, schema, and SOP channels. An optional in-loop verifier checks operand obligations and issues surgical gap-fills (\texttt{search\_units}, \texttt{get\_surface\_units}, \texttt{grep\_archive}, \texttt{find\_between}) while \emph{promoting rather than hard-dropping} Step-0 evidence and strictly excluding verifier prose from the final answerer (Proposition~\ref{prop:isolation}).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.96\textwidth,
+    height=4.7cm,
+    bar width=11pt,
+    ymin=0, ymax=100,
+    ylabel={Locked-302 Accuracy (\%)},
+    symbolic x coords={Raw Agent, Prose RAM, Hybrid RAG, CoT RAG, MemCompile-1c, MemCompile-Ver},
+    xtick=data,
+    x tick label style={font=\scriptsize, rotate=10, anchor=east},
+    ytick={0,20,40,60,80,100},
+    ymajorgrids=true,
+    grid style=dashed,
+    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+    nodes near coords,
+    every node near coord/.append style={font=\tiny, yshift=1pt},
+]
+\addplot[fill=blue!65!black, draw=blue!80!black] coordinates {
+    (Raw Agent, 86.8)
+    (Prose RAM, 86.1)
+    (Hybrid RAG, 55.6)
+    (CoT RAG, 0)
+    (MemCompile-1c, 0)
+    (MemCompile-Ver, 0)
+};
+\addplot[fill=teal!65!white, draw=teal!80!black] coordinates {
+    (Raw Agent, 21.2)
+    (Prose RAM, 26.2)
+    (Hybrid RAG, 26.8)
+    (CoT RAG, 42.7)
+    (MemCompile-1c, 51.0)
+    (MemCompile-Ver, 52.3)
+};
+\addplot[fill=orange!75!white, draw=orange!80!black] coordinates {
+    (Raw Agent, 30.0)
+    (Prose RAM, 32.9)
+    (Hybrid RAG, 34.8)
+    (CoT RAG, 37.6)
+    (MemCompile-1c, 50.0)
+    (MemCompile-Ver, 49.5)
+};
+\legend{{Frontier \texttt{gpt-6.2-sol} (ALL, $n{=}302$)}, {\texttt{Qwen3-4B} (ALL, $n{=}302$)}, {\texttt{Qwen3-4B} (Zero-Judge DET, $n{=}210$)}}
+\end{axis}
+\end{tikzpicture}
+\vspace{-4pt}
+\caption{\textbf{An Empirical Capacity--Memory Crossover on Untouched \lme{} Locked-302.} For frontier \texttt{gpt-6.2-sol}, raw archive navigation dominates ($86.8\%$, $+31.1\pp$ vs.\ hybrid RAG). For open-weight \texttt{Qwen3-4B}, raw navigation collapses ($21.2\%$ ALL / $30.0\%$ DET), whereas 1-call \mcv{} reaches \textbf{50.0\% zero-judge DET / 51.0\% ALL} at $2.6\times$ fewer online prompt tokens than hybrid RAG, and \textbf{52.3\% ALL} with Additive Verify-and-Augment. (Zero bars denote arms not run on frontier.)}
+\label{fig:crossover}
+\end{figure}
+
+\paragraph{Summary of Contributions.}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Empirical Capacity--Memory Crossover \& Verifier Contamination Proof:} Over $6{,}500$ pre-registered, frozen runs across \texttt{gpt-6.2-sol} and \texttt{Qwen3-4B} demonstrating opposite representation rankings across readers, plus a $2\times 2$ causal replay proving post-hoc verifier prose contamination ($-5.0\pp$, $p{=}0.0107$).
+  \item \textbf{Lossless Compilation \& Isolation Framework (\mc{}):} Per-route bigram-complete phase-shift-invariant compilation (Theorem~\ref{thm:bigram}), dual-axis semantic/procedural offline compilation, 4-channel stratified retrieval, and prose-isolated Additive Verify-and-Augment (Proposition~\ref{prop:isolation}).
+  \item \textbf{Decisive Confirmatory SOTA on Untouched Locked-302:} On \texttt{Qwen3-4B}, \mcv{} beats every RAG, prose memory, and raw-agent baseline across both domains simultaneously ($+12.4\pp$--$+20.0\pp$ zero-judge $\detacc$, $p \le 2.55\times 10^{-3}$; $+8.3\pp$--$+31.1\pp$ $\allacc$, $p \le 0.0154$) while cutting online prompt tokens by $55.8\%$--$61.7\%$.
+  \item \textbf{Open-Source Ecosystem Release \& Candid Post-Mortem:} Standalone plug-and-play library (\texttt{memcompile}), Hugging Face interactive demo, frozen SHA-256 manifests, 77 unit tests, a 7-phase chronological trajectory report (Appendix~\ref{app:trajectory}), and 10 quantified pitfalls (Appendix~\ref{app:pitfalls}).
+\end{enumerate}

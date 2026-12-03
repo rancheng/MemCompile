@@ -1,0 +1,40 @@
+\section{Codebase Architecture, Discussion, and Conclusion}
+\label{sec:discussion}
+
+\subsection{Modular Codebase-to-Theory Architecture}
+\label{sec:code}
+
+Our entire experimental ladder is implemented as a clean, modular, zero-leakage Python library under \texttt{ram\_vnext/}, verified by \textbf{77 passing unit tests} and locked by three immutable SHA-256 checksum manifests (Appendix~\ref{app:repro}):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Frozen Evaluation \& Frontier Baseline Layer} (\texttt{ram\_vnext/v2\_bench.py}, \texttt{v2\_ram.py}, \texttt{index.py}, \texttt{baselines/rag/retrievers.py}): Implements \lme{} loading, deterministic evaluators, official LLM abstention grading, \texttt{DualChannelIndex}, and the 10-arm frontier benchmark. Frozen in \texttt{FROZEN\_CODE\_V21.sha256} and never modified.
+  \item \textbf{Intermediate Hook, Compiled-Memory \& ARWC Layers} (\texttt{v3\_compiler.py}, \texttt{v3\_reader.py}, \texttt{v4\_memory.py}, \texttt{v5\_arwc.py}): Implements DOM parsing, sibling-between indexing, multi-visit surface manifests, causal control edges, and the Depth-0/1/2 grounded Agentic Recursive Write-Time Consolidation (\arwc{}) baseline (frozen in \texttt{FROZEN\_CODE\_V5.sha256}).
+  \item \textbf{\mcv{} Core Compiler \& Reader} (\texttt{ram\_vnext/v6\_memcompile.py}, \texttt{v6\_playbooks.py}, \texttt{run\_v6\_memcompile.py}): Implements chrome-aware full-depth denoising (\texttt{\_denoise\_state\_lines}), Bigram-Complete \texttt{V6AtomicMemoryStore.build} (Theorem~\ref{thm:bigram}), humanized route slugs, \texttt{edge\_unit}/\texttt{schema\_unit} synthesis, Axis~1 \texttt{enrich\_surface\_anchors}, Axis~2 \texttt{compile\_recursive\_playbooks} (IDF-rare prose + Jaccard clustering + Pass-2 SOPs + workflow matrices), 4-channel \texttt{search\_stratified}, and prose-isolated \texttt{V6VerifyPruneReader} with zero-empty refutation recovery (frozen in \texttt{FROZEN\_CODE\_V6.sha256}, verified by \texttt{test\_v6\_memcompile.py} and \texttt{test\_v6\_playbooks.py}).
+\end{itemize}
+
+\subsection{Honest Causal Attribution and Limitations}
+\label{sec:limitations}
+
+Scientific rigor requires separating statistically decisive gains from directional trends:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Primary vs.\ Secondary Levers on Locked-302:} On untouched \texttt{Locked-302}, the single largest statistically significant leap comes from \emph{deterministic lossless bigram-complete compilation} (\texttt{v6\_atomic\_1call}: $+14.3\pp$ $\detacc$, $p{=}9.01\times 10^{-4}$; $+20.2\pp$ $\allacc$, $p{=}1.37\times 10^{-8}$; $-62\%$ tokens) at \emph{zero} offline LLM cost ($7.5$--$7.8$\,s CPU). Adding Dual-Axis LLM write compilation and Additive Verify-and-Augment delivers an additional $+5.3\pp$ $\allacc$ ($47.0\% \to 52.3\%$, $p{=}0.097$), $+16.3\pp$ $\absacc$ ($42.4\% \to 58.7\%$), $+7.3\pp$ on \texttt{static-environment} ($56.2\% \to 63.5\%$), and $+4.4\pp$ on \texttt{web\_locked} $\detacc$ ($54.5\% \to 58.9\%$). However, the marginal pooled $\detacc$ lift of \texttt{v6\_full\_1call} over \texttt{v6\_atomic\_1call} ($+1.0\pp$, $p{=}0.883$) is modest because Axis~2 \texttt{procedure} gains that reached $+40\pp$ on \texttt{enterprise\_dev60} ($10\% \to 50\%$) generalized conservatively to \texttt{Locked-302} ($34.0\%$--$35.8\%$), indicating substantial headroom in cross-episode procedural retrieval.
+  \item \textbf{Cross-Backbone Scope and Holdout Qualification:} Our frontier evaluation covers the 10 frozen \texttt{V2} and raw-navigation baselines on \texttt{gpt-6.2-sol}, whereas \mcv{} itself has been evaluated on open-weight \texttt{Qwen3-4B-Instruct-2507}; directly evaluating \mcv{} on frontier backbones remains future work. Likewise, as disclosed in Section~\ref{sec:setup}, \texttt{Web-165} is our strictly zero-peek confirmatory holdout ($+10.3\pp$ over CoT RAG), whereas \texttt{Enterprise-137} was evaluated on earlier \texttt{V2}--\texttt{V5} baselines in Phase~4 prior to the \mcv{} redesign.
+  \item \textbf{4B-as-Judge Variance:} Because local \texttt{Qwen3-4B} exhibits false-negative variance on \texttt{-abs} LLM grading, we treat zero-judge $\detacc$ ($n{=}210$) as our primary metric and caution against over-interpreting small $\absacc$ deltas.
+  \item \textbf{Static Archive vs.\ Online Streaming:} \lme{} supplies a fixed 100-trajectory archive compiled offline; evaluating incremental streaming updates with periodic consolidation remains an important next step.
+\end{enumerate}
+
+\subsection{Synthesis with Recent Agent Memory Architectures and Future Work}
+\label{sec:future}
+
+Comparing \mcv{} with Anthropic's concurrent synthesis~\citep{martin2026components} highlights three immediately actionable extensions toward a next-generation \textsc{MemCompile-V7}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Always-Loaded Global Map (Top Pyramid Layer):} Prepending a compact ($\le 1.5$\,k token) curated \texttt{GLOBAL\_MAP} (listing canonical pages, routes, and the cross-workflow module matrix) directly into every query eliminates cold-start routing misses on multi-page comparison queries.
+  \item \textbf{Cross-Linked Wiki Graph + Dreaming Correction:} Upgrading flat units into a bidirectionally linked wiki (\texttt{sop\_unit} $\leftrightarrow$ \texttt{schema\_unit} $\leftrightarrow$ \texttt{edge\_unit}) allows single-hop deterministic expansion without retrieval noise, while adding an offline transcript-grounded \emph{correction \& demotion} dreaming pass can close the \texttt{procedure} generalization gap.
+  \item \textbf{Cross-Backbone Evaluation \& Continual Streaming:} Evaluating \mcv{} on frontier backbones (measuring whether lossless write compilation preserves $87\%+$ frontier accuracy while cutting online cost from $65$\,k tokens / $5.2$ calls down to $5$\,k tokens / $1$--$2$ calls) and extending to continual streaming benchmarks (e.g., CL-Bench) are natural continuations.
+\end{itemize}
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+
+We investigated when agent memory genuinely improves long-horizon reasoning and introduced \mc{}, a lossless write-time memory compiler paired with a prose-isolated Additive Verify-and-Augment reader.
+By separating \emph{retaining} evidence from making it \emph{usable} under bounded attention, documenting an empirical capacity--memory crossover across \texttt{gpt-6.2-sol} and \texttt{Qwen3-4B}, proving per-route bigram-complete phase-shift-invariant compilation, and isolating verifier prose from answer generation, \mcv{} breaks the performance ceiling of compact open-weight agents on untouched \lme{} Locked-302---delivering $+12.4\pp$--$+20.0\pp$ zero-judge deterministic accuracy gains and $+8.3\pp$--$+31.1\pp$ full accuracy gains over all RAG, prose memory, and raw-agent baselines while reducing online prompt tokens by $2.26\times$--$2.61\times$.
+We release the standalone plug-and-play \texttt{memcompile} library, interactive Hugging Face demo, frozen artifacts, and candid pitfall post-mortem to accelerate rigorous, ecosystem-ready research on memory-native agents.

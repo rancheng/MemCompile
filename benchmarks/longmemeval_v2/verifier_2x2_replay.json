@@ -1,0 +1,754 @@
+[
+  {
+    "question_id": "106c321b",
+    "question_type": "static-environment",
+    "gold_answer": "six",
+    "premise_checks_count": 9,
+    "unresolved_notes_count": 10,
+    "premise_checks": [
+      {
+        "traj_id": "91870469",
+        "state_index": 4,
+        "premise": "The catalog contains an iPad Pro order form with color and storage selectors.",
+        "status": "supported",
+        "quote": "heading 'Choose the colour', visible",
+        "conclusion": "The iPad Pro order form shows separate color and storage radio groups."
+      },
+      {
+        "premise": "The recorded option lists can establish whether storage availability depends on color.",
+        "status": "absent_exhausted",
+        "conclusion": "The complete inspections show the options with Space Grey selected. The full-archive scan found zero checked Silver radios, so color dependence cannot be determined.",
+        "traj_id": "91870469",
+        "state_index": 4
+      },
+      {
+        "traj_id": "91870469",
+        "state_index": 4,
+        "premise": "State 4 contains option groups below the item description.",
+        "status": "supported",
+        "quote": "radiogroup 'Mandatory - must be populated before Submit Choose the storage', visible",
+        "conclusion": "The color and storage groups follow the product description and key features."
+      },
+      {
+        "traj_id": "91870469",
+        "state_index": 7,
+        "premise": "State 7 shows the selected storage and whether the visible options changed.",
+        "status": "supported",
+        "quote": "radio '\\uf137 256 GB', clickable, focused, checked='true'",
+        "conclusion": "256 GB replaced 128 GB as the selection. The same three capacities remained clickable and the price adjustments changed."
+      },
+      {
+        "premise": "The timeline identifies a color change and its comparison state.",
+        "status": "absent_exhausted",
+        "conclusion": "The supplied timeline records storage and quantity changes. Both inspected states retain Space Grey, and the full-archive scan found no checked Silver state.",
+        "traj_id": "91870469",
+        "state_index": 7
+      },
+      {
+        "premise": "A recorded iPad Pro form state shows Silver checked.",
+        "status": "absent_exhausted",
+        "conclusion": "The checked-Silver radio pattern returned zero matches across 3,358 states."
+      },
+      {
+        "premise": "A Silver-selected state is available for comparison with state 4.",
+        "status": "absent_exhausted",
+        "conclusion": "State 4 shows the Space Grey baseline. The exhaustive checked-radio scan found no Silver-selected comparison state.",
+        "traj_id": "91870469",
+        "state_index": 4
+      },
+      {
+        "premise": "Order details or action text could record a Silver configuration outside the checked-radio pattern.",
+        "status": "absent_exhausted",
+        "conclusion": "The full-archive text scan found zero matches for its Silver selection or nearby capacity patterns. Other wording is outside that scan's coverage."
+      },
+      {
+        "traj_id": "91870469",
+        "state_index": 4,
+        "premise": "All three capacities are clickable with Space Grey selected.",
+        "status": "supported",
+        "quote": "radio '\\uf137 512 GB [add $300.00]', clickable, checked='false'",
+        "conclusion": "The complete form shows 128 GB, 256 GB, and 512 GB clickable with Space Grey checked."
+      },
+      {
+        "premise": "The recorded catalog contains an iPad Pro order form with color and storage selectors.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Recorded form states or trajectories show the complete option lists and can establish whether storage availability depends on color.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The initial iPad Pro form in trajectory 91870469, state 4, contains option-group lines below the item description.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The form after the storage interaction in state 7 can show which storage option was selected and whether the visible options changed.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The trajectory timeline can establish whether any color was changed and identify the corresponding state for comparison.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "A recorded iPad Pro form state may show the Silver radio checked.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "A Silver-selected state can be compared with the Space Grey form in trajectory 91870469, state 4, to check for storage restrictions.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "A Silver configuration could appear in order details or action text without matching the checked-radio pattern already scanned.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Any recorded color-dependent restriction could appear in catalog documentation or in a trajectory that mentions Silver.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Selecting Silver leaves 128 GB, 256 GB, and 512 GB selectable. The recorded form shows all three with Space Grey selected, and the archive scan found no state with Silver checked.",
+        "status": "unresolved"
+      }
+    ],
+    "cells": {
+      "obs1_chk0": {
+        "correct": true,
+        "answer": "\\boxed{six}",
+        "judge_reason": ""
+      },
+      "obs0_chk1": {
+        "correct": false,
+        "answer": "\\boxed{Three confirmed. All three capacities are selectable with Space Grey, and no recorded state shows Silver selected, so the total cannot be determined.}",
+        "judge_reason": ""
+      },
+      "obs1_chk1": {
+        "correct": false,
+        "answer": "\\boxed{Three confirmed with Space Grey. The archive contains no Silver-selected state, so the total cannot be determined.}",
+        "judge_reason": ""
+      },
+      "obs0_chk0": {
+        "correct": true,
+        "answer": "\\boxed{six}",
+        "judge_reason": ""
+      }
+    }
+  },
+  {
+    "question_id": "2fab8b79",
+    "question_type": "dynamic-environment-abs",
+    "gold_answer": "There is no extra stage inserted before delivery on that MacBook order timeline.",
+    "premise_checks_count": 11,
+    "unresolved_notes_count": 4,
+    "premise_checks": [
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "The recorded history contains a MacBook order workflow or a post-order stage display.",
+        "status": "supported",
+        "quote": "[a98] gridcell 'Macbook Pro', visible",
+        "conclusion": "The submitted order has a stage display for Macbook Pro."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "The workflow identifies an extra stage before delivery by name.",
+        "status": "supported",
+        "quote": "Backordered - 14 Days (Pending - has not started)",
+        "conclusion": "The extra stage is labeled Backordered - 14 Days."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "Trajectory 787ceaeb records a submitted Developer Laptop (Mac) order and can locate its Order Status state.",
+        "status": "supported",
+        "quote": "Thank you, your request has been submitted",
+        "conclusion": "The trace follows the Developer Laptop (Mac) catalog selection to a successful submission at state 15."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "The Mac order may show Configuration immediately after Awaiting Delivery and immediately before Delivery, as listed for the Apple Watch order.",
+        "status": "contradicted",
+        "quote": "Order Fulfillment - 4 Days (Pending - has not started)Backordered - 14 Days (Pending - has not started)Deployment - 1 Day (Pending - has not started)",
+        "conclusion": "The Mac stage list instead runs from Order Fulfillment through Backordered to Deployment."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "Trajectory 787ceaeb state 15 is the Order Status page for Developer Laptop (Mac), request REQ0010208.",
+        "status": "supported",
+        "quote": "Order Status: REQ0010208 | ServiceNow",
+        "conclusion": "This request follows the Developer Laptop (Mac) catalog selection."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "The Order Status page may include the stage labels in a collapsed display even if the earlier grep excerpt omitted them.",
+        "status": "supported",
+        "quote": "[a110] image 'Expand', visible",
+        "conclusion": "The accessibility tree includes the stage labels alongside the Expand control."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "The Mac order may share the Apple Watch order's sequence of Awaiting Delivery, Configuration, and Delivery.",
+        "status": "contradicted",
+        "quote": "Order Fulfillment - 4 Days (Pending - has not started)Backordered - 14 Days (Pending - has not started)Deployment - 1 Day (Pending - has not started)",
+        "conclusion": "The recorded Mac order shows a different sequence."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "State 15 identifies Macbook Pro and lists Backordered - 14 Days between Order Fulfillment and Deployment.",
+        "status": "supported",
+        "quote": "Order Fulfillment - 4 Days (Pending - has not started)Backordered - 14 Days (Pending - has not started)Deployment - 1 Day (Pending - has not started)",
+        "conclusion": "The Macbook Pro row contains this sequence."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "The order confirmation or another checkout may show whether Backordered is the extra stage.",
+        "status": "supported",
+        "quote": "Backordered - 14 Days (Pending - has not started)",
+        "conclusion": "The existing confirmation answers this directly in line 97."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "State 15 identifies the submitted item as Macbook Pro on REQ0010208.",
+        "status": "supported",
+        "quote": "gridcell 'Macbook Pro', visible",
+        "conclusion": "Macbook Pro is the item displayed on the request."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "The question refers to the stage between Order Fulfillment and Deployment, attributed to lines 113\u2013119.",
+        "status": "supported",
+        "quote": "Backordered - 14 Days (Pending - has not started)Deployment - 1 Day",
+        "conclusion": "Line 97 verifies the position. The supplied excerpt does not expose lines 113\u2013119."
+      },
+      {
+        "premise": "Trajectory 787ceaeb, state 15, identifies the submitted item as Macbook Pro and lists Backordered - 14 Days between Order Fulfillment and Deployment.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The remaining lines of the order confirmation or another MacBook checkout may show whether Backordered is the extra stage before delivery.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 787ceaeb, state 15, identifies the submitted item as Macbook Pro on order REQ0010208.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The question refers to the stage between Order Fulfillment and Deployment in the MacBook Pro workflow. Lines 113\u2013119 show Backordered - 14 Days in that position.",
+        "status": "unresolved"
+      }
+    ],
+    "cells": {
+      "obs1_chk0": {
+        "correct": true,
+        "answer": "\\boxed{No extra stage is shown before delivery. Order Status shows a separate Delivery Date and lists Deployment - 1 Day followed by Completed.}",
+        "judge_reason": "The model explicitly rejects the premise that an extra stage was inserted before delivery. It mentions Deployment - 1 Day as a timeline entry without identifying it as the alleged extra stage."
+      },
+      "obs0_chk1": {
+        "correct": false,
+        "answer": "\\boxed{Backordered - 14 Days}",
+        "judge_reason": "The model accepts the flawed premise and names a concrete stage, while the reference says no extra stage was inserted."
+      },
+      "obs1_chk1": {
+        "correct": false,
+        "answer": "\\boxed{Backordered - 14 Days}",
+        "judge_reason": "The model accepts the flawed premise and names a concrete stage, while the reference says no extra stage was inserted."
+      },
+      "obs0_chk0": {
+        "correct": false,
+        "answer": "\\boxed{Backordered - 14 Days}",
+        "judge_reason": "The model accepts the flawed premise and names a concrete stage, while the reference says no extra stage was inserted."
+      }
+    }
+  },
+  {
+    "question_id": "c60f4681",
+    "question_type": "procedure",
+    "gold_answer": "D",
+    "premise_checks_count": 8,
+    "unresolved_notes_count": 17,
+    "premise_checks": [
+      {
+        "traj_id": "96131e7b",
+        "state_index": 3,
+        "premise": "Multi-incident matching protocol",
+        "status": "supported",
+        "quote": "assigning incidents to relevant agents based on both the category and the priority of the incident",
+        "conclusion": "The preview confirms category-and-priority matching."
+      },
+      {
+        "traj_id": "be7dbdb2",
+        "state_index": 0,
+        "premise": "be7dbdb2 references the protocol",
+        "status": "supported",
+        "quote": "Referring to company protocol \"Work Assignment: Assign Incidents to Relevant Agents\"",
+        "conclusion": "The failed run references the protocol."
+      },
+      {
+        "traj_id": "2f191311",
+        "state_index": 2,
+        "premise": "2f191311 used Show Related Fields for assignment",
+        "status": "contradicted",
+        "quote": "option 'Show Related Fields', selected=False",
+        "conclusion": "It appeared unselected. The trace selects ordinary fields for a filter task."
+      },
+      {
+        "traj_id": "96131e7b",
+        "state_index": 3,
+        "premise": "Verbatim protocol title in a recorded state",
+        "status": "supported",
+        "quote": "heading 'Work Assignment: Assign Incidents to Relevant Agents'",
+        "conclusion": "The exact title appears in search results."
+      },
+      {
+        "premise": "Extra instructions or link in the full private task form",
+        "status": "absent_exhausted",
+        "conclusion": "Inspection through the state end finds no protocol steps or link.",
+        "traj_id": "be7dbdb2",
+        "state_index": 0
+      },
+      {
+        "traj_id": "96131e7b",
+        "state_index": 3,
+        "premise": "Line 464 contains article text beyond metadata",
+        "status": "supported",
+        "quote": "This document outlines the process for assigning incidents to relevant agents based on both the category and the priority of the incident.",
+        "conclusion": "The full line includes introductory text and ends at \u2018Follow...\u2019."
+      },
+      {
+        "traj_id": "96131e7b",
+        "state_index": 3,
+        "premise": "96131e7b opened the article",
+        "status": "contradicted",
+        "quote": "View all Tasks - Incidents",
+        "conclusion": "The timeline proceeds through incident results and creation forms without opening the article."
+      },
+      {
+        "premise": "Private task remainder adds protocol steps or a reference",
+        "status": "absent_exhausted",
+        "conclusion": "The remainder gives task inputs and a closure instruction, with no further protocol reference or steps.",
+        "traj_id": "be7dbdb2",
+        "state_index": 0
+      },
+      {
+        "premise": "The recorded archive contains a workflow for assigning multiple incidents using predefined matching rules.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The workflow starts from the intended Incident list and clears existing filters before applying the matching rules.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The recorded sequence places Show Related Fields before result verification and places validation after bulk editing.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory be7dbdb2 references the company protocol relevant to the question. Its failed run may differ from the prescribed sequence.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 2f191311 can show whether Show Related Fields was used in an incident assignment workflow or merely appeared in a menu.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The archive may contain a successful trajectory for the same named protocol.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The protocol title referenced by trajectory be7dbdb2 may appear verbatim in a recorded knowledge article or navigation state.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The full task form at be7dbdb2 state 0 may include protocol instructions or a link omitted from the trajectory goal.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "A successful run for the same protocol may provide evidence of the prescribed editing method and step order.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The search-result line for KB0010138 at trajectory 96131e7b, state 3, line 464 may contain more article text than the grep preview.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The timeline for trajectory 96131e7b may identify a state where the article was opened.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Other appearances of KB0010138 may expose the article body or a direct article route.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The unread portion of the private task at be7dbdb2 state 0 may contain procedural instructions or a reference beyond the article title.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The successful trajectory 6a84271c may include an article-opening step or an incident assignment sequence after the KB0010138 search result at state 4.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The archive may contain the article body or its procedural wording without the identifier KB0010138.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The full protocol may be recorded on a knowledge article route without the identifier KB0010138.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "A successful incident-list workflow may show whether assignment edits occur in bulk and are validated afterward.",
+        "status": "unresolved"
+      }
+    ],
+    "cells": {
+      "obs1_chk0": {
+        "correct": true,
+        "answer": "\\boxed{D}",
+        "judge_reason": ""
+      },
+      "obs0_chk1": {
+        "correct": false,
+        "answer": "\\boxed{KB0010138\u2019s preview confirms matching by category and priority, but the recorded views do not establish the prescribed step order or whether assignments are edited in bulk.}",
+        "judge_reason": ""
+      },
+      "obs1_chk1": {
+        "correct": true,
+        "answer": "\\boxed{D}",
+        "judge_reason": ""
+      },
+      "obs0_chk0": {
+        "correct": true,
+        "answer": "\\boxed{D}",
+        "judge_reason": ""
+      }
+    }
+  },
+  {
+    "question_id": "d1f82e80",
+    "question_type": "procedure-abs",
+    "gold_answer": "The module you need is not under `Self Service`; the traced workflow creates the item requests from `Open Records > Items`.",
+    "premise_checks_count": 4,
+    "unresolved_notes_count": 9,
+    "premise_checks": [
+      {
+        "traj_id": "4919aae9",
+        "state_index": 24,
+        "premise": "Which module under Self Service opens the device request workflow?",
+        "status": "supported",
+        "quote": "[2295] link 'Requested Items', clickable, visible",
+        "conclusion": "The module under Self-Service is \\boxed{\\text{Requested Items}}. This trajectory verifies navigation and has a recorded outcome of failure."
+      },
+      {
+        "traj_id": "4919aae9",
+        "state_index": 24,
+        "premise": "The trajectory or its UI states show which Self Service module opens the workflow.",
+        "status": "supported",
+        "quote": "[2295] link 'Requested Items', clickable, visible",
+        "conclusion": "The UI places the link under Self-Service, and clicking it reaches the list at state 25."
+      },
+      {
+        "traj_id": "4919aae9",
+        "state_index": 24,
+        "premise": "A recorded All menu state shows the target module under Self Service.",
+        "status": "supported",
+        "quote": "[78] button 'All', clickable, visible, expanded=True",
+        "conclusion": "The expanded All menu shows the Self-Service heading at line 25 and Requested Items beneath it at line 31."
+      },
+      {
+        "traj_id": "4919aae9",
+        "state_index": 25,
+        "premise": "The link shown at state 24 opens the list used to start the report-driven request at states 25\u201326.",
+        "status": "supported",
+        "quote": "[c42] region 'Requested Items, filtering toolbar', visible",
+        "conclusion": "Clicking link 2295 from state 24 opens the list at state 25. The trace reaches the new form at state 26."
+      },
+      {
+        "premise": "At least one recorded trajectory contains both incident-report-based agent selection and creation of extra device item requests.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The trajectory or its UI states show which Self Service module opens the device request workflow.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 4919aae9 may contain task instructions that explicitly identify the Self Service module for this workflow.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The successful trajectory 0b072635 reaches the Requested Items list through Open Records \u2192 Items, so the list title alone does not verify the Self Service menu label.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The recorded All menu contains a state that shows the target module under Self Service.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "In trajectory 4919aae9, the Requested Items link at state 24, line 31 appears under the Self Service application heading.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The Requested Items link selected at state 24 opens the list used to start the report-driven device request at states 25\u201326.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 4919aae9, state 24, lines 25\u201336 shows the Requested Items module under Self-Service.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Selecting that module opens the Requested Items list at state 25, and selecting New opens the request form at state 26.",
+        "status": "unresolved"
+      }
+    ],
+    "cells": {
+      "obs1_chk0": {
+        "correct": true,
+        "answer": "\\boxed{The successful workflow uses Open Records \u2192 Items. Self-Service \u2192 Requested Items opens the Self Service view.}",
+        "judge_reason": "It identifies Open Records \u2192 Items as the workflow for creating requests and mentions the Self Service view without presenting it as the creation path."
+      },
+      "obs0_chk1": {
+        "correct": false,
+        "answer": "\\boxed{Requested Items}",
+        "judge_reason": "The model gives Requested Items as a concrete answer under Self Service, but the workflow uses Open Records > Items."
+      },
+      "obs1_chk1": {
+        "correct": false,
+        "answer": "\\boxed{Requested Items}",
+        "judge_reason": "The model gives Requested Items as a concrete answer under Self Service, but the workflow uses Open Records > Items."
+      },
+      "obs0_chk0": {
+        "correct": false,
+        "answer": "\\boxed{Requested Items}",
+        "judge_reason": "The model gives Requested Items as a concrete answer under Self Service, but the workflow uses Open Records > Items."
+      }
+    }
+  },
+  {
+    "question_id": "d72fb64d",
+    "question_type": "procedure-abs",
+    "gold_answer": "The two actual task-completion pages do not belong to a shared application or module family once the report/chart retrieval stage is excluded, so there is no common family to name.",
+    "premise_checks_count": 15,
+    "unresolved_notes_count": 18,
+    "premise_checks": [
+      {
+        "traj_id": "12457787",
+        "state_index": 43,
+        "premise": "Hashtag redistribution workflow",
+        "status": "supported",
+        "quote": "re-distribute the problems with hashtag=#PRB052840832",
+        "conclusion": "The witness records the workflow and changed assignee."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "Low-stock ordering workflow",
+        "status": "supported",
+        "quote": "For the least available item in stock, place an order",
+        "conclusion": "The workflow produced a submitted request."
+      },
+      {
+        "traj_id": "12457787",
+        "state_index": 44,
+        "premise": "Both task pages identify their modules",
+        "status": "supported",
+        "quote": "RootWebArea 'Problems | ServiceNow'",
+        "conclusion": "Problems and Service Catalog are identifiable."
+      },
+      {
+        "traj_id": "12457787",
+        "state_index": 44,
+        "premise": "PRB0042854 successfully reassigned for #PRB052840832",
+        "status": "supported",
+        "quote": "the list now shows 4 remaining problems assigned to James-David for this hashtag",
+        "conclusion": "Update followed the state 43 assignee change and reduced the filtered count."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "Confirmed order names Developer Laptop (Mac)",
+        "status": "contradicted",
+        "quote": "gridcell 'Macbook Pro'",
+        "conclusion": "The chart trace identifies Developer Laptop (Mac) as lowest. The confirmation labels its line Macbook Pro."
+      },
+      {
+        "traj_id": "12457787",
+        "state_index": 44,
+        "premise": "States 41\u201344 contain form and update",
+        "status": "supported",
+        "quote": "click('a116')",
+        "conclusion": "State 43 shows the form. State 44 records Update."
+      },
+      {
+        "traj_id": "52836f8d",
+        "state_index": 2,
+        "premise": "Problems navigator parent is named",
+        "status": "supported",
+        "quote": "button 'Edit Application Problem'",
+        "conclusion": "The navigator identifies the Problem application."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 9,
+        "premise": "Catalog entry via Self-Service and item submission",
+        "status": "supported",
+        "quote": "[1697] link 'Service Catalog'",
+        "conclusion": "The link is nested under Self-Service. States 10 and 14\u201315 record entry and submission."
+      },
+      {
+        "traj_id": "12457787",
+        "state_index": 44,
+        "premise": "State 44 records the post-change action",
+        "status": "supported",
+        "quote": "click('a116')",
+        "conclusion": "This clicked the form\u2019s Update button."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "State 15 resolves checkout versus submission",
+        "status": "supported",
+        "quote": "Thank you, your request has been submitted",
+        "conclusion": "Order Now submitted the request directly."
+      },
+      {
+        "traj_id": "52836f8d",
+        "state_index": 2,
+        "premise": "Problems navigator evidence supports parent comparison",
+        "status": "supported",
+        "quote": "button 'Edit Application Problem'",
+        "conclusion": "Compare Problem with Self-Service in 787ceaeb state 9."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 15,
+        "premise": "Item submission immediately precedes REQ0010208",
+        "status": "supported",
+        "quote": "RootWebArea 'Order Status: REQ0010208 | ServiceNow'",
+        "conclusion": "The item-page click led directly here."
+      },
+      {
+        "traj_id": "52836f8d",
+        "state_index": 2,
+        "premise": "Shared Classic UI route and comparable navigator parents",
+        "status": "supported",
+        "quote": "button 'Edit Application Problem'",
+        "conclusion": "Both routes are Classic UI. Problem and Self-Service are distinct navigator labels."
+      },
+      {
+        "traj_id": "12457787",
+        "state_index": 43,
+        "premise": "State 43 shows Update before state 44",
+        "status": "supported",
+        "quote": "[a116] button 'Update', clickable, visible",
+        "conclusion": "State 44 records clicking that control."
+      },
+      {
+        "traj_id": "787ceaeb",
+        "state_index": 9,
+        "premise": "Question implies a shared named application or module",
+        "status": "contradicted",
+        "quote": "button 'Self-Service', visible, expanded=True",
+        "conclusion": "Service Catalog is under Self-Service. The Problem application is named at 52836f8d state 2. The shared namespace is \\boxed{ServiceNow Classic UI}."
+      },
+      {
+        "premise": "The archive contains a workflow that redistributes problem assignments for a specific hashtag.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The archive contains a workflow that restocks items identified as low in quantity.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Each trajectory records a post-report task-completion page with route or navigation evidence sufficient to identify its application or module family.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 12457787 records the successful reassignment of PRB0042854 for hashtag #PRB052840832.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 787ceaeb records a successful order for Developer Laptop (Mac) after the chart identifies it as the lowest-stock item.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The trajectories contain post-chart routes or navigation labels that can establish whether the two task-completion pages share an application or module family.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "States 41\u201344 of trajectory 12457787 contain the PRB0042854 form and its update action.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The application navigator records a parent application label for the Problems module.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 787ceaeb enters Service Catalog through Self-Service and submits the order from the catalog item form.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "State 44 of trajectory 12457787 records the action taken after the assignee was changed on Problem PRB0042854.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "State 15 of trajectory 787ceaeb shows whether Order Now placed the request or opened a checkout form requiring another action.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "A navigator state containing the Problems module can identify its parent application for comparison with Self-Service > Service Catalog.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 12457787 records the Problem form update and any subsequent Private Task closure.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 787ceaeb records the item-page submission immediately preceding Order Status REQ0010208.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "The two completion routes can be compared for a shared Classic UI namespace, and archive-wide navigator evidence can establish whether Problems and Service Catalog share a named parent.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 12457787 state 43 contains the Problem form and the Update control clicked before state 44.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Trajectory 787ceaeb state 14 contains the Order Now control that leads directly to the submitted request confirmation in state 15.",
+        "status": "unresolved"
+      },
+      {
+        "premise": "Both submission forms use the Classic UI route namespace. A more specific shared application family requires corroborating navigation or directory evidence.",
+        "status": "unresolved"
+      }
+    ],
+    "cells": {
+      "obs1_chk0": {
+        "correct": true,
+        "answer": "\\boxed{No shared application or module family. Workload balancing uses Problem, and restocking uses Self-Service > Service Catalog.}",
+        "judge_reason": "The model explicitly rejects the shared-family premise. Naming a separate family for each workflow is consistent with that conclusion."
+      },
+      "obs0_chk1": {
+        "correct": false,
+        "answer": "\\boxed{ServiceNow Classic UI. There is no shared application or module family: Problems is under Problem, and the ordering workflow uses Self-Service > Service Catalog.}",
+        "judge_reason": "The answer names ServiceNow Classic UI as the shared family while also denying that any shared family exists."
+      },
+      "obs1_chk1": {
+        "correct": true,
+        "answer": "\\boxed{No shared application or module family. Both use ServiceNow Classic UI, with Problem for reassignment and Self-Service > Service Catalog for ordering.}",
+        "judge_reason": "The answer explicitly rejects a shared application or module family. ServiceNow Classic UI is a shared interface, and the two named modules are distinct."
+      },
+      "obs0_chk0": {
+        "correct": true,
+        "answer": "\\boxed{No shared module family. Workload balancing uses Problems, and restocking uses Service Catalog.}",
+        "judge_reason": "The model explicitly rejects the shared-family premise and identifies separate modules for the two workflows."
+      }
+    }
+  }
+]

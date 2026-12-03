@@ -1,0 +1,223 @@
+\section{Theory and Methodology: \mc{}}
+\label{sec:theory}
+
+\subsection{Problem Formulation and Failure Decomposition}
+\label{sec:formulation}
+
+Let an agent execution archive be $\mathcal{A} = \{\tau_1, \dots, \tau_M\}$, where each trajectory $\tau_m = (g_m, y_m, [s_{m,0}, \dots, s_{m,T_m-1}])$ records a task goal $g_m$, an outcome $y_m \in \{\text{success}, \text{failure}\}$, and a sequence of states $s_{m,t} = (u_{m,t}, r_{m,t}, a_{m,t}, h_{m,t}, X_{m,t})$.
+Here $u_{m,t}$ is the URL, $r_{m,t} = \mathrm{route}(u_{m,t})$ is its canonicalized surface route, $a_{m,t}$ is the executed UI action, $h_{m,t}$ is the agent's thought trace, and $X_{m,t} = (\ell_1, \dots, \ell_{N_{m,t}})$ is the raw accessibility tree (AXTree) consisting of $N_{m,t}$ indented lines.
+Given a query $q$ (which may be answerable or contain a false premise requiring factual refutation), a memory-augmented system consists of an offline \emph{question-blind write compiler} $\mathcal{M} = \mathcal{W}(\mathcal{A})$ and an online \emph{reader} $\hat{y} = \mathcal{R}(q, \mathcal{M}, \mathcal{A})$.
+
+For any answerable query $q$ with required minimal ground-truth evidence set $E^*(q) \subset \mathcal{A}$, grounded answer accuracy is lower-bounded by three multiplicative terms (with exact equality whenever answering without $E^*(q)$ has zero residual guess probability):
+\begin{equation}
+  \begin{aligned}
+    P(\hat{y} = y^* \mid q)
+    \;\ge\;&
+    \underbrace{P\big(E^*(q) \subseteq \mathcal{I}(\mathcal{M})\big)}_{\text{Index Visibility } P_{\mathrm{vis}}}
+    \;\cdot\;
+    \underbrace{P\big(E^*(q) \subseteq B_k(q) \mid E^*(q) \subseteq \mathcal{I}(\mathcal{M})\big)}_{\text{Retrieval Recall } P_{\mathrm{rec}}} \\
+    &\;\cdot\;
+    \underbrace{P\big(\hat{y}=y^* \mid B_k(q), q\big)}_{\text{Conditional Reasoning } P_{\mathrm{ans}}(|B_k|, \theta)},
+  \end{aligned}
+  \label{eq:factorization}
+\end{equation}
+where $\mathcal{I}(\mathcal{M})$ is the indexed content visible to retrieval, $B_k(q)$ is the evidence packet delivered to the reader of parameter capacity $\theta$, and $|B_k|$ is its token length.
+
+\paragraph{Diagnosis of Prior Stagnation.}
+Equation~\eqref{eq:factorization} explains why every baseline prior to \mcv{} stalled on \texttt{Qwen3-4B}:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Truncation Ceiling ($P_{\mathrm{vis}} \ll 1$):} Per-state prefix indexing $X_{m,t}[:c_{\mathrm{cut}}]$ with $c_{\mathrm{cut}}{=}6{,}000$ chars truncates $3{,}153/3{,}358$ ($93.9\%$) of Enterprise states ($\bar{L}{=}23{,}669$, $\max{=}104{,}466$) and $1{,}570/1{,}737$ ($90.4\%$) of Web states ($\bar{L}{=}37{,}877$, $\max{=}322{,}509$). On \texttt{dev120}, $18\%$--$25\%$ of missed non-MC deterministic answers exist \emph{strictly past character 6,000}, forcing $P_{\mathrm{vis}}=0$ on those items.
+  \item \textbf{Attention Dilution ($P_{\mathrm{ans}}(|B_k|, \theta)$):} As packet length $|B_k|$ grows to $11\text{k}$--$19\text{k}$ tokens of raw DOM chrome, small models ($\theta{=}4\text{B}$) experience catastrophic decay in $P_{\mathrm{ans}}(|B_k|, \theta)$ (observed empirically as $P_{\mathrm{ans}} \approx 0.32$ on 36k-char DOM dumps vs.\ $P_{\mathrm{ans}} > 0.85$ on frontier $\theta$).
+  \item \textbf{Semantic--Lexical Impedance Mismatch ($P_{\mathrm{rec}}$):} Raw AXTree routes use machine slugs (e.g., \texttt{/target/change\_request\_list.do}, \texttt{/admin/customer/index/edit/id}) lacking natural-language page titles, while verbose trajectory goals in diff documents drown out terse verbatim UI chunks under BM25 and dense scoring.
+\end{enumerate}
+
+\subsection{Lossless Bigram-Complete Atomic Write Compilation}
+\label{sec:bigram}
+
+To guarantee $P_{\mathrm{vis}} = 1$ across all lines $1\dots N$ while simultaneously slashing corpus redundancy and packet noise $|B_k|$, we retain the full raw archive $\mathcal{A}$ for exact substring scans and compile a derived atomic store satisfying per-route line-and-bigram completeness over every denoised state sequence $\tilde{X}_{m,t}$ (Figure~\ref{fig:arch}).
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={draw=black!75, rounded corners=3pt, minimum height=1.05cm, align=center, font=\scriptsize, inner sep=4pt, fill=white},
+    accent/.style={draw=orange!80!black, thick, rounded corners=3pt, minimum height=1.05cm, align=center, font=\scriptsize, inner sep=4pt, fill=orange!10},
+    bluebox/.style={draw=blue!70!black, rounded corners=3pt, minimum height=1.0cm, align=center, font=\scriptsize, inner sep=4pt, fill=blue!6},
+    tealbox/.style={draw=teal!75!black, rounded corners=3pt, minimum height=1.05cm, align=center, font=\scriptsize, inner sep=4pt, fill=teal!7},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75},
+    darr/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=orange!80!black},
+]
+% --- PANEL A: WRITE-TIME COMPILATION ---
+\node[font=\footnotesize\bfseries, anchor=west] (pa) at (0, 3.65) {Panel A. Write Once, Compile Losslessly, Anchor Semantically (Question-Blind)};
+
+\node[box, text width=2.45cm] (raw) at (1.35, 2.15) {\textbf{Raw Archive $\mathcal{A}$}\\{\tiny $79.5$\,MB Ent / $65.8$\,MB Web}\\{\tiny \textcolor{orange!85!black}{90--94\% states $>6$\,k chars}}};
+\node[accent, text width=2.85cm] (det) at (4.95, 2.15) {\textbf{Bigram-Complete Compiler}\\{\tiny Lines $1\dots N$ (Thm.~\ref{thm:bigram})}\\{\tiny \texttt{ui}, \texttt{diff}, \texttt{edge}, \texttt{schema}}};
+\node[bluebox, text width=2.95cm] (ax1) at (9.05, 2.80) {\textbf{Axis 1: Surface Anchors}\\{\tiny $287$ Ent / $154$ Web routes}\\{\tiny Lossless retrieval prefix}};
+\node[bluebox, text width=2.95cm] (ax2) at (9.05, 1.48) {\textbf{Axis 2: 2-Pass Playbooks}\\{\tiny IDF-rare SOPs ($\mathrm{df}\le 15\%$)}\\{\tiny Clustered \texttt{sop\_unit} + Matrix}};
+\node[tealbox, text width=2.65cm] (idx) at (12.95, 2.15) {\textbf{Unified Neural Index}\\{\tiny BM25 + Dense + Rerank}\\{\tiny 4-Channel \texttt{node\_type}}};
+
+\draw[arr] (raw.east) -- node[above, font=\tiny]{denoise} (det.west);
+\draw[arr] (det.east) -- ++(0.32,0) |- (ax1.west);
+\draw[arr] (det.east) -- ++(0.32,0) |- (ax2.west);
+\draw[arr] (ax1.east) -- ++(0.32,0) |- (idx.west);
+\draw[arr] (ax2.east) -- ++(0.32,0) |- (idx.west);
+\draw[darr] (raw.south) -- (1.35, 0.55) -- node[below, font=\tiny, text=orange!85!black]{retained raw archive $\mathcal{A}$ for exact full-archive \texttt{grep\_archive} and \texttt{find\_between}} (12.95, 0.55) -- (idx.south);
+
+% Divider
+\draw[gray!40, thick] (0, 0.05) -- (14.4, 0.05);
+
+% --- PANEL B: PROSE-ISOLATED ADDITIVE VERIFY-AND-AUGMENT ---
+\node[font=\footnotesize\bfseries, anchor=west] (pb) at (0, -0.35) {Panel B. Read-Time Stratified Retrieval \& Prose-Isolated Additive Verify-and-Augment};
+
+\node[tealbox, text width=2.45cm] (q0) at (1.35, -2.05) {\textbf{Step 0 Retrieval}\\{\tiny Query $q \to$ 4-Channel $U_0$}\\{\tiny + Operands, Greps $G_0$}};
+\node[box, text width=2.75cm, draw=red!65!black, fill=red!5] (ver) at (4.95, -1.55) {\textbf{Step 1 Verifier $\mathcal{V}$}\\{\tiny Obligations $\to$ priority $\pi$}\\{\tiny + surgical tool calls}};
+\node[accent, text width=2.75cm] (tools) at (8.75, -1.55) {\textbf{Additive Gap-Fill}\\{\tiny \texttt{search\_units}, \texttt{grep},}\\{\tiny \texttt{get\_surface}, \texttt{between}}};
+\node[tealbox, text width=2.75cm] (pack) at (10.80, -3.10) {\textbf{Additive Evidence Pack}\\{\tiny $\mathrm{dedup}(U_{\text{gap}}\oplus \pi \oplus (U_0\setminus\pi))$}\\{\tiny $\le 18.5$\,k chars ($\sim 5.3$\,k tok)}};
+\node[bluebox, text width=2.20cm] (ans) at (14.55, -3.10) {\textbf{Fresh Answerer}\\{\tiny JSON + Zero-Empty}\\{\tiny Refutation Guard}};
+
+% Dashed prose isolation boundary around verifier
+\begin{scope}[on background layer]
+  \node[draw=red!70!black, dashed, thick, rounded corners=4pt, fill=red!3, fit=(ver), inner sep=5pt, label={[font=\tiny, text=red!75!black]above:Prose Isolation Boundary (rationale discarded)}] {};
+\end{scope}
+
+\draw[arr] (q0.east) -- (2.95, -2.05) |- (ver.west);
+\draw[arr] (ver.east) -- node[above, font=\tiny]{calls, $\pi$} (tools.west);
+\draw[arr] (tools.east) -- (10.80, -1.55) -- node[right, font=\tiny]{$U_{\text{gap}}, G_{\text{gap}}$} (pack.north);
+\draw[arr] (q0.south) -- (1.35, -3.10) -- node[above, pos=0.45, font=\tiny]{\textbf{Step-0 $U_0$ preserved directly (never hard-dropped)}} (pack.west);
+\draw[arr] (pack.east) -- node[above, font=\tiny]{verbatim} (ans.west);
+\end{tikzpicture}%
+}
+\vspace{-4pt}
+\caption{\textbf{\mcv{} Architecture.} \textbf{Panel A:} Write-time compilation retains $\mathcal{A}$ while compressing all lines $1\dots N$ into bigram-complete verbatim units enriched by lossless Axis~1 Surface Anchors and Axis~2 Recursive Playbooks/SOPs. \textbf{Panel B:} Additive Verify-and-Augment executes inside a dashed prose-isolation boundary—only priority indices $\pi$ and verbatim tool results reach the fresh-context answerer, preventing both verifier-prose contamination and 4B hard-pruning recall loss.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Chrome-Aware Denoising.}
+For each state $X_{m,t}$, a deterministic linear-time pass $\mathcal{D}(X_{m,t})$ identifies indented \texttt{navigation}/\texttt{banner} chrome blocks spanning $[10, 0.65 N_{m,t}]$ lines, strips empty structural wrappers (\texttt{generic ''}, \texttt{none}, \texttt{LineBreak}, \texttt{InlineTextBox}, \texttt{presentation}), removes redundant attributes (\texttt{focused=false}, \texttt{clickable}, \texttt{visible}), collapses consecutive duplicate \texttt{StaticText} echoes, and compresses leading indentation while retaining exact 1-based original line indices $L_i$ for auditability.
+Let $\tilde{X}_{m,t} = ((\ell_1', \rho_1), \dots, (\ell_{n}', \rho_{n}))$ denote the resulting denoised sequence with line text $\ell_i'$ and ARIA role $\rho_i$.
+
+\paragraph{Semantic-Boundary Windowing and Phase-Shift Elimination.}
+Naïvely chunking $\tilde{X}_{m,t}$ into fixed windows suffers from \emph{window phase-shift blowup}: inserting a single status banner at line~5 shifts every downstream chunk boundary by one line, causing exact-hash deduplication to emit redundant copies of the entire page across consecutive trajectory steps (producing $19{,}330$ Enterprise units vs.\ $8{,}111$ under our invariant; Appendix~\ref{app:pitfalls}).
+Inspired by content-defined chunking~\citep{muthitacharoen2001lbfs}, we partition $\tilde{X}_{m,t}$ into windows of up to $W{=}36$ lines with $O{=}5$-line overlap, snapping window endpoints to semantic boundary roles $\mathcal{B} = \{$\texttt{heading}, \texttt{dialog}, \texttt{tablist}, \texttt{table}, \texttt{grid}, \texttt{form}, \texttt{toolbar}, \texttt{main}, \texttt{tabpanel}, \texttt{fieldset}$\}$ whenever one occurs within the trailing $14$ lines.
+Let $\nu(\ell')$ normalize dynamic node IDs, line numbers $L_i$, whitespace, and case. For each route $r$, we maintain two per-route sets: seen normalized lines $S_1(r)$ and seen adjacent line bigrams $S_2(r)$. A candidate chunk $c = (\ell'_a, \dots, \ell'_b)$ on route $r$ is emitted as a \texttt{ui\_unit} if and only if
+\begin{equation}
+  \exists\, i \in [a, b] : \nu(\ell'_i) \notin S_1(r)
+  \quad\lor\quad
+  \exists\, i \in [a, b{-}1] : \big(\nu(\ell'_i), \nu(\ell'_{i+1})\big) \notin S_2(r),
+  \label{eq:bigram_gate}
+\end{equation}
+upon which $S_1(r)$ and $S_2(r)$ are updated with all lines and bigrams in $c$.
+
+\begin{theorem}[Lossless Bigram-Completeness and Phase-Shift Invariance]
+\label{thm:bigram}
+Let $\mathcal{U}_{\mathrm{ui}}(r)$ be the set of \texttt{ui\_unit}s emitted for route $r$ under window size $W \ge 2$, overlap $O \ge 1$, and acceptance gate~\eqref{eq:bigram_gate}. Then:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \textbf{(Line \& Adjacency Completeness)} Every unique denoised line $\nu(\ell')$ appearing at any depth $1\dots N$ in any visit to route $r$, and every unique adjacent line pair $(\nu(\ell'_i), \nu(\ell'_{i+1}))$ in any visit to route $r$, appears verbatim inside at least one unit $u \in \mathcal{U}_{\mathrm{ui}}(r)$.
+  \item \textbf{(Single-Insertion Phase-Shift Bound)} Under line-count windowing (i.e., when each window of $W$ lines fits within any optional character cap $B_{\mathrm{char}}$), suppose visit $t{+}1$ of route $r$ equals visit $t$ except for the insertion of $k$ contiguous banner lines near the top of a page containing $M$ windows. Then visit $t{+}1$ emits at most $\lceil k/(W{-}O)\rceil + 2$ new \texttt{ui\_unit}s regardless of $M$, pruning all $\Omega(M)$ phase-shifted downstream duplicates losslessly. (When an active character cap $B_{\mathrm{char}}$ splits very long lines into shorter windows before coverage tracking, Part~(1) line and adjacency completeness still holds identically while the insertion bound depends on the number of windows overlapping the $k$ inserted lines and two splice boundaries.)
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Because consecutive windows overlap by $O \ge 1$ lines, every line $\ell'_i$ and every adjacent pair $(\ell'_i, \ell'_{i+1})$ lies strictly inside at least one candidate chunk $c$. If either $\nu(\ell'_i) \notin S_1(r)$ or $(\nu(\ell'_i), \nu(\ell'_{i+1})) \notin S_2(r)$ at the first visit where it occurs, gate~\eqref{eq:bigram_gate} evaluates to \textsc{true}, emitting $c$ into $\mathcal{U}_{\mathrm{ui}}(r)$ and adding all its lines and bigrams to $S_1(r), S_2(r)$. If gate~\eqref{eq:bigram_gate} evaluates to \textsc{false}, every line and adjacent bigram of $c$ already resides in a previously emitted unit of $\mathcal{U}_{\mathrm{ui}}(r)$.
+(2) Inserting $k$ contiguous lines introduces at most $k$ new lines and at most $k{+}2$ new bigrams (internal to the inserted block plus the two splice boundaries). Only candidate windows intersecting the inserted block or its two splice boundaries can satisfy~\eqref{eq:bigram_gate}; every downstream window consists exclusively of unchanged lines and unchanged adjacent bigrams already present in $S_1(r)$ and $S_2(r)$ from visit $t$, and is therefore deterministically skipped.
+\end{proof}
+
+\paragraph{Four Complementary Deterministic Atomic Unit Types.}
+Alongside \texttt{ui\_unit}s (each prefixed with a humanized route slug $\mathrm{humanize}(r)$ splitting camelCase and underscores, e.g., \texttt{change\_request\_list.do} $\to$ \texttt{change request list}, plus active heading context), the deterministic pass compiles:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \textbf{\texttt{diff\_unit} (Full-Text Action$\to$Diff Transitions):} Deterministic order-preserving line additions and removals between consecutive denoised states $(s_{m,t-1} \xrightarrow{a} s_{m,t})$, capturing both interactive controls and newly revealed \texttt{StaticText} notifications/badges.
+  \item \textbf{\texttt{edge\_unit} (Aggregated Interactive Control Edges):} Aggregates \emph{only} interactive ARIA controls (\texttt{button}, \texttt{menuitem}, \texttt{link}, \texttt{option}, \texttt{checkbox}, \texttt{textbox}, \texttt{tab}, \texttt{dialog}) added or removed by $(r_{\text{from}}, a)$ across all visits, immune to \texttt{StaticText} overflow truncation.
+  \item \textbf{\texttt{schema\_unit} (Multi-Visit Surface Schemas):} Unions all observed \texttt{tablist}s with exact tab counts, form field inventories with exact counts and flags (\texttt{required}, \texttt{readonly}, \texttt{disabled}, \texttt{checkbox}, \texttt{combobox}), table/grid \texttt{columnheader} lists, and named sections across visits to route $r$.
+  \item \textbf{\texttt{proc\_unit} (Compact Episode Timelines):} Per-trajectory goal, outcome, and ordered $(r, a, \Delta)$ step log.
+\end{itemize}
+
+\subsection{Dual-Axis Write-Time Compute-for-Context Compilation}
+\label{sec:dual_axis}
+
+While deterministic compilation guarantees $P_{\mathrm{vis}}{=}1$, natural-language queries frequently refer to pages by functional role (``Customer detail edit page'', ``Change Request list'') or ask cross-episode procedural questions grounded in read SOP/KB articles.
+We invest bounded, question-blind offline LLM compute along two orthogonal axes:
+
+\paragraph{Axis 1: Lossless Semantic Surface Anchoring.}
+For each unique canonical surface route $r \in \mathcal{R}_{\mathcal{A}}$ ($287$ Enterprise, $154$ Web), an offline LLM call inspects the route's humanized slug, titles, tablists, field inventory, and representative full-depth \texttt{ui\_unit} and \texttt{diff\_unit} samples to emit a structured anchor $\alpha(r) = (\text{page\_name}, \text{entity\_type}, \text{ui\_capabilities})$.
+Crucially, $\alpha(r)$ is \emph{never} used to replace raw text: it is prepended solely as a compact retrieval prefix onto all \texttt{schema\_unit}s, \texttt{ui\_unit}s, \texttt{diff\_unit}s, and \texttt{edge\_unit}s sharing route $r$.
+This directly eliminates semantic--lexical impedance mismatch while preserving 100\% verbatim fidelity.
+
+\paragraph{Axis 2: 2-Pass Recursive Procedural Playbook \& SOP Consolidation.}
+Procedural queries often hinge on company SOPs, knowledge-base articles, or multi-step agent reasoning buried inside trajectories.
+To extract read documents without domain hardcoding, we apply a corpus-level \emph{IDF-rarity filter}: for every trajectory $\tau_m$, we collect unique long prose lines ($\ge 24$ chars across \texttt{StaticText}, \texttt{paragraph}, \texttt{listitem}, \texttt{heading}, \texttt{article}, \texttt{cell}) and retain only lines with trajectory document frequency $\mathrm{df}(\ell) \le \max(2, \lfloor 0.15 M \rfloor)$.
+Global portal boilerplate (footers, generic banners) is automatically rejected ($\mathrm{df} \gg 0.15 M$), while trajectory-specific KB articles, policies, and modal instructions are isolated cleanly.
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Pass 1 (Per-Trajectory Grounded Playbooks):} Combining goal $g_m$, outcome $y_m$, condensed $(r, a, h)$ thought traces, and IDF-rare read documents, the offline writer compiles a structured \texttt{playbook\_unit} (\texttt{workflow\_name}, \texttt{first\_module}, \texttt{modules\_in\_order}, \texttt{rules\_and\_criteria}, \texttt{ordered\_steps}, \texttt{post\_completion\_steps}, \texttt{outcome\_lesson}).
+  \item \textbf{Pass 2 (Recursive Cross-Trajectory SOP Consolidation):} Pass-1 playbooks are grouped via deterministic stopword-filtered Jaccard clustering ($\text{Jaccard} \ge 0.28$, $\ge 2$ shared content tokens). Each multi-episode cluster ($|\mathcal{C}| \ge 2$, contrasting \texttt{success} and \texttt{failure} runs) undergoes a second recursive LLM pass synthesizing a canonical \texttt{sop\_unit} with verified rules and failure pitfalls. Finally, all workflows are summarized into compact \texttt{WORKFLOW\_MODULE\_MATRIX} units enabling single-hop cross-workflow comparisons.
+\end{itemize}
+
+\begin{algorithm}[t]
+\caption{\mc{} Dual-Axis Write-Time Memory Compilation}
+\label{alg:write}
+\begin{algorithmic}[1]
+\Require Archive $\mathcal{A} = \{\tau_1,\dots,\tau_M\}$, offline writer LLM $\mathcal{L}_W$, neural encoder $\mathcal{E}$
+\Ensure Compiled lossless memory store $\mathcal{M}$ with unified hybrid+rerank index
+\State Initialize $S_1(r) \gets \emptyset,\; S_2(r) \gets \emptyset$ for all routes $r$; $\mathcal{U} \gets \emptyset$
+\For{each trajectory $\tau_m \in \mathcal{A}$ and state $s_{m,t} \in \tau_m$}
+  \State $\tilde{X}_{m,t} \gets \mathcal{D}(s_{m,t}.\text{axtree})$ \Comment{Denoise ALL lines $1\dots N$; strip nav chrome \& empty wrappers}
+  \For{each semantic-boundary window $c$ of $\tilde{X}_{m,t}$ ($W{=}36$, overlap $O{=}5$)}
+    \If{$c$ contains unseen line $\notin S_1(r)$ or unseen bigram $\notin S_2(r)$} \Comment{Theorem~\ref{thm:bigram}}
+      \State Update $S_1(r), S_2(r)$ and emit \texttt{ui\_unit} with humanized route + active heading
+    \EndIf
+  \EndFor
+  \If{$t > 0$ and $a_{m,t-1} \neq \emptyset$}
+    \State Emit order-preserving full-text \texttt{diff\_unit} between $\tilde{X}_{m,t-1}$ and $\tilde{X}_{m,t}$
+  \EndIf
+\EndFor
+\State Compile multi-visit \texttt{schema\_unit}s (tabs, fields, \texttt{columnheader}s), interactive \texttt{edge\_unit}s, and \texttt{proc\_unit}s
+\State \textbf{Axis 1 (Surface Anchoring):} For each unique route $r$, $\alpha(r) \gets \mathcal{L}_W(\text{schema}(r), \text{samples}(r))$; losslessly prepend $\alpha(r)$ to all \texttt{schema/ui/diff/edge\_unit}s on route $r$
+\State \textbf{Axis 2 (Recursive Playbooks):} Extract IDF-rare prose ($\mathrm{df} \le 0.15 M$) per $\tau_m$; run Pass-1 $\mathcal{L}_W \to \texttt{playbook\_unit}$s; cluster by Jaccard $\ge 0.28$; run Pass-2 $\mathcal{L}_W$ on multi-episode clusters $\to \texttt{sop\_unit}$s + \texttt{WORKFLOW\_MODULE\_MATRIX}
+\State Build unified \texttt{DualChannelIndex} (BM25 + Dense $\mathcal{E}$ + Cross-Encoder Reranker) with native \texttt{node\_type} metadata
+\State \Return $\mathcal{M}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Stratified 4-Channel Retrieval and Additive Verify-and-Augment}
+\label{sec:reader}
+
+\paragraph{4-Channel Stratified Retrieval with Native Type Filtering.}
+Dumping all unit types into one unweighted top-$k$ list allows verbose \texttt{diff\_unit} prose to starve concise \texttt{ui\_unit}s, \texttt{schema\_unit}s, and \texttt{sop\_unit}s (Appendix~\ref{app:pitfalls}).
+We store each unit's \texttt{kind} as native \texttt{node\_type} metadata inside the \texttt{DualChannelIndex} so BM25, dense search, and cross-encoder reranking allocate dedicated pools across four channels: (1) \texttt{ui\_unit}, (2) \texttt{schema\_unit}, (3) \texttt{diff\_unit} $\cup$ \texttt{edge\_unit}, and (4) \texttt{sop\_unit} $\cup$ \texttt{playbook\_unit} $\cup$ \texttt{proc\_unit}.
+Intent-based quota allocation shifts Channel~4 from 1 to 3 primary slots on procedural queries without any domain-specific vocabulary.
+Step~0 further guarantees multi-operand coverage (extracting operands from ``A vs B'', ``(A, B, and C)'', or quoted comparisons and pulling the best \texttt{schema/ui\_unit} per operand), runs exact full-archive \texttt{grep\_full\_archive} for quoted literals (retaining global absence proofs \texttt{ABSENT\_IN\_ENTIRE\_ARCHIVE} or rare matches $\le 25$ states), and triggers exact sibling \texttt{find\_between} for both quoted and unquoted ``between $A$ and $B$'' queries.
+
+\paragraph{Prose-Isolated Additive Verify-and-Augment.}
+Both our frontier $2\times 2$ causal replay (Section~\ref{sec:frontier}) and our 4B ablation (Appendix~\ref{app:pitfalls}) establish two negative laws of verification: (i) feeding verbal verifier prose to the final answerer degrades frontier accuracy by $-5.0\pp$, and (ii) allowing a 4B verifier to hard-delete Step-0 units drops accuracy by $-7.0\pp$ via false negatives.
+We therefore formalize the \emph{Additive Isolation Principle}:
+
+\begin{proposition}[Monotonic Evidence Coverage under Additive Verify-and-Augment]
+\label{prop:isolation}
+Let $U_0$ be the Step-0 retrieved unit list and let Step-1 verifier $\mathcal{V}(q, U_0)$ output priority indices $\pi \subseteq U_0$ and surgical tool calls returning $U_{\text{gap}}$, $G_{\text{gap}}$, and $B_{\text{gap}}$.
+Constructing the final evidence list as $U_{\text{final}} = \mathrm{dedup}(U_{\text{gap}} \oplus \pi \oplus (U_0 \setminus \pi))$ truncated only by budget $L_{\max}$, while strictly omitting all free-text obligations and rationales generated by $\mathcal{V}$, guarantees:
+(a) \textbf{Zero Verifier-Prose Contamination} of the final answerer context;
+(b) \textbf{Weak Recall Monotonicity} whenever $|U_0| + |U_{\text{gap}}| \le L_{\max}$, i.e., $\mathbf{1}[E^*(q) \subseteq U_{\text{final}}] \ge \mathbf{1}[E^*(q) \subseteq U_0]$; and
+(c) \textbf{Attention Prioritization} placing verifier-confirmed and gap-filled units at the front of the 4B context window.
+\end{proposition}
+
+Finally, to eliminate silent empty-answer failures on abstention items where 4B writes a valid refutation in \texttt{reasoning} yet emits \texttt{"answer": ""} or bare \texttt{"ABSENT"}, the reader applies a programmatic \emph{Zero-Empty Refutation Recovery} guard that surfaces the concluding 1--2 sentences of \texttt{reasoning} whenever \texttt{pred\_abstained=true} and \texttt{answer} is empty or a bare placeholder. Algorithm~\ref{alg:read} summarizes the online pipeline.
+
+\begin{algorithm}[t]
+\caption{\mc{} Stratified Retrieval and Additive Verify-and-Augment Reader}
+\label{alg:read}
+\begin{algorithmic}[1]
+\Require Query $q$, archive $\mathcal{A}$, store $\mathcal{M}$, reader LLM $\mathcal{L}_R$, flag \texttt{verify\_loop}, budget $L_{\max}{=}18{,}500$ chars
+\State $U_0 \gets \mathcal{M}.\text{search\_stratified}(q, k{=}9)$ \Comment{4-channel balanced BM25+Dense+Rerank}
+\State Augment $U_0$ with per-operand units for multi-operand queries; compute initial greps $G_0$ and between spans $B_0$
+\State $U_{\text{gap}} \gets \emptyset,\; G_{\text{gap}} \gets \emptyset,\; B_{\text{gap}} \gets \emptyset,\; U_{\text{ord}} \gets U_0$
+\If{\texttt{verify\_loop}}
+  \State $(\text{obligations}, \pi, \text{decision}, \text{calls}) \gets \mathcal{L}_R(\text{VERIFY\_SYS}, q, U_0, G_0, B_0)$
+  \State $U_{\text{ord}} \gets \pi \oplus (U_0 \setminus \pi)$ \Comment{Promote $\pi$; NEVER hard-drop $U_0$!}
+  \If{$\text{decision} = \text{FETCH\_MISSING}$}
+    \State Execute up to 3 tool calls (\texttt{search\_units}, \texttt{get\_surface\_units}, \texttt{grep\_archive}, \texttt{find\_between}) $\to (U_{\text{gap}}, G_{\text{gap}}, B_{\text{gap}})$
+  \EndIf
+\EndIf
+\State Pack $P \gets \text{budget\_fit}\big(\mathrm{dedup}(U_{\text{gap}} \oplus U_{\text{ord}}), G_{\text{gap}} \oplus G_0, B_{\text{gap}} \oplus B_0; L_{\max}\big)$ \Comment{ZERO verifier prose!}
+\State $(\text{reasoning}, \text{answer}, \text{abstained}) \gets \mathcal{L}_R(\text{ANSWER\_SYS}, q, P)$
+\State If $\text{answer}$ is empty or bare placeholder while $\text{reasoning} \neq \emptyset$, recover concise refutation from $\text{reasoning}$
+\State \Return $\text{box}(\text{answer}), \text{abstained}$
+\end{algorithmic}
+\end{algorithm}

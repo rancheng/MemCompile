@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "When Does Agent Memory Help? Lossless Write-Time Compilation and an Empirical Capacity-Memory Crossover"
+message: "If you use MemCompile or its benchmark artifacts, please cite this paper."
+type: software
+authors:
+  - family-names: Cheng
+    given-names: Ran
+    affiliation: McGill University
+    email: ran.cheng2@mail.mcgill.ca
+  - family-names: Jin
+    given-names: Yang
+    affiliation: Northwestern University
+    email: y-jin2009@nlaw.northwestern.edu
+version: "0.1.0"
+date-released: "2026-12-02"
+license: MIT
+repository-code: "https://github.com/rancheng/memcompile"
+keywords:
+  - agent memory
+  - memory compilation
+  - retrieval-augmented generation
+  - large language models
+  - long-horizon agents

@@ -1,0 +1,43 @@
+{
+  "schema": "ram-vnext-v6-preregistration-1",
+  "created_utc": "2026-12-01T13:54:18Z",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "retriever": "DualChannelIndex(BM25 + Qwen3-Embedding-0.6B + Qwen3-Reranker-0.6B)",
+  "frozen_code_v21": {
+    "ram_vnext/v2_ram.py": "2d3bdeed365fb93f38b9995c35ee376f4ee03890694c0feddde1cff4f6364aa1",
+    "ram_vnext/v2_bench.py": "5a2b930c744645fc65e8480d308a198833379a74e07fa8b5d4589391aaa37939",
+    "ram_vnext/index.py": "eacee3f266404e6f1b36a731d3e711df1cf420a7340955a2ef6146e8de6f7b75",
+    "baselines/rag/retrievers.py": "37ecc8cacbed47bfe63609c421ebd176d8d3a80facc826c4e48a488b4c32e6fe"
+  },
+  "frozen_code_v6": {
+    "ram_vnext/v6_memcompile.py": "ee30217c0e1f8cce21910638487452cd549409492933cc582d2707e5ee9517a3",
+    "ram_vnext/v6_playbooks.py": "7c5398877240c8cb466682b2465e06b8033b1830920d0e41de80d26982483a05",
+    "ram_vnext/run_v6_memcompile.py": "a2dbd6e601e749338e5d1af443ad876da25b5f51bd599c30d975d24056954973",
+    "ram_vnext/test_v6_memcompile.py": "01c0c6a3f9a3a17b4a022fd01b0959df8f399ece0a11b3a52364de5afb5143ef",
+    "ram_vnext/test_v6_playbooks.py": "4f3622b7072f215a2d8620df5d7044fc4542f23ad34a0ff28d1795c4faed2e51"
+  },
+  "locked_splits": {
+    "enterprise_locked": {
+      "path": "data/ram_vnext_splits/longmemeval_v2_small/enterprise_locked.json",
+      "n": 137,
+      "n_det": 98,
+      "n_abs": 39,
+      "sha256": "c0f6e0202f989e4751ef37bbfcebf7f8a9d8dc5c06d2da7d096f791fb309489a"
+    },
+    "web_locked": {
+      "path": "data/ram_vnext_splits/longmemeval_v2_small/web_locked.json",
+      "n": 165,
+      "n_det": 112,
+      "n_abs": 53,
+      "sha256": "0ca12993b2ce55bbdaec11fcfd89cf09ed0ca53012d509612b98739dccaf90c0"
+    }
+  },
+  "zero_leakage_statement": "All design choices, ablations, and prompt adjustments were conducted exclusively on dev120 (enterprise_dev60 + web_dev60). No locked split questions were inspected prior to freezing FROZEN_CODE_V6.sha256.",
+  "primary_endpoint": "Zero-judge deterministic accuracy (DET, n=210/302 locked: 98 Enterprise + 112 Web) via exact paired McNemar test vs strongest RAG baseline (hybrid_rerank_raw and hybrid_rerank_cot) and recursive memory baseline (v2_prose_recursive).",
+  "secondary_endpoints": [
+    "Full locked-302 accuracy (n=302: 137 Enterprise + 165 Web)",
+    "Deterministic abstention precision/recall/F1 and abstention judge accuracy (n=92)",
+    "Write-side ablation ladder on locked-302: v6_atomic_1call (0 offline LLM) -> v6_full_1call (+ Axis 1 Semantic Surface Anchors + Axis 2 2-Pass Recursive Playbooks/SOPs, 1.00 online call/q) -> v6_full_verify (+ Additive Verify-and-Augment, 2.00 online calls/q)",
+    "Storage compression ratio, offline write compute, and online latency/tokens/calls"
+  ]
+}

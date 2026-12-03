@@ -1,0 +1,77 @@
+{
+  "files": {
+    "enterprise_dev60.json": {
+      "count": 60,
+      "question_type_counts": {
+        "dynamic-environment": 11,
+        "dynamic-environment-abs": 6,
+        "procedure": 10,
+        "procedure-abs": 4,
+        "static-environment": 22,
+        "static-environment-abs": 7
+      },
+      "sha256": "80dbd0b99b4a12a364f80944ae5a1d8f53e9275029d481bdd227d095fc17d9fe"
+    },
+    "enterprise_locked.json": {
+      "count": 137,
+      "question_type_counts": {
+        "dynamic-environment": 24,
+        "dynamic-environment-abs": 14,
+        "procedure": 22,
+        "procedure-abs": 8,
+        "static-environment": 52,
+        "static-environment-abs": 17
+      },
+      "sha256": "c0f6e0202f989e4751ef37bbfcebf7f8a9d8dc5c06d2da7d096f791fb309489a"
+    },
+    "enterprise_pilot20.json": {
+      "count": 20,
+      "question_type_counts": {
+        "dynamic-environment": 4,
+        "dynamic-environment-abs": 2,
+        "procedure": 4,
+        "procedure-abs": 1,
+        "static-environment": 7,
+        "static-environment-abs": 2
+      },
+      "sha256": "98d057f085035d657606e78bf20be8a7993a98aed7813c8870ca6bf92bd3444a"
+    },
+    "web_dev60.json": {
+      "count": 60,
+      "question_type_counts": {
+        "dynamic-environment": 14,
+        "dynamic-environment-abs": 6,
+        "procedure": 11,
+        "procedure-abs": 5,
+        "static-environment": 16,
+        "static-environment-abs": 8
+      },
+      "sha256": "36718e9dabbbca3d11d2559bf9cee3d09bbdaeb8b184d09b5705c50ca8e62f36"
+    },
+    "web_locked.json": {
+      "count": 165,
+      "question_type_counts": {
+        "dynamic-environment": 37,
+        "dynamic-environment-abs": 15,
+        "procedure": 31,
+        "procedure-abs": 15,
+        "static-environment": 44,
+        "static-environment-abs": 23
+      },
+      "sha256": "0ca12993b2ce55bbdaec11fcfd89cf09ed0ca53012d509612b98739dccaf90c0"
+    },
+    "web_pilot20.json": {
+      "count": 20,
+      "question_type_counts": {
+        "dynamic-environment": 5,
+        "dynamic-environment-abs": 2,
+        "procedure": 4,
+        "procedure-abs": 2,
+        "static-environment": 5,
+        "static-environment-abs": 2
+      },
+      "sha256": "a95d9bb7f5f626b2d150515605da4a93819f75a0c39a41afaffbc883526bc479"
+    }
+  },
+  "seed": 20261129
+}
