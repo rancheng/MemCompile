@@ -1,0 +1,24 @@
+% Store ablation ladder (4B reader, 210 answerable held-out items). Rows 1-3 are post hoc.
+\begin{tikzpicture}
+\begin{axis}[mc, width=4.7cm, height=5.0cm, xmin=28, xmax=60, ymin=-0.6, ymax=5.6, y dir=reverse,
+  axis y line=none, xlabel={Accuracy on answerable items (\%)}, xmajorgrids, xtick={30,40,50,60}, xlabel style={font=\figsmall}, clip=false]
+  \draw[hair, line width=0.4pt] (axis cs:4,0.5) -- (axis cs:60,0.5);
+  \draw[hair, line width=0.4pt] (axis cs:4,3.5) -- (axis cs:60,3.5);
+  \addplot[only marks, mark=*, mark size=2.1pt, mcblue, error bars/.cd, x dir=both, x explicit, error bar style={line width=0.8pt, mcblue}, error mark options={draw=none}]
+    table[x=acc, y=row, x error plus expr=\thisrow{hi}-\thisrow{acc}, x error minus expr=\thisrow{acc}-\thisrow{lo}, restrict expr to domain={\thisrow{row}}{1:5}]{figures/data/ablation.dat};
+  \addplot[only marks, mark=*, mark size=2.1pt, ink2, error bars/.cd, x dir=both, x explicit, error bar style={line width=0.8pt, ink2}, error mark options={draw=none}]
+    table[x=acc, y=row, x error plus expr=\thisrow{hi}-\thisrow{acc}, x error minus expr=\thisrow{acc}-\thisrow{lo}, restrict expr to domain={\thisrow{row}}{0:0}]{figures/data/ablation.dat};
+  \node[anchor=west, lab] at (axis cs:60.5,-0.75) {MB};
+  \node[anchor=west, lab] at (axis cs:60.5,1) {62.7};
+  \node[anchor=west, lab] at (axis cs:60.5,2) {35.8};
+  \node[anchor=west, lab] at (axis cs:60.5,3) {21.0};
+  \node[anchor=west, lab] at (axis cs:60.5,4) {27.9};
+  \node[anchor=west, lab] at (axis cs:60.5,5) {29.1};
+  \node[anchor=east, font=\figfont, align=right] at (axis cs:26.5,0) {RAG+CoT, 6k-char prefixes};
+  \node[anchor=east, font=\figfont, align=right] at (axis cs:26.5,1) {Full-depth raw windows$^{\dagger}$};
+  \node[anchor=east, font=\figfont, align=right] at (axis cs:26.5,2) {+ denoise, sections$^{\dagger}$};
+  \node[anchor=east, font=\figfont, align=right] at (axis cs:26.5,3) {+ bigram gate$^{\dagger}$};
+  \node[anchor=east, font=\figfont, align=right] at (axis cs:26.5,4) {+ other unit kinds (\mca{})};
+  \node[anchor=east, font=\figfont, align=right] at (axis cs:26.5,5) {+ model pass (\mc{})};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,38 @@
+% Figure 1: one fact, three ways to lose it. Numbers are from the actual Report-record states.
+\begin{tikzpicture}[x=1cm,y=1cm]
+% ---- left: the page as a strip -------------------------------------------------
+\def\H{5.9}\def\W{1.55}
+\node[anchor=south west, inner sep=0] at (0,\H+0.28) {\figtitle{One recorded page}};
+\node[anchor=south west, inner sep=0, lab] at (0,\H+0.02) {13{,}019 chars, 223 lines};
+\fill[wash] (0,0) rectangle (\W,\H);
+% first 6,000 chars = 46% of the page
+\fill[hair!70] (0,\H*0.54) rectangle (\W,\H);
+\draw[hair, line width=0.5pt] (0,0) rectangle (\W,\H);
+% texture lines
+\foreach \y in {0.18,0.36,...,5.8} {\draw[white, line width=1.1pt] (0.12,\y) -- (\W-0.12-0.25*rnd,\y);}
+\draw[mcorange, line width=0.9pt] (-0.12,\H*0.54) -- (\W+0.12,\H*0.54);
+\node[anchor=east, lab, text=mcorange, align=right] at (-0.16,\H*0.54) {6{,}000-char\\[-1pt]prefix ends};
+\node[anchor=east, lab, align=right] at (-0.16,\H*0.80) {banner,\\[-1pt]navigation,\\[-1pt]form header};
+% the fact, at char 12,335 of 13,019 = 94.7% depth
+\fill[mcblue] (0.12,\H*0.045) rectangle (\W-0.12,\H*0.075);
+\node[anchor=east, lab, text=mcblue, align=right] at (-0.16,\H*0.06) {line 213\\[-1pt]char 12{,}335};
+% ---- right: four routes ---------------------------------------------------------
+\def\X{2.55}
+\node[anchor=south west, inner sep=0, text width=8.75cm, align=flush left] at (\X,\H+0.02) {\figtitle{Asked later:} {\figfont\itshape ``On a Report record page, what is the only entry under Related Links?''}\\[1pt]{\figsmall\color{ink2}Recorded answer: \textbf{Launch Dependency Assessment}}};
+\foreach \i/\ttl/\what/\ans/\fail/\sty in {
+  0/{Prose memory}/{The writer summarises the episode before any question exists; the link is not mentioned.}/{``excerpts don't show the Related Links\,\dots''}/{not retained}/cardwash,
+  1/{Per-state retrieval}/{Each state is indexed by its first 6{,}000 characters; the link is never in the index.}/{``There is no `Related Links' section\,\dots''}/{not accessible}/cardwash,
+  2/{Raw navigation, 4B reader}/{The reader may search and page through raw states with tools; it does not reach the line.}/{``Related Links entry not found''}/{not found}/cardwash,
+  3/{Compiled unit, 4B reader}/{A 36-line unit under its heading, retrieved by route and content.}/{``Launch Dependency Assessment''}/{answered}/cardblue}
+{
+  \pgfmathsetmacro{\yy}{\H-0.1-\i*1.5}
+  \node[\sty, anchor=north west, minimum width=8.75cm, minimum height=1.28cm, text width=8.5cm] (r\i) at (\X,\yy) {};
+  \node[anchor=north west, inner sep=0] at (\X+0.16,\yy-0.14) {\figtitle{\ttl}};
+  \node[anchor=north west, inner sep=0, text width=5.4cm, lab] at (\X+0.16,\yy-0.50) {\what};
+  \node[anchor=north west, inner sep=0, text width=2.85cm, lab, text=ink, align=left] at (\X+5.85,\yy-0.50) {\itshape \ans};
+}
+\foreach \i/\fail/\c in {0/{not retained}/mcorange, 1/{not accessible}/mcorange, 2/{not found}/mcorange, 3/{answered}/mcblue}{
+  \pgfmathsetmacro{\yy}{\H-0.1-\i*1.5}
+  \node[anchor=north east, tag, fill=\c] at (\X+8.75-0.14,\yy-0.13) {\fail};
+}
+\end{tikzpicture}

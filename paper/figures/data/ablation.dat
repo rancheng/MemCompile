@@ -1,0 +1,7 @@
+row arm acc lo hi
+0 hybrid_rerank_cot 37.6 31.3 44.3
+1 abl_naive_fulldepth 42.4 35.9 49.1
+2 abl_denoise_exact 39.0 32.7 45.8
+3 abl_ui_bigram 40.5 34.1 47.2
+4 v6_atomic_1call 49.0 42.4 55.8
+5 v6_full_1call 50.0 43.3 56.7

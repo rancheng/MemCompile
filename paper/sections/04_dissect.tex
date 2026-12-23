@@ -1,0 +1,55 @@
+\subsection{Which part of compilation does the work?}
+\label{sec:dissect}
+
+The frozen experiments compare a compiled store with retrieval over state prefixes, a comparison that changes several things at once: depth, denoising, deduplication and the extra unit kinds.
+After the main results were known we ran two analyses to take the difference apart (Appendix~\ref{app:posthoc}).
+Both are post hoc, and both changed our own account of the result.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.55\linewidth}\resizebox{\linewidth}{!}{\input{figures/fig_ablation}}\end{minipage}\hfill
+\begin{minipage}[b]{0.44\linewidth}\raggedleft\input{figures/fig_funnel}\end{minipage}
+\caption{\textbf{Taking the gain apart (4B reader, answerable held-out items).} \emph{Left:} a ladder of stores, each read by the same one-call reader; bars are 95\% Wilson intervals, and the three rungs marked $^{\dagger}$ are post hoc. Unit text per rung in MB (both archives). \emph{Right:} for the 156 items whose answer is a literal phrase, whether the phrase is present in the evidence packet and whether the answer was correct.}
+\label{fig:dissect}
+\end{figure}
+
+\paragraph{A ladder of stores.}
+We built three stores containing page content only and read each with the frozen one-call reader (Figure~\ref{fig:dissect}, left).
+The first cuts every state, at full depth, into 36-line windows of raw lines with ordinary deduplication and nothing else: no denoising, no section boundaries, no gate.
+The second adds denoising and section-aligned windows, with the same deduplication.
+The third adds the bigram gate, which makes it exactly the \code{ui} units of the frozen store.
+\mca{} is the next rung: the same \code{ui} units plus the \code{diff}, \code{edge}, \code{schema} and \code{proc} units.
+
+Three things follow.
+\emph{Page content alone, at full depth, helps a little if at all.}
+The three page-only stores score 42.4\%, 39.0\% and 40.5\%, against 37.6\% for prefix retrieval.
+None of the three differences from RAG+CoT is resolved (the largest is $+4.8$ points, $+35/{-}25$, $p=0.25$), and the three stores do not differ from one another.
+A gain of a few points is what the visibility measurement of Section~\ref{sec:setting} would predict, where 37 of 221 answers could never be retrieved from prefixes, but the ladder cannot confirm it.
+\emph{Denoising and the gate buy size, not accuracy.}
+Unit text falls from 62.7\,MB to 35.8\,MB to 21.0\,MB along these three rungs while accuracy stays where it was.
+The guarantee of Theorem~\ref{thm:bigram} is what makes that reduction safe; it is not what makes the reader more accurate.
+\emph{The other unit kinds are the one step we can resolve.}
+Adding them to the gated store raises accuracy from 40.5\% to 49.0\% ($+8.6$ points, $[2.4, 14.8]$, $p=0.010$).
+By question type the reason is plain: with the gated page-content store, static and dynamic questions already improve over RAG+CoT (52\% against 43\%, and 43\% against 33\%), but procedure questions fall to 17\% from 34\%, because a window of a page says nothing about the episode it came from.
+The \code{proc} and \code{diff} units, which carry goals, actions and outcomes, bring procedure questions back to 36\% and add a few points elsewhere.
+
+We had described \mc{}'s gain to ourselves as the result of lossless compilation of pages.
+The ladder says otherwise.
+Full-depth page content is necessary for the questions it helps and costs the reader the episode context that a raw state carries in its header; the derived views of the same archive (what changed, what a page's schema is, how an episode ran) restore that context and account for most of the measured gain; and the coverage-preserving deduplication is an efficiency device.
+The components were not ablated in other orders, so we cannot say what the derived units would do on top of prefix retrieval.
+
+\paragraph{Where questions are lost.}
+For the 156 answerable held-out items with a phrase answer we replayed retrieval, with no model call, and tested whether the gold phrase occurs in the packet the reader was given (Figure~\ref{fig:dissect}, right).
+The replay reproduces the frozen run: all 312 regenerated packets for RAG+CoT and \mca{} match the recorded packet lengths exactly.
+Presence of the answer string is a proxy for presence of the evidence, generous when the phrase is common, but it separates the last two factors of Eq.~\eqref{eq:factorization}.
+
+For RAG+CoT the phrase is in the packet for 68\% of items, and when it is there the reader answers correctly 52\% of the time.
+For \mca{} the figures are 78\% and 64\%, and the three page-only stores fall in between (70\% to 77\% present; 57\% to 62\% correct when present).
+Both factors improve: more answers reach the reader, and the reader does better with those that do, in a packet less than half as long.
+If only the first factor had changed, \mca{} would have gained about seven items over RAG+CoT; it gained 22, so most of the gain is in reading.
+And reading remains the larger loss: of the 77 phrase items \mca{} still gets wrong, the answer string was in the packet for 44.
+
+The two archives differ here in a way that explains the frontier result of Section~\ref{sec:frontier}.
+On Enterprise the compiled packet contains the answer far more often than the prefix packet (61 against 46 of 72).
+On Web the two contain it equally often (60 of 84 each), and the whole of the small reader's gain there is in reading.
+A reader strong enough to read raw states therefore has nothing to gain from compilation on Web, and in fact did somewhat worse with it.

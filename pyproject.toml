@@ -1,71 +1,22 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "memcompile"
-version = "0.1.0"
-description = "Lossless Write-Time Memory Compilation and Prose-Isolated Additive Verification for Long-Horizon AI Agents"
-readme = "README.md"
-license = {text = "MIT"}
+version = "0.2.0.dev0"
+description = "Single-file memory with literal evidence and budgeted reading"
 requires-python = ">=3.10"
-authors = [
-  {name = "Ran Cheng", email = "ran.cheng2@mail.mcgill.ca"},
-  {name = "Yang Jin", email = "y-jin2009@nlaw.northwestern.edu"},
-]
-keywords = [
-  "agent-memory",
-  "llm-agents",
-  "rag",
-  "long-context",
-  "memory-compilation",
-  "mcp",
-]
-classifiers = [
-  "Development Status :: 4 - Beta",
-  "Intended Audience :: Developers",
-  "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
-  "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
-  "Topic :: Scientific/Engineering :: Artificial Intelligence",
-]
 dependencies = []
 
 [project.optional-dependencies]
-neural = [
-  "torch>=2.1",
-  "transformers>=4.45",
-  "numpy>=1.24",
+local = [
+    "numpy==2.3.5", "torch==2.13.0", "transformers==5.17.0",
+    "tokenizers==0.23.2", "Jinja2==3.1.6", "safetensors==0.8.0",
 ]
-hf = [
-  "gradio>=5.0",
-  "huggingface-hub>=0.26",
-]
-mcp = [
-  "mcp>=1.2",
-]
-langchain = [
-  "langchain-core>=0.3",
-  "pydantic>=2.0",
-]
-dev = [
-  "pytest>=8.0",
-]
-
-[project.scripts]
-memcompile = "memcompile.cli:main"
-
-[project.urls]
-Homepage = "https://github.com/rancheng/memcompile"
-Repository = "https://github.com/rancheng/memcompile"
-Demo = "https://huggingface.co/spaces/rancheng/memcompile-demo"
-Dataset = "https://huggingface.co/datasets/rancheng/memcompile-results"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-memcompile = ["py.typed"]
+memcompile = ["*.json", "reader_prompt.txt"]

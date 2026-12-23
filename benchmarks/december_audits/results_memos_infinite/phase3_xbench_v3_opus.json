@@ -1,0 +1,173 @@
+{
+  "n_questions": 107,
+  "n_untouched77": 77,
+  "judge": "blind_external_opus_8032",
+  "arms": {
+    "Truncated_4K": {
+      "opus_all107": 1,
+      "opus_all107_pct": 0.93,
+      "opus_untouched77": 0,
+      "opus_untouched77_pct": 0.0,
+      "peak_tokens_max": 3534,
+      "total_tokens_mean": 3341.6,
+      "wall_s_mean": 7.11
+    },
+    "FullContext_32K": {
+      "opus_all107": 2,
+      "opus_all107_pct": 1.87,
+      "opus_untouched77": 2,
+      "opus_untouched77_pct": 2.6,
+      "peak_tokens_max": 23278,
+      "total_tokens_mean": 22580.8,
+      "wall_s_mean": 12.72
+    },
+    "OneShot_RAG_4K": {
+      "opus_all107": 14,
+      "opus_all107_pct": 13.08,
+      "opus_untouched77": 5,
+      "opus_untouched77_pct": 6.49,
+      "peak_tokens_max": 2384,
+      "total_tokens_mean": 1992.5,
+      "wall_s_mean": 6.18
+    },
+    "MemOS_Recursive_4K": {
+      "opus_all107": 14,
+      "opus_all107_pct": 13.08,
+      "opus_untouched77": 6,
+      "opus_untouched77_pct": 7.79,
+      "peak_tokens_max": 2790,
+      "total_tokens_mean": 11323.5,
+      "wall_s_mean": 12.59
+    },
+    "MemOS_Recursive_4K_v2": {
+      "opus_all107": 30,
+      "opus_all107_pct": 28.04,
+      "opus_untouched77": 16,
+      "opus_untouched77_pct": 20.78,
+      "peak_tokens_max": 3009,
+      "total_tokens_mean": 11992.8,
+      "wall_s_mean": 39.52
+    },
+    "MemOS_v3_DenseMR_4K": {
+      "opus_all107": 54,
+      "opus_all107_pct": 50.47,
+      "opus_untouched77": 32,
+      "opus_untouched77_pct": 41.56,
+      "peak_tokens_max": 3199,
+      "total_tokens_mean": 15841.5,
+      "wall_s_mean": 28.23
+    }
+  },
+  "paired_contrasts": {
+    "v3_vs_Truncated_4K_all107": {
+      "n": 107,
+      "wins": 54,
+      "losses": 1,
+      "diff_pp": 49.53,
+      "exact_mcnemar_p": 3.1086244689504383e-15,
+      "env_cluster_95ci_pp": [
+        42.72,
+        57.14
+      ]
+    },
+    "v3_vs_Truncated_4K_untouched77": {
+      "n": 77,
+      "wins": 32,
+      "losses": 0,
+      "diff_pp": 41.56,
+      "exact_mcnemar_p": 4.656612873077393e-10,
+      "env_cluster_95ci_pp": [
+        30.77,
+        51.95
+      ]
+    },
+    "v3_vs_FullContext_32K_all107": {
+      "n": 107,
+      "wins": 53,
+      "losses": 1,
+      "diff_pp": 48.6,
+      "exact_mcnemar_p": 6.106226635438361e-15,
+      "env_cluster_95ci_pp": [
+        40.45,
+        56.73
+      ]
+    },
+    "v3_vs_FullContext_32K_untouched77": {
+      "n": 77,
+      "wins": 31,
+      "losses": 1,
+      "diff_pp": 38.96,
+      "exact_mcnemar_p": 1.5366822481155396e-08,
+      "env_cluster_95ci_pp": [
+        26.47,
+        49.15
+      ]
+    },
+    "v3_vs_OneShot_RAG_4K_all107": {
+      "n": 107,
+      "wins": 40,
+      "losses": 0,
+      "diff_pp": 37.38,
+      "exact_mcnemar_p": 1.8189894035458565e-12,
+      "env_cluster_95ci_pp": [
+        29.41,
+        45.95
+      ]
+    },
+    "v3_vs_OneShot_RAG_4K_untouched77": {
+      "n": 77,
+      "wins": 27,
+      "losses": 0,
+      "diff_pp": 35.06,
+      "exact_mcnemar_p": 1.4901161193847656e-08,
+      "env_cluster_95ci_pp": [
+        25.0,
+        43.84
+      ]
+    },
+    "v3_vs_MemOS_Recursive_4K_all107": {
+      "n": 107,
+      "wins": 41,
+      "losses": 1,
+      "diff_pp": 37.38,
+      "exact_mcnemar_p": 1.9554136088117957e-11,
+      "env_cluster_95ci_pp": [
+        28.7,
+        47.47
+      ]
+    },
+    "v3_vs_MemOS_Recursive_4K_untouched77": {
+      "n": 77,
+      "wins": 27,
+      "losses": 1,
+      "diff_pp": 33.77,
+      "exact_mcnemar_p": 2.1606683731079102e-07,
+      "env_cluster_95ci_pp": [
+        25.0,
+        43.33
+      ]
+    },
+    "v3_vs_MemOS_Recursive_4K_v2_all107": {
+      "n": 107,
+      "wins": 30,
+      "losses": 6,
+      "diff_pp": 22.43,
+      "exact_mcnemar_p": 6.960169412195683e-05,
+      "env_cluster_95ci_pp": [
+        11.63,
+        34.04
+      ]
+    },
+    "v3_vs_MemOS_Recursive_4K_v2_untouched77": {
+      "n": 77,
+      "wins": 21,
+      "losses": 5,
+      "diff_pp": 20.78,
+      "exact_mcnemar_p": 0.002493917942047119,
+      "env_cluster_95ci_pp": [
+        7.69,
+        32.43
+      ]
+    }
+  }
+}

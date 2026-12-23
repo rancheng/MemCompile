@@ -1,0 +1,64 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{When does agent memory help?}
+On \lme{}, a memory helps to the extent that it changes what a reader can find and read for itself.
+A frontier model with tools could navigate the raw archive, and the designs that took its tools away in exchange for a packet, ours included, lost about thirty points.
+A 4B model struggled with the same strategy. For that reader the form of the packet mattered a great deal.
+Most of the gain came from mechanical views of what changed and how an episode ran. Deduplication made those views cheaper to store alongside the original text.
+
+We find it useful to separate two things that the word ``memory'' runs together.
+One is \emph{selection}, deciding what is worth keeping.
+The other is \emph{preparation}, arranging what was kept so that it can be retrieved and read.
+The prose memories in our study do both, and the selection is where they lost information. \mc{} retains the original archive and confines write-time work to preparation.
+The follow-up experiments add a qualification. Even when the source survives, it competes for space on the reader's screen.
+A correct note can occupy the slot that would have held the answer, or convince a reader that it has seen enough.
+
+\paragraph{What is the marginal value of another call?}
+On XBench the large difference between dense retrieval and our multi-step reader would be easy to attribute to iteration.
+Yet $29.91\pp$ were already available in one call by changing the ranking and packing of turns.
+The remaining difference depends on what else one could do with the same budget.
+At 12K the multi-step reader beats reranked one-shot retrieval, but the interval against chunked Map-Reduce includes zero. At 16K Map-Reduce has the higher point estimate.
+There is no corresponding reason to expect navigation to lose on execution logs with a frontier reader. The readers, the evidence and the actions available to them differ.
+
+\paragraph{What the question gives away.}
+The distinction between discovery and routing matters for benchmarks as well as for writers.
+Giving a reader the right pair of threads and explaining the relation between them can help a great deal. Finding the pair before seeing the question proved much harder.
+Conversely, a question that names both targets can make a relation unnecessary.
+We would now inspect what can be retrieved from the stem alone before interpreting a multi-evidence score as evidence of sequential reasoning.
+The low yield of the stricter forum construction procedure (Appendix~\ref{app:postdec}) makes this a material constraint on the size of a new evaluation.
+
+\paragraph{What we would do differently.}
+Three habits would have saved us most of the detours in Appendix~\ref{app:history}.
+Measure the input before designing for it, and log what the reader was shown. A histogram of state lengths (Figure~\ref{fig:archive}a) and a count of whether the answer was in the packet (Figure~\ref{fig:dissect}) each took minutes, and together they told us more than three system designs had (Appendix~\ref{app:failures}).
+Treat a result on forty questions as a hypothesis.
+And read the outputs. The grader's leniency and the empty answer fields both came to light that way.
+We would also freeze the serving and packing configuration alongside the prompts, run a deliberately uninformative answer through the grader, and account for ingestion and reranking before committing to a comparison.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Two readers in the crossover.} The comparison on agent logs uses 422 questions over 200 trajectories in two archives. We have not tested the compiler on other logs, other small models, or the medium setting of the benchmark with 500 trajectories. The readers differ in training, serving and tool budget as well as size. The crossover is an observation about two systems.
+  \item \textbf{The benchmark's own protocol.} With the fixed 9B reader \mc{} scores 45.5\% of 451, level with published one-shot retrieval and 13 to 29 points below published multi-step agents (Section~\ref{sec:official}). Our comparison there uses a different judge model, a 32K serving window and single runs, and the Mem0 baseline saw page prefixes only.
+  \item \textbf{Half the questions remain unanswered.} The compiled system answers 50\% of answerable held-out questions with the small reader. Procedure questions do not improve over retrieval, and 45 answerable items defeat all seven small-reader arms.
+  \item \textbf{Exposure during development.} The Enterprise half of the \lme{} held-out split was used to evaluate earlier designs. On the untouched Web half the gain over the prompt-matched baseline is eight points and not significant for the one-call system. The former XBench test split was evaluated eight times in Stage~1. The later package check reuses it.
+  \item \textbf{Uncertainty.} Each arm of the main \lme{} comparison was run once with greedy decoding. Intervals reflect sampling of questions, without variation across runs, seeds, prompts or archives. On XBench three seeds give 321 rows per arm but only 19 environments for the cluster bootstrap. The 12K interval against Map-Reduce has a half-width of about eight points. Failure to establish superiority leaves room for differences of practical interest.
+  \item \textbf{The retrieval controls.} Our \lme{} baselines index the first 6{,}000 characters of each state. That is a common practical choice and is what our own earlier systems did. The full-depth baseline in Section~\ref{sec:dissect} recovers between one and five of the eleven points, unresolved. On XBench the one-shot comparison changes reranking and packing together. Equal budget ceilings permit different actual expenditures.
+  \item \textbf{Judged items and task validity.} False-premise questions are graded by the 4B model for the 4B arms. We treat that column as indicative and base no claim on it alone. A blind answer judge can accept the reference answer to a defective question. The original XBench review covers 30 sampled items, and the stricter bridge pilot was paused. We have no adequately sized evaluation of genuine sequential cross-thread retrieval.
+  \item \textbf{Scope of the write-time results.} The five paradigms differ in corpus, reader and endpoint. Their failed tests do not rule out a better writer or a different way of using the same records. In particular, adding neighbours to the candidates before reranking remains untested. The LoCoMo materialised views substantially reduced query tokens despite failing the superiority comparison.
+  \item \textbf{Cost and reproducibility.} The \lme{} implementation is slower end to end than retrieval over raw states. In the standalone package, median warm CPU retrieval took 134.72\,s, almost all in reranking. A separate official Mem0 OSS reproduction on LongMemEval-S stopped at preflight after an endpoint failure. Its ingestion estimate is a lower bound and supplies no accuracy result.
+  \item \textbf{A static archive.} The store is compiled once. The gate is incremental by construction, but we have not evaluated a stream in which pages change and old content should be retired.
+  \item \textbf{Defects in the frozen code.} A character cap leaves 0.1\% of lines uncovered, long lines are cut at 200 characters, and tool results echo verifier-chosen query strings. All three are fixed in the released library and none is fixed in the reported numbers.
+\end{itemize}
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+
+A frontier reader navigating raw execution logs did best without an additional memory.
+For a 4-billion-parameter reader, \mc{} improved held-out answerable accuracy by about twelve points over retrieval at less than half the prompt size, with most of the benefit available without a model at write time.
+It left procedure questions unimproved and fell well short of navigating agents under the benchmark's own protocol.
+On forum histories, a stronger one-shot packet accounted for much of the apparent advantage of reading in steps, and none of the five write-time approaches established superiority over its source-based control.
+Some saved query tokens. Others displaced the very evidence they were meant to make accessible.
+The useful first measurement, in each setting, was what the reader actually saw.
+The next is whether the question required the reader to find one piece of evidence through another.

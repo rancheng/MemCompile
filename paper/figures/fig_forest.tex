@@ -1,0 +1,22 @@
+% Paired accuracy differences on Locked-302 (4B reader), with 95% paired-bootstrap intervals.
+\begin{tikzpicture}
+\begin{axis}[mc, width=8.3cm, height=5.6cm, xmin=-12, xmax=40, ymin=-0.6, ymax=6.6, y dir=reverse,
+  axis y line=none, xlabel={Accuracy difference (percentage points)}, xmajorgrids, xtick={-10,0,10,20,30,40},
+  extra x ticks={0}, extra x tick style={grid style={draw=ink2, line width=0.5pt}}, clip=false]
+  \addplot[only marks, mark=*, mark size=1.9pt, mcblue, error bars/.cd, x dir=both, x explicit, error bar style={line width=0.8pt, mcblue}, error mark options={draw=none}]
+    table[x=delta, y expr=\thisrow{row}-0.14, x error plus expr=\thisrow{hi}-\thisrow{delta}, x error minus expr=\thisrow{delta}-\thisrow{lo}]{figures/data/forest_det.dat};
+  \addplot[only marks, mark=*, mark size=1.9pt, mark options={fill=white}, ink2, error bars/.cd, x dir=both, x explicit, error bar style={line width=0.8pt, ink2}, error mark options={draw=none}]
+    table[x=delta, y expr=\thisrow{row}+0.14, x error plus expr=\thisrow{hi}-\thisrow{delta}, x error minus expr=\thisrow{delta}-\thisrow{lo}]{figures/data/forest_all.dat};
+  \node[anchor=east, font=\figfont, text=ink] at (axis cs:-14,0) {\mc{} {\color{mute}vs.} RAG+CoT};
+  \node[anchor=east, font=\figfont, text=ink] at (axis cs:-14,1) {\mc{} {\color{mute}vs.} RAG};
+  \node[anchor=east, font=\figfont, text=ink] at (axis cs:-14,2) {\mc{} {\color{mute}vs.} Prose memory};
+  \node[anchor=east, font=\figfont, text=ink] at (axis cs:-14,3) {\mc{} {\color{mute}vs.} Raw agent};
+  \node[anchor=east, font=\figfont, text=ink] at (axis cs:-14,4) {\mc{}-A {\color{mute}vs.} RAG+CoT};
+  \node[anchor=east, font=\figfont, text=ink] at (axis cs:-14,5) {\mc{} {\color{mute}vs.} \mc{}-A};
+  \node[anchor=east, font=\figfont, text=ink] at (axis cs:-14,6) {\mc{}+V {\color{mute}vs.} \mc{}};
+  \draw[hair, line width=0.4pt] (axis cs:-36,3.5) -- (axis cs:40,3.5);
+  \node[anchor=south east, lab] at (axis cs:-14,-0.95) {\textbf{target} vs.\ baseline};
+  \node[anchor=west, lab, text=mcblue] at (axis cs:24.5,4.55) {\textbullet\ deterministic items ($n$=210)};
+  \node[anchor=west, lab] at (axis cs:24.5,5.15) {$\circ$\ all items ($n$=302)};
+\end{axis}
+\end{tikzpicture}

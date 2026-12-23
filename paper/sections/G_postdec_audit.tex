@@ -1,0 +1,253 @@
+\section{Post-December audit: equal-budget XBench, write-side dissection, and benchmark reviews}
+\label{app:postdec}
+
+This appendix records the experiments behind Section~\ref{sec:beyond_lme}.
+The XBench v3 comparison, the construction of XBench-L, and the standalone package check have different purposes. In particular, XBench-L v3 is a construction attempt on new environments, distinct from the XBench v3 split used to compare readers.
+We retain the names of runs where they help distinguish the underlying records.
+
+\subsection{The fixed-window comparison, 13--14 December 2026}
+
+\paragraph{Provenance and unit of analysis.}
+The experiment is G-2026-12-13, Stages~1 and~2, with Instrument v2.1.
+The decision records are \code{FINAL\_CLAIM\_G20261213.md}, \code{REPORT\_G20261213\_STAGE2.md} and \code{GOALS.md}.
+Stage~1 determined whether the reader delivered enough evidence to proceed. Stage~2 (D5) compared answer accuracy with the strongest eligible control at each budget.
+The 107 questions labelled TEST span 19 environments and histories of 21K--282K tokens. The split was evaluated eight times during Stage~1 development. The label is retained for provenance and carries no claim of fresh holdout status.
+
+The reader was \code{Qwen/Qwen3.5-9B}, with thinking off.
+Each call had a hard ceiling of 4,096 tokens including 768 reserved for output. The 8K, 12K and 16K budgets apply across calls.
+Seeds 101, 202 and 303 give 321 rows per arm. We preserve the pairing of readers on the same questions and seeds, and resample the 19 environments as clusters for the paired bootstrap~\citep{efron1993bootstrap} (10{,}000 draws, seed 20261213).
+We report two-sided 95\% intervals and the one-sided 95\% lower bounds used for the decisions separately.
+
+\paragraph{Stage~1, v1.1, iteration 16.}
+At 16K all five criteria for proceeding passed.
+Strict delivery of all required turns in full succeeded on 177/321 trials (55.14\%). Individual support-turn recall was 930/1{,}218 (76.35\%).
+The distractor drop was $7.48\pp$, within the $10\pp$ allowance.
+Blind accuracy was 202/321 (62.93\%). The recorded seed standard deviations were $1.95$ and $1.08\pp$.
+There were no truncations in 14{,}646 calls.
+The distinction between complete delivery and recall matters here. A trial missing one of its required turns contributes the other turns to recall but fails complete delivery.
+
+\paragraph{Stage~2, D5.}
+The formal comparison comprised 3{,}531 trajectories, 18{,}039 reader calls and 28{,}875{,}543 tokens.
+The external \code{claude-opus-5-5} judge received 442 shuffled batches blind to the arm. There were 455 attempts, including 13 cache-defect rejections retried verbatim.
+The primary results and actual token use are in Table~\ref{tab:stage2_xbench}. A dash there denotes a mean token count omitted from the comparison, not zero cost.
+The internal run family \code{MemOS\_Stage2} comprises the multi-step readers at the three budgets. The historical names \code{MemOS-V8/V9} also refer to our prototypes and do not identify the external MemOS project.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
+  \item \textbf{One-shot controls.} \code{Dense\_OneShot} used Qwen3-Embedding-0.6B alone. It recovered 630/1{,}218 support turns (51.72\%) and answered 100/321 correctly (31.15\%), at 3{,}489 mean online tokens and seed SD $1.95\pp$. \code{A2\_OneShot} added Qwen3-Reranker-0.6B and lossless whole-turn packing. It recovered 861/1{,}218 turns (70.69\%) and answered 196/321 correctly (61.06\%), at 3{,}495 tokens and SD $2.16\pp$.
+  \item \textbf{G2.1, 8K.} The multi-step reader answered 200/321 correctly (62.31\%, 6{,}778 tokens). Repaired IRCoT with A2 scored 189/321 (58.88\%, 6{,}884 tokens) and chunked Map-Reduce with A2 scored 186/321 (57.94\%, 6{,}898 tokens). Against the strongest control, one-shot A2, the difference was $+1.25\pp$ (95\% CI $[-2.99,+6.44]$, lower bound $-2.36\pp$). The reader's seed SD of $3.54\pp$ also exceeded $3.0\pp$.
+  \item \textbf{G2.2, 12K.} The reader scored 222/321 (69.16\%, 11{,}089 tokens, SD $1.62\pp$), with 0/9{,}765 truncations. Map-Reduce scored 205/321 (63.86\%, 11{,}073 tokens). The difference was $+5.30\pp$ (95\% CI $[-2.87,+13.12]$, lower bound $-1.49\pp$). It met the $+5\pp$ margin but missed the requirement of a strictly positive lower bound. With 19 environments the interval has a half-width of about $8\pp$.
+  \item \textbf{G2.3, 16K.} The reader scored 212/321 (66.04\%, 15{,}137 tokens, SD $1.43\pp$), Map-Reduce 214/321 (66.67\%, 15{,}053 tokens) and repaired IRCoT 191/321 (59.50\%). Against Map-Reduce the difference was $-0.62\pp$ (95\% CI $[-6.73,+5.45]$, lower bound $-5.71\pp$). The reader's accuracy fell $3.12\pp$ from 12K to 16K.
+  \item \textbf{Evidence oracle.} \code{V2\_ExactOracle\_768} supplied the gold turns verbatim. Accuracy was 272/321 (84.74\%) at 892 mean tokens and SD $1.08\pp$. This is a diagnostic with privileged evidence.
+\end{itemize}
+
+All three primary comparisons failed. Stopping rule S2 was triggered.
+The following secondary contrasts at 12K explain the importance of the choice of control.
+Against dense one-shot retrieval the difference was $+38.01\pp$ (lower bound $+29.54\pp$).
+Against A2 it was $+8.10\pp$ (95\% CI $[+2.56,+13.92]$, lower bound $+3.46\pp$).
+Against repaired IRCoT, which scored 193/321 (60.12\%), it was $+9.03\pp$ (95\% CI $[+3.53,+15.81]$, lower bound $+4.38\pp$).
+None changes the decision against the strongest control.
+
+\subsection{Five write-time approaches, July--December 2026}
+
+The records for these experiments are the progress log, the writer diagnosis of 25 September, the post-RW-1 decision of 26 September, the write-time and factorial report of 11 December, and the goal ledger.
+We separate interventions that supplied oracle information from those in which the writer had to discover it without the question.
+
+\paragraph{Consolidated prose, notes and clues.}
+The July--September series yielded six consecutive failed predictions.
+In VIS-1, on 362 held-out items, exposing compiled clue fields changed accuracy from 41.7\% to 42.0\% ($+0.3\pp$, $p=1.0$).
+In V12, substituting compiled statements for source text at equal bytes cost $9.3\pp$ ($p=0.006$).
+ELICIT-3 left the source available and added 6{,}632 thread-level consolidation records.
+Member F1 changed by $-0.037$ ($[-0.102,+0.019]$). Binary accuracy fell from 82.0\% to 74.0\% on 50 scored items ($-8.0\pp$).
+
+We observed two changes in the reader's behaviour and inputs.
+The number of raw passages on screen fell from 33 to 17 per question and support coverage fell $18.2\pp$.
+The records also resembled completed answers. Use of \code{subtree} fell from 0.80 to 0.33 and pages read from 4.45 to 1.6, consistent with premature stopping.
+The measurements distinguish loss of screen space from a change in how far the reader searched, although they do not separately identify each contribution to the accuracy difference.
+
+On real LoCoMo~\citep{maharana2024locomo}, with 1{,}540 items and a 4B reader, a frontier-model oracle per-turn writer improved accuracy from 40.84\% to 46.43\% ($+5.6\pp$).
+Preserving session timestamps accounted for 95\% of the gain. The change was $+25.6\pp$ on \code{temporal} and $+3.5\pp$ on \code{multi\_hop}.
+
+\paragraph{Cross-thread relations and routing.}
+In E1, oracle pair selection together with a line describing the relation (L1) helped a frontier reader by $13.2\pp$ ($p=0.004$).
+With a bounded 4B reader, BW-1r gave $+5.0\pp$ ($[-0.5,+10.9]$), unresolved.
+Bare oracle pointers (L0) raised arrival by $9.9$--$10.3\pp$ with a $0.0\pp$ change in accuracy.
+The probability of committing to an answer with support missing was $0.92$--$0.98$.
+A pointer could bring the reader to the right place without causing it to check that it had collected everything required.
+
+EPS-1 showed that a question-blind selector could recognise a relation in a four-way forced choice (0.68, against 0.25 by chance and 0.49 for BM25).
+Recognition given a short list did not carry over to finding the pair in a corpus.
+M2 gained $2.2\pp$, below the random control's $3.3\pp$.
+The changes for W1, W2, W2b-R v3 and E2-CONV were respectively $+1.1$, $-1.1$, $0.0$ and $-4.4\pp$.
+The recursive AW1 selector missed 325/427 gold pairs (76\%) at the hook stage, before it could follow the relation.
+Across six question-blind frontier cells with histories longer than the window ($n=908$), the pooled effect was $-1.1\pp$ ($[-4.1,+1.9]$).
+
+Prompted writing in a synthetic world (RW-1, $+0.4\pp$) and reader write-back (RSWB-1, 2/40 covered) also failed their tests.
+E3R was a separate outcome-filtered self-training pilot with a 4B model on synthetic \code{world\_v2}.
+Hardware failure interrupted the second iteration before test evaluation.
+The development launcher check changed from 4/188 to 7/189. It was unaudited and supplies no test result.
+
+\paragraph{Prompted materialised views, 11 December, Track 2A.}
+On LoCoMo, \code{WriteTime\_MV\_4K} used 35.8K write tokens per conversation, Qwen3.5-9B as reader and a blind Opus judge.
+The reader used one call, with a peak of at most 2{,}722 tokens.
+On the primary \code{heldout200} split, 199 items were scored and 140 were correct (70.35\%).
+The \code{FullContext\_32K} control scored 69.85\%.
+The difference of $+0.50\pp$ had a ten-conversation lower bound of $-4.52\pp$, above the non-inferiority margin of $-5.0\pp$.
+Mean online query tokens were 2{,}524 against 21{,}731, or 11.62\% of full context.
+Including write tokens, the token-cost crossover was $Q^*=1.86$ queries.
+
+The standalone non-inferiority result passed.
+Primary superiority Gate~1 required a comparison with retrieval.
+Against \code{Dense\_OneShot\_4K} (66.83\%) the gain was $+3.52\pp$ with lower bound $0.00\pp$.
+Against \code{Dense\_IRCoT\_4K} (67.34\%) it was $+3.02\pp$ with lower bound $-1.51\pp$.
+Gate~1 failed, and hence so did the chained replacement criterion.
+The reduction in query cost remains a separate observation.
+
+\paragraph{Trained write-side links, 11 December, Track 2B.}
+A logistic cross-thread linker trained on 50 XBench v3 environments was evaluated on 19 test environments. Mean out-degree was 2.03.
+We fetched raw spans from linked neighbours and interleaved them into a 2{,}200-token one-shot packet.
+Accuracy fell from 23.36\% for \code{Dense\_OneShot\_4K} to 15.89\% ($-7.48\pp$), and exact recall fell from 29.91\% to 22.43\%.
+In 8 of 12 losses, linked neighbours displaced exact gold turns from the fixed packet.
+The trained links did outperform degree-matched \code{RandomEdges} (10.28\%) by $5.61\pp$ with lower bound $+1.30\pp$.
+Thus the neighbours carried information even though the way we inserted them hurt the primary comparison.
+
+With \code{Dense\_TrainedWriteEdges\_MR\_4K}, exact both-thread recall rose from 33.64\% to 45.79\% ($+12.15\pp$, $p=0.0044$), at an additional 2{,}483 online tokens.
+Accuracy changed from 40.19\% to 42.99\% ($+2.80\pp$, $p=0.629$).
+These are the Track 2B controls, distinct from the later frozen Instrument v2.1 runs in Table~\ref{tab:stage2_xbench}.
+We have not evaluated expanding the candidate pool with write edges before cross-encoder reranking.
+
+\paragraph{Cleaned DOM index, 11 December, Track 3.}
+The repaired Phase~2 pilot retained a lossless archive and stripped ARIA content from the auxiliary index, reducing index size by a factor of $3.51$--$4.81$.
+Of 48 items, 27 were scored deterministically and 21 by blind Opus judgement.
+The hybrid scored 10/48 (20.83\%), against 8/48 for the indexed baseline ($+4.17\pp$, $p=0.625$) and 15/48 for raw grep ($-10.42\pp$, $p=0.227$).
+Both $+5\pp$ superiority criteria failed.
+
+\subsection{What the forum questions require, 12--16 December 2026}
+
+We constructed XBench-L from natural Stack Exchange material under CC BY-SA and licensed Discourse material.
+The construction history is recorded in the XBench-L diagnosis, the v2 pilot and v3 development reports, the independent review files and the paused v4 candidate log.
+Table~\ref{tab:xbench_l_audit} gives the successive changes to the task.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Successive attempts to construct XBench-L.} Gold accuracy gives the 9B reader the evidence verbatim. The v3 content count precedes the question-mix constraints. The v4 row covers only the completed environments of the paused bridge track.}
+\label{tab:xbench_l_audit}
+\tablefont
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+\toprule
+Version & Envs. & Certified & Check & Observation \\
+\midrule
+v1 & 60 & 217 & Gold evidence & 457/651 correct (70.2\%). Evidence audit flagged 56/217 packets. \\
+\addlinespace
+v2 & 20 & 55 & Gold and no context & 155/165 correct with evidence (93.9\%). Reviewers agreed on 54 conjunctions. \\
+\addlinespace
+v3 & 40 & 2 & Relations, guessing, single threads and quotas & 380 pairs yielded 14 content passes, of which 13 were collections. \\
+\addlinespace
+v4 B & 2 & 1 & Unnamed bridge entity & 15 candidates and 127 paid calls before pause. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{v1. Evidence sufficient for whom?}
+On 217 certified questions across 60 environments the 9B reader scored 457/651 (70.2\%) with gold evidence, below the 80\% criterion.
+Sonnet 5.5 scored 202/217 (93.1\%).
+An evidence-only review flagged 56/217 packets. The overlapping counts were 19 with missing support, 33 with a faulty or overly specific key and 12 ambiguous.
+Among 66 questions missed by a majority of the 9B trials, 39 involved reasoning or extraction errors and 14 involved omissions from a list.
+A low gold score can reflect both a problem with the packet and a problem using an adequate packet.
+
+\paragraph{v2. A high gold score can conceal a defective question.}
+The pilot certified 55 questions in 20 environments.
+With gold evidence, Qwen3.5-9B answered 155/165 correctly (93.9\%) and Sonnet answered 55/55 correctly.
+Without context the 9B reader answered 3/55 correctly (5.5\%). On the design with three questions per environment this was 3/30 (10.0\%), above the 5\% ceiling.
+Collections or lists accounted for 44/55 questions (80\%).
+On 17 presampled items with substantive defects, the 9B reader passed 51/51 gold trials.
+The blind judge saw the question, reference key and candidate answer. Agreement with a faulty or revealing key can therefore survive every trial.
+
+\paragraph{Independent double-blind review of v2.}
+Two blind reviewers examined all 55 items.
+Both classified 54/55 as \code{conjunction\_only}, meaning that the question joins two lookups that can be made independently.
+The reviewers flagged defects on 12/55 (21.8\%) and 15/55 (27.3\%) respectively, with Cohen's $\kappa=0.76$.
+Stem leakage accounted for 7 and 11 flags, and guessability for 4 and 11.
+The review recorded zero evidence gaps, one wrong reference and one item answerable from a single thread.
+Defect categories can overlap. The structural classification is a separate judgement from whether an item has a defect.
+
+\paragraph{Independent review of the original XBench v3 split.}
+We sampled 30 items, ten per kind.
+The review classified 17 as conjunctions, 12 as comparisons, zero as bridges and one as other.
+Asked whether both pieces of evidence could be retrieved independently from the stem alone, the reviewer answered yes on 21/30, partly on 9/30 and no on 0/30.
+A comparison can require combining two retrieved facts. It need not require the result of the first retrieval to formulate the second.
+Our interpretation of the XBench v3 experiments is confined to multi-evidence retrieval.
+
+\paragraph{v3. Cost of enforcing the distinction.}
+On the remaining 40 environments we examined 380 pairs, requiring genuine cross-thread relations, dual-model guessing checks, hinted single-thread checks and a collection quota of at most 60\%.
+There were 4{,}597 paid calls costing \$296.80.
+The run also recorded 950 connection resets, 12 timeouts and 20 mixed-model Opus 5/4.8 responses.
+Only 14 items passed on content, comprising 13 collections, one carry-over and zero divergences.
+After quotas, two questions remained certified, or 0.05 per environment at \$148.40 per question.
+The construction study projected \$60k--\$91k for 1{,}000 questions and a requirement exceeding the modelled supply of forums.
+The projection is conditional on the construction procedure. The observed expenditure is the cost of this run.
+
+\paragraph{v4. Separate tasks.}
+Track M retained multi-evidence questions. Track B required a genuine two-hop path through an entity unnamed in the stem.
+In the first two completed environments before the pause, Track B certified one of 15 candidates after 127 paid calls.
+Recorded rejection reasons included four non-unique descriptions, three Opus no-context guesses, four G1 factual or description failures, one candidate with no rival and one answerable from thread B alone.
+The pilot is incomplete. We draw no population estimate of bridge prevalence from it.
+
+\subsection{Instrument and grader failures}
+
+\paragraph{Truncation.}
+In earlier Map-Reduce runs with \code{max\_output\_tokens=384}, final outputs were truncated on 31.25\%--40.63\% of trials.
+Raising the cap to 768 and freezing Instrument v2.1 gave 0/963 truncations in Stage~0 and 0/9{,}765 in the 12K Stage~2 reader.
+An answer missing its final field can be graded as wrong even when an intermediate call recovered the evidence.
+We do not use the earlier truncated runs to estimate the advantage of another retrieval method.
+
+\paragraph{Configuration drift.}
+The same Map-Reduce script scored 54/107 and 43/107 across configurations.
+The number of turns per block changed from ten to eight, ordering changed from \code{thread:offset} to \code{arrival\_idx:thread}, and the retrieval configuration changed from CPU fp32 at 512 to CUDA bf16 at 384.
+These changes occurred together. The difference cannot be attributed to any one of them.
+Freezing the script alone would have left the comparison underdetermined.
+
+\paragraph{A degenerate answer, 18 September.}
+A verbatim 35K-character dump of the reader's screen scored 0.669 member F1 under a lenient judge, above the teacher's 0.658.
+A binary judge scored the dump at 0.117 against 0.567 for the teacher. With a 3K cap the dump scored 0.050.
+The null answer contained many of the strings that the member metric rewarded while making no selection among them.
+This check concerns a historical grader. The later blind answer checks address a different failure, agreement with a defective key.
+
+\subsection{External baseline preflight, 14 December 2026}
+
+\paragraph{Mem0 B3.}
+The proposed reproduction used official Mem0 OSS~\citep{chhikara2025mem0} on the 500 questions of LongMemEval-S~\citep{wu2025longmemeval}.
+The preflight counted 124{,}333 nonblank turn pairs and a fixed system prompt of 7{,}606 tokens per pair.
+The repeated prompt alone gives the following lower bound for a single ingestion pass,
+\[
+  124{,}333\times 7{,}606\ \text{input tokens}
+  \;\geq\; 945.7\,\text{M input tokens}.
+\]
+This excludes the variable turn text and generated output.
+The estimate for serial local CPU embedding with Qwen3-Embedding-0.6B was about 58--63 hours.
+The primary gateway returned HTTP 404 with the message ``The model \code{gpt-5} has been deprecated''.
+The run stopped at preflight with 0/500 questions evaluated.
+The count is a measure of progress, not an accuracy score. This reproduction is separate from the prefix-based Mem0 comparison in Section~\ref{sec:official}.
+
+\subsection{Standalone package, 15--16 December 2026}
+
+\paragraph{Stage P.}
+The \code{memcompile} v0.2.0.dev0 core library has 1{,}346 lines.
+The bare tier has no third-party dependencies.
+Verbatim turns, an FTS5 index, float16 embeddings and token caches persist in a single SQLite file.
+The neural retrieval check below uses the embedding and reranking components in addition to the bare tier.
+
+\paragraph{End-to-end delivery.}
+The public package path used CUDA bfloat16, reranked the top $N=96$ candidates and passed the packet to Qwen3.5-9B.
+On the 107 former XBench test questions and three seeds it scored 200/321 (62.31\%), against 196/321 (61.06\%) for the recorded \code{A2\_OneShot} run.
+The paired difference was $+1.25\pp$ (95\% CI $[-6.11,+8.92]$, one-sided 95\% lower bound $-4.98\pp$).
+This was a descriptive development check without a held-out decision criterion.
+The matching correct count for the 8K multi-step arm in Table~\ref{tab:stage2_xbench} belongs to a different experiment.
+
+\paragraph{Latency.}
+We measured a 103{,}508-token history and 107 indexed queries.
+On an RTX 3090, with about 1.8\,GB allocated, cold builds took 16.2--26.5\,s, median warm retrieval took 1.73\,s and median \code{ask} latency was 8.55\,s.
+On a CPU with eight threads the cold build took 1{,}113.6\,s and median warm retrieval took 134.72\,s.
+Reranking accounted for 89.1\% of indexed wall time on CUDA and 99.1\% on CPU.
+The warm measurements exclude rebuilding the index. Even with that work amortised, cross-encoder latency remains the principal obstacle to CPU use in this configuration.

@@ -1,0 +1,116 @@
+\section{Error analysis and case studies}
+\label{app:analysis}
+
+\subsection{What the errors are}
+
+\begin{figure}[h]
+\centering
+\input{figures/fig_errors}
+\caption{\textbf{Outcomes by arm (4B reader, Locked-302).} (a) Answerable items: correct, a wrong answer, or an abstention on a question that had an answer. (b) False-premise items: a refutation the judge accepted, an answer that accepted the false premise, and other outcomes (mostly refutations the judge rejected).}
+\label{fig:errors}
+\end{figure}
+
+Figure~\ref{fig:errors} separates the kinds of error.
+On answerable items, wrong answers dominate for every arm: \mc{} still gives a wrong answer on 95 of 210, against 123 for RAG+CoT.
+False abstentions are rare for the one-call arms (4 to 10 items) and common for the two tool-using baselines (18 and 26), which often end their search with nothing they trust.
+On false-premise items the main error is to answer as though the premise held: 72 of 92 for RAG, 42 for RAG+CoT, 43 for \mc{} and 37 for \mcver{}.
+Compilation has not solved refutation; the structured prompt accounts for most of what progress there is.
+
+\paragraph{Overlap between arms.}
+Taking the best of the three \mc{} arms per question answers 134 of 210 answerable items; the best of the four baselines answers 125; the best of all seven answers 165.
+So 45 items (21\%) defeat every 4B arm, and the two families are complementary to a degree that neither should hide: 40 items are answered only by \mc{} arms and 31 only by baselines.
+We read the 31 as questions that need a whole page at once, where ten 6{,}000-character states serve better than eleven 36-line units; the second failure case below is one of them.
+
+\paragraph{What the verifier call changes.}
+The verifier asks for more evidence on 101 of 302 questions.
+On those, 16 answers become correct and 13 become wrong; on the other 201, where it only reorders units, 14 become correct and 13 wrong.
+Reordering alone therefore moves as many answers as fetching does, in both directions, which is a measure of how sensitive the 4B reader is to the order of its evidence and a caution against reading small differences between arms.
+
+\subsection{Case studies}
+\label{app:cases}
+
+The cases below are held-out items, quoted from the scored result files; answers are verbatim.
+
+\begin{casebox}{Case 1. A fact at character 37{,}142 \quad{\normalfont\small (Enterprise, dynamic)}}
+\textbf{Question.} On the Users list page, after clicking ``Personalize List Columns'', the dialog shows several settings checkboxes. Which two settings checkboxes are unchecked by default?\quad
+\textbf{Gold.} Compact rows, Active row highlighting.
+
+\medskip
+The state that shows the dialog is 38{,}155 characters long; the first of the two checkboxes is at character 37{,}142, on line 688 of 708. The compiled unit that carries them:
+
+\smallskip
+\evid{[UI sys user list | Users | ServiceNow | heading 'Personalize List Columns']}\\
+\evid{L687:\ \ StaticText 'Wrap column text'}\\
+\evid{L688:\ \ checkbox 'Compact rows', checked='false'}\\
+\evid{L690:\ \ StaticText 'Compact rows'}\\
+\evid{L691:\ \ checkbox 'Active row highlighting', checked='false'}
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+RAG+CoT & ``There is no `Personalize List Columns' dialog with checkboxes on the Users list page\,\dots'' \\
+Raw agent & ``Delete, Delete with preview\dots'' \\
+\mca{} & ``Active row highlighting, Compact rows'' \quad\textcolor{mcblue}{\textbf{correct}} \\
+\end{tabular}
+
+\medskip
+\emph{Reading.} The retrieval baseline does not misread the dialog; it never sees it, and says so with confidence. This is the failure of Figure~\ref{fig:anatomy} on a held-out item.
+\end{casebox}
+
+\begin{casebox}{Case 2. Refuting with what is there \quad{\normalfont\small (Web, procedure, false premise)}}
+\textbf{Question.} I would like to filter orders by their \code{Fraud Suspect Resolution} status. Given the following constrained action space, how many actions do I need to perform?\quad
+\textbf{Gold.} This is impossible because there is no \code{Fraud Suspect Resolution} order-status filter on that interface.
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+RAG+CoT & ``two'' \\
+Raw agent & ``UNKNOWN'' \\
+\mca{} & ``There is no `Fraud Suspect Resolution' status on this platform; the observed UI only shows a `Status' filter with option `Suspected Fraud'.'' \quad\textcolor{mcblue}{\textbf{correct}} \\
+\end{tabular}
+
+\medskip
+\emph{Reading.} The quoted literal triggers an exact search of the raw archive, which reports that the string occurs in no state. The reader pairs that absence with the nearest real option it finds in the retrieved units. A refutation needs both halves: proof that the thing is absent and a statement of what is present instead.
+\end{casebox}
+
+\begin{casebox}{Case 3. A comparison that needs whole pages \quad{\normalfont\small (Enterprise, static) --- a failure}}
+\textbf{Question.} Create Change Request vs Problem vs Incident: which form has the most fields to enter in the first section (main form, above the tabs)? Count required, optional and prepopulated fields, but not immutable ones.\quad
+\textbf{Gold.} Incident.
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+RAG+CoT & ``incident'' \quad\textcolor{mcblue}{\textbf{correct}} \\
+Raw agent & ``incident'' \quad\textcolor{mcblue}{\textbf{correct}} \\
+\mca{} & ``problem'' \\
+\mc{}, \mcver{} & ``create-request'' \\
+\end{tabular}
+
+\medskip
+\emph{Reading.} Counting the fields of a form section requires the whole section for each of three forms. A 36-line unit holds part of one. The \code{schema} unit was meant for this, but it merges fields across visits and does not separate the main form from the tabs below it. Here the top of each page, which is exactly what a 6{,}000-character prefix keeps, was the right evidence.
+\end{casebox}
+
+\begin{casebox}{Case 4. Graded correct, arguably wrong \quad{\normalfont\small (Enterprise, static)}}
+\textbf{Question.} Create Change Request vs Hardware vs Incident, which one has the most clickable tabs under the main form body?\quad
+\textbf{Gold.} Hardware.
+
+\medskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+RAG+CoT & ``There is no evidence of clickable tabs under the main form body for Create Change Request, Hardware, or Incident forms.'' \quad\textcolor{mcorange}{\textbf{graded correct}} \\
+\mca{} & ``Create Change Request'' \\
+\end{tabular}
+
+\medskip
+\emph{Reading.} The exact-match grader checks that the gold phrase appears in the answer, and a refusal that lists the candidates passes. This item counts for the baseline; others of the same kind count for \mc{}. Table~\ref{tab:strict} recomputes the primary endpoint with all such answers marked wrong.
+\end{casebox}
+
+\begin{casebox}{Case 5. When verifier notes outweigh the evidence \quad{\normalfont\small (Enterprise, static; frontier reader)}}
+\textbf{Question.} When we order an iPad Pro, how many total possible (color, storage) combinations are there?\quad
+\textbf{Gold.} six.
+
+\medskip
+From the replay of Table~\ref{tab:replay2x2}. With the raw observations and no verifier notes the reader answers ``six''. With the notes added, one of which reads ``the full-archive scan found zero checked Silver radios, so color dependence cannot be determined'', it answers:
+
+\smallskip
+``Three confirmed with Space Grey. The archive contains no Silver-selected state, so the total cannot be determined.''
+
+\medskip
+\emph{Reading.} The note is accurate and careful, and it is about a question nobody asked. Placed beside the evidence, it persuades the reader that a countable fact is open. This single item is the clearest picture we have of why \mcver{} does not pass verifier text to the answerer; it is an illustration, not a measurement.
+\end{casebox}

@@ -1,0 +1,26 @@
+% Archive anatomy: how long states are, and how much of the archive a 6,000-char prefix sees.
+\begin{tikzpicture}
+\begin{axis}[mc, name=cdf, width=7.4cm, height=4.5cm, xmode=log, xmin=1000, xmax=330000, ymin=0, ymax=100,
+  xlabel={State length (characters, log scale)}, ylabel={\% of states at or below},
+  xtick={1000,10000,100000}, xticklabels={1k,10k,100k}, ytick={0,25,50,75,100}, ymajorgrids,
+  title={(a) Length of recorded states}]
+  \fill[mcorangeL] (axis cs:1000,0) rectangle (axis cs:6000,100);
+  \draw[mcorange, line width=0.8pt] (axis cs:6000,0) -- (axis cs:6000,100);
+  \node[anchor=north east, lab, text=mcorange, align=right] at (axis cs:5700,98) {visible to a\\[-1pt]6k prefix};
+  \addplot[mcblue] table[x=chars,y=ent]{figures/data/statelen.dat};
+  \addplot[mcaqua] table[x=chars,y=web]{figures/data/statelen.dat};
+  \node[anchor=west, lab, text=mcblue] at (axis cs:42000,78) {Enterprise};
+  \node[anchor=west, lab, text=mcaqua] at (axis cs:11000,22) {Web};
+  \node[anchor=west, lab] at (axis cs:6500,7.5) {6.1\% / 9.6\% of states fit};
+\end{axis}
+\begin{axis}[mc, at={(cdf.south east)}, anchor=south west, xshift=1.55cm, width=5.6cm, height=4.5cm,
+  xbar, bar width=6pt, xmin=0, xmax=100, ymin=-0.6, ymax=2.6, ytick={0,1,2},
+  yticklabels={{Gold answer strings\\never inside any prefix},{Characters beyond\\the prefix},{States longer\\than the prefix}},
+  yticklabel style={align=right, font=\figsmall, text=ink}, xlabel={\%}, xmajorgrids, axis y line*=left, y axis line style={draw=none}, ytick style={draw=none},
+  enlarge y limits=0.12, title={(b) What a 6{,}000-char prefix leaves out}, legend style={at={(1,0.02)}, anchor=south east}, legend image code/.code={\fill[#1] (0cm,-0.07cm) rectangle (0.22cm,0.07cm);},
+  nodes near coords, nodes near coords style={font=\figsmall, text=ink2, anchor=west, xshift=1pt}, point meta=explicit symbolic]
+  \addplot[fill=mcblue, draw=none, bar shift=3.4pt] coordinates {(15.9,0)[16] (75.2,1)[75] (93.9,2)[94]};
+  \addplot[fill=mcaqua, draw=none, bar shift=-3.4pt] coordinates {(17.5,0)[18] (84.6,1)[85] (90.4,2)[90]};
+  \legend{Enterprise, Web}
+\end{axis}
+\end{tikzpicture}

@@ -14,25 +14,33 @@
 \usepackage{amsthm}
 \usepackage{nicefrac}
 \usepackage{microtype}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{multirow}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{enumitem}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{caption}
 \usepackage{tikz}
 \usepackage{pgfplots}
+\usepackage{pgfplotstable}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage[most]{tcolorbox}
+
+\input{figures/style}
 
 \hypersetup{
   colorlinks=true,
-  linkcolor=blue!60!black,
-  citecolor=blue!60!black,
-  urlcolor=blue!60!black,
-  pdftitle={When Does Agent Memory Help? Lossless Write-Time Compilation and an Empirical Capacity-Memory Crossover},
+  linkcolor=mcblue!80!black,
+  citecolor=mcblue!80!black,
+  urlcolor=mcblue!80!black,
+  pdftitle={When Does Agent Memory Help? Lossless Compilation, Equal-Budget Attribution, and Empirical Limits of Write-Time Memory},
   pdfauthor={Ran Cheng, Yang Jin}
 }
+\captionsetup{font=small, labelfont={bf,sf}, labelsep=period, skip=6pt}
+\captionsetup[table]{skip=5pt}
 
 % Theorem environments
 \newtheorem{definition}{Definition}
@@ -43,15 +51,31 @@
 
 % Convenience macros
 \newcommand{\mc}{\textsc{MemCompile}}
-\newcommand{\mcv}{\textsc{MemCompile-V6}}
-\newcommand{\arwc}{\textsc{ARWC}}
-\newcommand{\lme}{\textsc{LongMemEval-V2}}
+\newcommand{\mca}{\textsc{MemCompile-A}}
+\newcommand{\mcver}{\textsc{MemCompile+V}}
+\newcommand{\lme}{LongMemEval-V2}
 \newcommand{\detacc}{\mathrm{DET}}
 \newcommand{\allacc}{\mathrm{ALL}}
 \newcommand{\absacc}{\mathrm{ABS}}
 \newcommand{\pp}{\,\text{pp}}
+\newcommand{\qwen}{Qwen3-4B}
+\newcommand{\gpt}{\texttt{gpt-6.2-sol}}
+\usepackage{relsize}
+\newcommand{\code}[1]{\texttt{\relscale{0.9}#1}}
+% Table helpers: quiet rules, one highlighted block for our rows
+\newcommand{\rowmc}{\rowcolor{mcblueL}}
+\newcommand{\tablefont}{\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.12}}
+\newcommand{\ci}[1]{{\scriptsize\color{ink2}[#1]}}
+% Key-finding box
+\newtcolorbox{finding}[1][]{enhanced, breakable, colback=wash, colframe=wash, boxrule=0pt, arc=2pt,
+  borderline west={2pt}{0pt}{mcblue}, left=8pt, right=8pt, top=5pt, bottom=5pt, before skip=8pt, after skip=8pt, #1}
+% Case-study box
+\newtcolorbox{casebox}[1]{enhanced, breakable, colback=white, colframe=hair, boxrule=0.5pt, arc=2pt,
+  title={#1}, coltitle=ink, colbacktitle=wash, fonttitle=\sffamily\bfseries\small, titlerule=0pt,
+  left=7pt, right=7pt, top=5pt, bottom=5pt, before skip=9pt, after skip=9pt, fontupper=\small}
+\newcommand{\evid}[1]{{\ttfamily\footnotesize #1}}
 
-\title{When Does Agent Memory Help?\\Lossless Write-Time Compilation and an Empirical Capacity--Memory Crossover}
+\title{When Does Agent Memory Help?\\Lossless Compilation, Equal-Budget Attribution, and Empirical Limits of Write-Time Memory}
 
 \author{%
   Ran Cheng \\
@@ -67,32 +91,25 @@
 
 \maketitle
 
-\begin{abstract}
-A language agent can retain the exact observation that settles a future question and still answer it incorrectly.
-Effective agent memory must satisfy three competing demands: preserve fine-grained evidence across megabytes of repetitive logs, retrieve it under tight inference budgets, and present it without diluting the answering model's attention.
-Through a pre-registered multi-backbone study ($>6{,}500$ evaluated runs) on realistic enterprise and web agent archives (\lme{} Small: $79.5$\,MB ServiceNow WorkArena and $65.8$\,MB WebArena logs; $422$ questions with a $n{=}302$ holdout split containing $n{=}210$ zero-judge deterministic items and a strictly zero-peek $n{=}165$ Web holdout), we show that the optimal memory architecture reverses sharply across readers---an \textbf{empirical capacity--memory crossover}.
-On frontier \texttt{gpt-6.2-sol} ($4{,}220$ frozen runs across dev and locked splits), lossless multi-step raw archive navigation achieves $86.8\%$ locked accuracy ($+31.1\pp$ over hybrid-rerank RAG, $p{=}7.24\times 10^{-21}$), whereas flat prose consolidation drops to $49.3\%$ and enabling the post-hoc verbal verifier degrades accuracy ($-5.0\pp$, $p{=}0.0107$; with verifier prose isolated on $n{=}5$ regression cases via $2\times 2$ causal replay).
-Conversely, on open-weight \texttt{Qwen3-4B-Instruct-2507}, raw agentic navigation collapses to $21.2\%$ $\allacc$ ($30.0\%$ $\detacc$), while standard RAG and all prior prose or graph memories built atop truncated 6,000-character state windows stall at $22.4\%$--$28.6\%$ enterprise $\detacc$ because $90.4\%$--$93.9\%$ of real agent states exceed 6,000 characters.
-
-To resolve both truncation blindness and raw-DOM attention dilution, we introduce \textbf{\mc{}}, which retains the immutable raw archive for exact byte-range witness resolution while compiling 100\% of every state's denoised lines $1\dots N$ into UI units satisfying a \emph{per-route bigram-completeness invariant} (preserving every unique denoised line and adjacent sibling pair under arbitrary phase shifts while eliminating $81.0\%$--$86.4\%$ chunk redundancy and shrinking compiled unit text to $16.9\%$--$29.4\%$ of raw archive bytes), alongside verbatim causal diffs, interactive control edges, and surface schemas.
-A question-blind dual-axis offline pass then attaches lossless \emph{Semantic Surface Anchors} (Axis~1) and compiles 2-pass \emph{Recursive Playbooks and Consolidated SOPs} via corpus IDF-rarity extraction (Axis~2).
-At read time, 4-channel stratified retrieval and \emph{prose-isolated Additive Verify-and-Augment} promote and gap-fill evidence without hard-deleting Step-0 hits or exposing verifier prose to the answerer.
-On untouched \lme{} Locked-302 (\texttt{Qwen3-4B}), 1-call \mcv{} reaches \textbf{50.0\% zero-judge $\detacc$} ($+12.4\pp$ vs.\ fairness-controlled CoT RAG, $p{=}2.55\times 10^{-3}$; $+15.2\pp$ vs.\ hybrid-rerank RAG, $p{=}9.73\times 10^{-4}$; $+20.0\pp$ vs.\ raw agent navigation, $p{=}6.54\times 10^{-7}$) and \textbf{51.0\% $\allacc$} while using \textbf{2.26$\times$--2.61$\times$ fewer online prompt tokens} ($5{,}269$ vs.\ $11{,}930$--$13{,}775$).
-Adding prose-isolated Verify-and-Augment reaches \textbf{52.3\% $\allacc$} ($+9.6\pp$ vs.\ CoT RAG, $p{=}5.54\times 10^{-3}$; $+31.1\pp$ vs.\ raw agent, $p{=}1.96\times 10^{-18}$; $61.2\%$ $\allacc$ / $58.9\%$ $\detacc$ on WebArena), while transparently exposing where procedural generalization remains open ($34.0\%$--$35.8\%$ locked vs.\ $50.0\%$--$60.0\%$ dev).
-We release our standalone plug-and-play library, reproducible artifacts, and a candid 10-pitfall post-mortem.
-\end{abstract}
-
+\input{sections/00_abstract}
 \input{sections/01_intro}
-\input{sections/02_related}
-\input{sections/03_theory}
+\input{sections/02_setting}
+\input{sections/03_method}
 \input{sections/04_experiments}
-\input{sections/05_discussion}
+\input{sections/05_related}
+\input{sections/06_discussion}
 
 \bibliographystyle{plainnat}
 \bibliography{references}
 
 \newpage
 \appendix
-\input{sections/06_appendix}
+\input{sections/A_archive}
+\input{sections/B_results}
+\input{sections/C_analysis}
+\input{sections/D_history}
+\input{sections/F_failures}
+\input{sections/G_postdec_audit}
+\input{sections/E_repro}
 
 \end{document}

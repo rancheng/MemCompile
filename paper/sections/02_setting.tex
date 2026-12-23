@@ -1,0 +1,51 @@
+\section{Setting: memory over agent execution logs}
+\label{sec:setting}
+
+\paragraph{Task.}
+An agent has worked in a software environment and left behind an archive $\mathcal{A}=\{\tau_1,\dots,\tau_M\}$ of trajectories.
+Each trajectory records a goal, an outcome (success or failure), and a sequence of states; each state holds the URL, the action taken, the agent's own note, and the page as an accessibility tree, an indented text rendering with one UI element per line.
+Later, a question $q$ arrives about what was observed: what a page contains, what an action changed, how a procedure runs.
+Some questions rest on a false premise and must be answered with a refutation rather than a value.
+A memory system has two parts: a writer $\mathcal{M}=\mathcal{W}(\mathcal{A})$ that runs before any question is known, and a reader $\hat{y}=\mathcal{R}(q,\mathcal{M},\mathcal{A})$ that answers under a budget of model calls and prompt tokens.
+
+\paragraph{Benchmark.}
+We use \lme{}~\citep{longmemevalv2}, which builds such questions from real agent runs in ServiceNow~\citep{drouin2024workarena} and in three WebArena sites~\citep{zhou2024webarena}.
+Its ``small'' setting gives each domain one shared haystack of 100 trajectories.
+We keep the 422 questions that need no screenshot: 197 on the \textbf{Enterprise} archive (ServiceNow; 3{,}358 states, 79.5\,MB of accessibility trees) and 225 on the \textbf{Web} archive (shopping admin, storefront and forum; 1{,}737 states, 65.8\,MB).
+Three question types are answerable and graded by the benchmark's exact-match functions with no model in the loop: \emph{static} (what a page shows), \emph{dynamic} (what an action changes) and \emph{procedure} (how a workflow runs).
+Each has a false-premise counterpart that the benchmark grades with a model judge.
+
+\paragraph{What the archives look like.}
+Two properties of these logs shape everything that follows (Figure~\ref{fig:archive}; full measurements in Appendix~\ref{app:archive}).
+\emph{States are long.} The median state is 18.7k characters on Enterprise and 16.2k on Web; the longest is 322k.
+A system that indexes a fixed 6{,}000-character prefix of each state, as our retrieval baselines do and as an embedding model's input limit encourages, sees all of only 6.1\% and 9.6\% of states.
+Measured in characters, 75\% and 85\% of the archive lies beyond the prefix.
+Of the 221 gold answers that are literal phrases found in the archive, 37 never occur inside the prefix of \emph{any} state, so no ranking function over prefixes can surface them (27 under a stricter text normalisation; Appendix~\ref{app:fail:cross}).
+\emph{States are repetitive.} The same page is visited many times, and consecutive states differ by a few lines.
+Cutting every state into 36-line windows yields 42.8k and 41.2k windows; after the compilation described in Section~\ref{sec:method}, 8.1k and 5.6k carry everything.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_archive}
+\caption{\textbf{The archives are long and a prefix sees little of them.} (a) Cumulative distribution of state length. Only 6.1\% (Enterprise) and 9.6\% (Web) of states fit inside a 6{,}000-character prefix. (b) Share of states longer than the prefix, share of all characters beyond it, and share of phrase-type gold answers (17 of 107 and 20 of 114 found in the archive) that never occur inside the prefix of any state.}
+\label{fig:archive}
+\end{figure}
+
+\paragraph{Three ways to lose a fact.}
+The example in Figure~\ref{fig:anatomy} separates three failures that produce the same wrong answer.
+Let $E^*(q)$ be a minimal set of archive lines sufficient to answer $q$, let $\mathcal{I}(\mathcal{M})$ be the text the memory exposes to retrieval, and let $B(q)$ be the evidence the reader finally sees.
+If we set aside lucky guesses, a correct answer requires three things in sequence:
+\begin{equation}
+  \Pr[\hat{y}=y^*]
+  \;\ge\;
+  \underbrace{\Pr\big[E^*\subseteq\mathcal{I}(\mathcal{M})\big]}_{\text{retained and indexed}}
+  \cdot
+  \underbrace{\Pr\big[E^*\subseteq B(q)\,\big|\,E^*\subseteq\mathcal{I}\big]}_{\text{retrieved into the budget}}
+  \cdot
+  \underbrace{\Pr\big[\hat{y}=y^*\,\big|\,E^*\subseteq B(q)\big]}_{\text{read correctly}} .
+  \label{eq:factorization}
+\end{equation}
+A prose summary lowers the first factor: the writer chose what to keep before the question existed.
+Prefix indexing also lowers the first factor, silently.
+Handing a reader whole raw states keeps the first two factors high and moves the burden to the third, where it depends on the reader: a line among several hundred lines of interface scaffolding is a different problem for a 4-billion-parameter model than for a frontier one.
+The inequality is an accounting identity, not a model; its use is that each factor can be measured separately, which we do in Section~\ref{sec:dissect}.

@@ -1,0 +1,13 @@
+% Where questions are lost: is the answer string in the packet, and is the answer right? (4B reader)
+\begin{tikzpicture}
+\begin{axis}[mc, width=3.9cm, height=4.4cm, xbar stacked, bar width=8pt, xmin=0, xmax=100, ymin=-0.6, ymax=4.6, y dir=reverse,
+  ytick={0,...,4}, yticklabels={RAG+CoT, Raw windows, + denoise, + gate, {\mca{}}}, yticklabel style={font=\figfont, text=ink},
+  y axis line style={draw=none}, ytick style={draw=none}, xlabel={\% of 156 items}, xlabel style={font=\figsmall}, xmajorgrids,
+  legend style={at={(-0.62,-0.42)}, anchor=north west, legend columns=2, column sep=3pt}, legend image code/.code={\fill[#1] (0cm,-0.07cm) rectangle (0.22cm,0.07cm);}]
+  \addplot[fill=mcblue, draw=none] table[x=in_ok, y=row]{figures/data/funnel.dat};
+  \addplot[fill=mcblue!35, draw=none] table[x=in_wrong, y=row]{figures/data/funnel.dat};
+  \addplot[fill=mcorange!45, draw=none] table[x=out_ok, y=row]{figures/data/funnel.dat};
+  \addplot[fill=base!55, draw=none] table[x=out_wrong, y=row]{figures/data/funnel.dat};
+  \legend{{string in packet, correct}, {string in packet, wrong}, {not in packet, correct}, {not in packet, wrong}}
+\end{axis}
+\end{tikzpicture}

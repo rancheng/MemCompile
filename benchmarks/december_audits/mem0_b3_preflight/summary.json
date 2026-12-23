@@ -1,0 +1,173 @@
+{
+  "status": "stopped_before_inference",
+  "token_limit": 30000000,
+  "paid_calls": 0,
+  "usage_tokens": 0,
+  "smoke_dry_count_seconds": 0.625,
+  "sample_seed": 42,
+  "tokenizer": "o200k_base",
+  "system_tokens_per_add": 7606,
+  "cheapest_50": {
+    "n": 50,
+    "sessions": 2185,
+    "pairs": 11146,
+    "empty_skips": 1,
+    "projected_add_calls": 11145,
+    "fixed_prompt_tokens": 84768870,
+    "over_limit": true
+  },
+  "smoke": {
+    "n": 50,
+    "sessions": 2397,
+    "pairs": 12371,
+    "empty_skips": 4,
+    "projected_add_calls": 12367,
+    "fixed_prompt_tokens": 94063402,
+    "over_limit": true
+  },
+  "full": {
+    "n": 500,
+    "sessions": 23867,
+    "pairs": 124345,
+    "empty_skips": 12,
+    "projected_add_calls": 124333,
+    "fixed_prompt_tokens": 945676798,
+    "over_limit": true
+  },
+  "full_three_fixed_prompt_tokens": 2837030394,
+  "smoke_flags_validated_only": [
+    "--project-name",
+    "b3-mem0-smoke50",
+    "--backend",
+    "oss",
+    "--mode",
+    "answerer",
+    "--provider",
+    "openai",
+    "--judge-provider",
+    "openai",
+    "--answerer-model",
+    "gpt-5",
+    "--judge-model",
+    "gpt-5",
+    "--top-k",
+    "200",
+    "--top-k-cutoffs",
+    "200",
+    "--all-questions",
+    "--seed",
+    "42",
+    "--dataset-path",
+    "datasets/smoke50.json",
+    "--output-dir",
+    "runs/smoke50",
+    "--mem0-host",
+    "http://127.0.0.1:8888"
+  ],
+  "release_only": {
+    "metadata": {
+      "benchmark": "longmemeval",
+      "project_name": "longmem-gpt5",
+      "run_id": "ecfbde88",
+      "timestamp": "20260404_170859",
+      "mode": "answerer",
+      "answerer_model": "gpt-5",
+      "judge_model": "gpt-5",
+      "provider": "openai",
+      "top_k": 200,
+      "top_k_cutoffs": [
+        "top_200"
+      ],
+      "total_questions": 1000,
+      "question_types": [
+        "knowledge-update",
+        "multi-session",
+        "single-session-assistant",
+        "single-session-preference",
+        "single-session-user",
+        "temporal-reasoning"
+      ],
+      "all_questions": true,
+      "per_type": 5,
+      "seed": 42
+    },
+    "raw_rows": 1000,
+    "unjudged": 500,
+    "parsed_verdict_disagreements": 0,
+    "metrics": {
+      "top_200": {
+        "overall": {
+          "total": 500,
+          "correct": 455,
+          "accuracy": 91.0,
+          "avg_score": 91.0
+        },
+        "by_question_type": {
+          "knowledge-update": {
+            "total": 78,
+            "correct": 71,
+            "accuracy": 91.02564102564102,
+            "avg_score": 91.02564102564102
+          },
+          "multi-session": {
+            "total": 133,
+            "correct": 111,
+            "accuracy": 83.45864661654136,
+            "avg_score": 83.45864661654136
+          },
+          "single-session-assistant": {
+            "total": 56,
+            "correct": 52,
+            "accuracy": 92.85714285714286,
+            "avg_score": 92.85714285714286
+          },
+          "single-session-preference": {
+            "total": 30,
+            "correct": 28,
+            "accuracy": 93.33333333333333,
+            "avg_score": 93.33333333333333
+          },
+          "single-session-user": {
+            "total": 70,
+            "correct": 67,
+            "accuracy": 95.71428571428572,
+            "avg_score": 95.71428571428572
+          },
+          "temporal-reasoning": {
+            "total": 133,
+            "correct": 126,
+            "accuracy": 94.73684210526315,
+            "avg_score": 94.73684210526315
+          }
+        }
+      }
+    },
+    "wilson95_pct": [
+      88.169,
+      93.206
+    ],
+    "blank_answer_ids": [
+      "88432d0a"
+    ],
+    "differing_question_ids": [
+      "eac54add"
+    ]
+  },
+  "sha256": {
+    "datasets/longmemeval_s_cleaned.json": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "upstream/results/oss/longmemeval_gpt5.json": "9b1e4994770e4ff1bbb527453b569478a6044733840f6ab7b5a3af20cdda9578",
+    "mem0-src/mem0/configs/prompts.py": "10bc8a34b3b5f0ce24560a2a3190c9112b979a891b981f48393bbd168d915a5c",
+    "mem0-src/mem0/memory/main.py": "cd1ef38ce2ec616cdf88a78b9271245dea26371c863f05c476f304240b48bfc3",
+    "upstream/benchmarks/longmemeval/prompts.py": "ba8cf60d26f1390ecbef0f07b3e950556fe3bc5a37ba4b5343f28217f18c144f",
+    "upstream/benchmarks/longmemeval/run.py": "99bd3d6d9a69072f9125550a0409f0de0aeaec66309416060db3daf12e137861",
+    "upstream/benchmarks/common/llm_client.py": "b0dc8f4172ed11f7f4161df47c77ca83dd5996b075494cc39bd6a4d0a1f93701",
+    "upstream/docker/mem0/main.py": "7fcab8b47b472c9f7c412586ae4c033b32180d8cb64a637850778e277107dabd",
+    "upstream/docker/mem0/sagemaker_embedder.py": "1032c01a3450f3b39e8405f18fe17062e4bb77d632043d44acfb23b581b27a7d",
+    "server.yaml": "b879f30c80ae92ef25249851dbeb68eca8643f19566a2dbea7481057616ea4c2",
+    "dependencies.lock": "6c4978d51a650dcb49a4082da16c40f8f0c2d4b3ae20d3364397ffa9cb3060a3"
+  },
+  "revisions": {
+    "upstream": "4b61c5d31b9c668a12b4f5e78064248a02c82d2b",
+    "mem0-src": "90f9e6a550848e37bdb23088a65a5821aedc5169"
+  }
+}

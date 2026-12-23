@@ -1,0 +1,43 @@
+{
+ "written": "2026-12-05, before any reader call under the official harness",
+ "status": "post hoc relative to Locked-302; the 120 development questions were used to design MemCompile and are inside the official 451",
+ "protocol": "official LongMemEval-V2 harness (github.com/xiaowu0162/LongMemEval-V2 @ 2cc8c54), Small tier, 451 questions, reader Qwen/Qwen3.5-9B with harness defaults (thinking on, T=0.6, top_p=0.95, top_k=20), official system prompt, official scoring code",
+ "memory_system": "frozen MemCompile-V6 stores and frozen one-call retrieval (top_k=9, 18,500-char packet), no query-time model call; packet rendered as plain text with a fixed legend; retrieval sees question text only (question images ignored)",
+ "arms": {
+  "primary": "v6_full_1call store (includes the 4B-written page names and playbooks)",
+  "secondary": "v6_atomic_1call store (no model at write time)"
+ },
+ "known_deviations": [
+  "judge is gpt-6.2-sol (medium) through a local shim because gpt-5.2 is not reachable from this account; affects abstention and gotchas items only; judge-free categories are reported separately",
+  "reader max_completion_tokens and served context length are limited by a 24 GB GPU; stated with the result",
+  "trajectory screenshots are not downloaded; MemCompile returns text only",
+  "packets are precomputed and served from a cache, so harness-reported query latency is not the real latency; real retrieval latency is measured separately, single-threaded"
+ ],
+ "primary_endpoint": "overall_full_set on all 451 Small questions, single run",
+ "comparators_claimed": {
+  "rag_query_to_slice": 0.428,
+  "rag_query_to_slice_notes": 0.51,
+  "agentrunbook_r": 0.586,
+  "codex": 0.699,
+  "agentrunbook_c": 0.749
+ },
+ "hypotheses": {
+  "O1": "MemCompile (primary arm) > 0.510 (strongest published single-shot RAG). Falsifier: point estimate <= 0.510.",
+  "O2": "MemCompile (primary arm) > 0.586 (AgentRunbook-R, same reader, uses a query-time controller). Falsifier: point estimate <= 0.586. We expect this may fail.",
+  "O3": "MemCompile < 0.699 (Codex coding agent). We expect the coding-agent tier to stay ahead, consistent with the crossover finding."
+ },
+ "reporting": "claimed numbers are point estimates from another lab's runs; no paired test is possible; we report a Wilson interval for our own number and say whether the claimed number falls inside it. Results on the 302 held-out questions and on the judge-free categories are reported next to the 451 number. Whatever the outcome, it is reported in the main text.",
+ "calibration": "no_retrieval is run through the same local setup first; published value 0.013",
+ "posthoc_addendum_wide": {
+  "written_utc": "2026-12-05T18:49:46.617988",
+  "written_after": "memcompile_full primary result known (205/451 = 0.455; O1 FAILED, O2 FAILED, O3 as expected). No other arm scored yet.",
+  "status": "POST HOC. Does not replace the primary endpoint; reported as a separate, labelled row.",
+  "motivation": "The frozen packet (top_k=9, 18,500 chars, ~4.7K tokens) was sized for a 4B reader with a 16K window. The official protocol allows 200K tokens of memory context. Gold phrase present in packet for 159/226 answerable phrase items; 57/128 false-premise items answered bare UNKNOWN.",
+  "arm": "memcompile_wide: same frozen full store, same V6VerifyPruneReader one-call retrieval, only two retrieval constants changed: top_k=20, max_packet_chars=40000 (largest that fits prompt + 20,000 completion tokens in the 32,768-token window this GPU can serve). Chosen once, before any run; no tuning on the test questions; single run.",
+  "hypotheses": {
+   "O4": "memcompile_wide overall_full_set > memcompile_full (0.455), paired exact McNemar p<0.05. Falsifier: not significant or negative => packet width is not the limiting factor under this reader.",
+   "O5": "memcompile_wide overall_full_set > 0.510 (published RAG+notes point estimate). May fail."
+  },
+  "note": "If O4/O5 hold the headline remains the pre-registered 0.455; the wide arm is reported as post hoc."
+ }
+}

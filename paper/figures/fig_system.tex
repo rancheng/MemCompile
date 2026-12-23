@@ -1,0 +1,44 @@
+% System overview: write once (question-blind), keep the raw archive, read under a fixed budget.
+\begin{tikzpicture}[x=1cm,y=1cm]
+\def\W{13.9}
+\fill[wash, rounded corners=3pt] (0,3.72) rectangle (\W,7.42);
+\fill[wash, rounded corners=3pt] (0,-0.3) rectangle (\W,3.5);
+\node[anchor=north west, inner sep=0] at (0.38,7.26) {\panel{Write time}\;\; {\figsmall\color{ink2}offline and question-blind; steps 1--3 use no model calls and take under 8\,s per archive}};
+\node[anchor=north west, inner sep=0] at (0.38,3.34) {\panel{Read time}\;\; {\figsmall\color{ink2}one reader call over a fixed evidence budget; an optional second call may only add or reorder evidence}};
+% ---------------- write row
+\tikzset{w/.style={minimum width=2.2cm, minimum height=1.62cm, text width=2.0cm, anchor=center}}
+\node[cardaqua, w] (raw) at (1.52,5.72) {\figtitle{Raw archive}\\[1.5pt]{\figsmall 100 trajectories\\3{,}358 / 1{,}737 states\\79.5 / 65.8\,MB\\\emph{kept, never rewritten}}};
+\node[card, w] (den) at (4.05,5.72) {\figtitle{1\;\,Denoise}\\[1.5pt]{\figsmall drop navigation blocks, empty wrappers, repeated echoes}};
+\node[card, w] (win) at (6.58,5.72) {\figtitle{2\;\,Window}\\[1.5pt]{\figsmall up to 36 lines, 5 overlap, cut at headings and forms}};
+\node[cardblue, w] (gate) at (9.11,5.72) {\figtitle{3\;\,Bigram gate}\\[1.5pt]{\figsmall keep a window only if it adds a line or an adjacent pair}};
+\node[card, w, minimum width=2.95cm, text width=2.75cm] (store) at (12.015,5.72) {\figtitle{Compiled store}\\[1.5pt]{\figsmall\setlength{\tabcolsep}{0pt}\begin{tabular}{@{}l@{\hspace{5pt}}r@{}}\texttt{ui}&8{,}111 / 5{,}611\\\texttt{diff}, \texttt{edge}&3{,}408 / 1{,}604\\\texttt{schema}, \texttt{proc}&366 / 248\\on disk (MB)&23.4 / 11.1\end{tabular}}};
+\draw[flow] (raw) -- (den); \draw[flow] (den) -- (win); \draw[flow] (win) -- (gate); \draw[flowblue] (gate) -- (store);
+\node[card, minimum width=4.85cm, minimum height=0.66cm, text width=4.65cm, anchor=center] (side) at (5.315,4.28)
+  {{\figsmall \textbf{Also deterministic:} state-to-state diffs, control edges, per-route schemas, episode timelines}};
+\node[card, draw=mcblue!70, dash pattern=on 2.2pt off 1.4pt, minimum width=3.55cm, minimum height=0.66cm, text width=3.35cm, anchor=center] (llm) at (9.83,4.28)
+  {{\figsmall \textbf{Optional model pass:} page-name prefixes; per-episode playbooks, merged SOPs}};
+\draw[flowmute] (den.south) -- (side.north -| den.south);
+\draw[flowmute] (side.east) -- (llm.west);
+\draw[flowmute] (llm.east) -| ([xshift=0.75cm]store.south);
+% ---------------- read row
+\tikzset{r/.style={minimum height=1.22cm, anchor=center}}
+\node[card, r, minimum width=1.8cm, text width=1.6cm] (q) at (1.32,2.08) {\figtitle{Question}\\[1.5pt]{\figsmall possibly with a false premise}};
+\node[card, r, minimum width=2.9cm, text width=2.7cm] (ret) at (4.12,2.08) {\figtitle{Retrieve by unit kind}\\[1.5pt]{\figsmall separate quotas for \texttt{ui}, \texttt{schema}, \texttt{diff}/\texttt{edge}, procedure units}};
+\node[cardblue, r, minimum width=2.75cm, text width=2.55cm] (pack) at (7.4,2.08) {\figtitle{Evidence packet}\\[1.5pt]{\figsmall verbatim units and exact tool results; at most 18{,}500 chars}};
+\node[card, r, minimum width=1.9cm, text width=1.7cm] (ans) at (10.18,2.08) {\figtitle{Reader}\\[1.5pt]{\figsmall one call,\\fresh context}};
+\node[card, r, minimum width=1.85cm, text width=1.65cm] (out) at (12.62,2.08) {\figtitle{Answer}\\[1.5pt]{\figsmall or a stated refutation}};
+\draw[flow] (q) -- (ret); \draw[flow] (ret) -- (pack); \draw[flowblue] (pack) -- (ans); \draw[flow] (ans) -- (out);
+\node[cardaqua, minimum width=2.9cm, minimum height=0.9cm, text width=2.7cm, anchor=center] (tools) at (4.12,0.44)
+  {{\figsmall \textbf{Exact tools on the raw archive:} substring search with absence proofs; siblings between two labels}};
+\node[cardorange, dash pattern=on 2.2pt off 1.4pt, minimum width=4.6cm, minimum height=0.74cm, text width=4.4cm, anchor=center] (ver) at (11.1,0.44)
+  {{\figsmall \textbf{Optional verifier call.} Reads the packet; returns unit indices to promote and at most three tool calls.}};
+\draw[flow, draw=mcaqua!90!black] (tools.east) -| ([xshift=-0.85cm]pack.south);
+\draw[flowmute] ([xshift=-0.15cm]pack.south) |- ([yshift=0.17cm]ver.west);
+\draw[flow, draw=mcorange] ([yshift=-0.17cm]ver.west) -| ([xshift=0.6cm]pack.south);
+\node[lab, text=mcorange, anchor=north west] at (6.72,0.24) {indices, tool results};
+\draw[mcorange, line width=0.65pt] (10.18,0.84) -- (10.18,1.18);
+\draw[mcorange, line width=1.2pt] (10.0,1.18) -- (10.36,1.18);
+\node[lab, text=mcorange, anchor=west] at (10.44,1.1) {its text is not passed on};
+% raw archive feeds the exact tools
+\draw[flow, draw=mcaqua!90!black] (raw.west) -- (0.17,5.72) -- (0.17,0.44) -- (tools.west);
+\end{tikzpicture}

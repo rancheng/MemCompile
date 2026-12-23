@@ -1,0 +1,8 @@
+arm retr llm
+raw_agent_v3_ctrl 4.9 24.2
+v2_prose_recursive 6.7 19.6
+hybrid_rerank_raw 4.6 11.7
+hybrid_rerank_cot 3.8 19.1
+v6_atomic_1call 20.8 12.6
+v6_full_1call 20.6 12.7
+v6_full_verify 21.9 18.5

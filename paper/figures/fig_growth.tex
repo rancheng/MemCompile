@@ -1,0 +1,25 @@
+% Store growth as trajectories are ingested: windows vs exact dedup vs the bigram gate.
+\begin{tikzpicture}
+\pgfplotsset{grow/.style={mc, width=5.5cm, height=4.4cm, xmin=0, xmax=100, ymin=0, ymax=46, xlabel={Trajectories ingested},
+  ymajorgrids, ytick={0,10,20,30,40}, y filter/.code={\pgfmathparse{##1/1000}\pgfmathresult}}}
+\begin{axis}[grow, name=ent, ylabel={Stored \texttt{ui} units (thousands)}, title={(a) Enterprise, 79.5\,MB raw}]
+  \addplot[base] table[x=traj,y=cand]{figures/data/growth_enterprise.dat};
+  \addplot[mute, dash pattern=on 3pt off 1.5pt] table[x=traj,y=exactln]{figures/data/growth_enterprise.dat};
+  \addplot[mcorange] table[x=traj,y=exact]{figures/data/growth_enterprise.dat};
+  \addplot[mcblue, line width=1.2pt] table[x=traj,y=bigram]{figures/data/growth_enterprise.dat};
+  \node[anchor=west, lab] at (axis cs:102,42.8) {\textbf{42.8k} every window};
+  \node[anchor=west, lab] at (axis cs:102,18.3) {\textbf{17.5k} exact match};
+  \node[anchor=west, lab, text=mcorange] at (axis cs:102,12.4) {\textbf{11.6k} normalised};
+  \node[anchor=west, lab, text=mcblue] at (axis cs:102,6.9) {\textbf{8.1k} bigram gate};
+\end{axis}
+\begin{axis}[grow, at={(ent.south east)}, anchor=south west, xshift=2.75cm, yticklabels={}, title={(b) Web, 65.8\,MB raw}]
+  \addplot[base] table[x=traj,y=cand]{figures/data/growth_web.dat};
+  \addplot[mute, dash pattern=on 3pt off 1.5pt] table[x=traj,y=exactln]{figures/data/growth_web.dat};
+  \addplot[mcorange] table[x=traj,y=exact]{figures/data/growth_web.dat};
+  \addplot[mcblue, line width=1.2pt] table[x=traj,y=bigram]{figures/data/growth_web.dat};
+  \node[anchor=west, lab] at (axis cs:102,41.2) {\textbf{41.2k} every window};
+  \node[anchor=west, lab] at (axis cs:102,17.2) {\textbf{15.9k} exact match};
+  \node[anchor=west, lab, text=mcorange] at (axis cs:102,12.2) {\textbf{13.0k} normalised};
+  \node[anchor=west, lab, text=mcblue] at (axis cs:102,5.2) {\textbf{5.6k} bigram gate};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,77 @@
+\section{Archive measurements and a coverage audit of the compiler}
+\label{app:archive}
+
+This appendix reports what the two archives contain and what the compiler does to them.
+Everything here is computed without a model and without reference to any question, by \code{benchmarks/longmemeval\_v2/posthoc/archive\_stats.py}, which replays the frozen compiler's windowing and gate and reproduces its unit counts exactly (8{,}111 and 5{,}611).
+
+\begin{table}[h]
+\centering
+\caption{\textbf{The archives and their compiled stores.} ``Units containing it'' rows are the empirical check of Theorem~\ref{thm:bigram} on the stores used in the experiments.}
+\label{tab:archive}
+\tablefont\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
+\toprule
+ & \textbf{Enterprise} & \textbf{Web} \\
+\midrule
+\multicolumn{3}{l}{\emph{Raw archive}} \\
+\quad Trajectories / states & 100 / 3{,}358 & 100 / 1{,}737 \\
+\quad Accessibility-tree text & 79.5\,MB & 65.8\,MB \\
+\quad State length: median / 90th pct. / max (chars) & 18.7k / 43.3k / 104k & 16.2k / 134k / 323k \\
+\quad States longer than 6{,}000 chars & 93.9\% & 90.4\% \\
+\quad Characters beyond the first 6{,}000 of their state & 75.2\% & 84.6\% \\
+\quad Distinct routes & 287 & 154 \\
+\midrule
+\multicolumn{3}{l}{\emph{Step 1: denoise}} \\
+\quad Lines before / after & 1.40M / 1.23M & 1.67M / 1.24M \\
+\quad Lines kept & 87.9\% & 74.3\% \\
+\quad Characters kept & 71.7\% & 62.0\% \\
+\midrule
+\multicolumn{3}{l}{\emph{Steps 2--3: window and deduplicate}} \\
+\quad Windows & 42{,}769 & 41{,}173 \\
+\quad \ldots{} distinct by exact text & 17{,}499 & 15{,}932 \\
+\quad \ldots{} distinct after removing ids and line numbers & 11{,}559 & 12{,}962 \\
+\rowmc \quad \ldots{} stored by the bigram gate (\code{ui} units) & 8{,}111 & 5{,}611 \\
+\midrule
+\multicolumn{3}{l}{\emph{Compiled store}} \\
+\quad \code{ui} units & 8{,}111 & 5{,}611 \\
+\quad \code{diff} / \code{edge} units & 1{,}887 / 1{,}521 & 913 / 691 \\
+\quad \code{schema} / \code{proc} units & 266 / 100 & 148 / 100 \\
+\quad Unit text & 18.9\,MB (23.8\%) & 9.0\,MB (13.6\%) \\
+\quad Store on disk, with metadata & 23.4\,MB (29.4\%) & 11.1\,MB (16.9\%) \\
+\quad \ldots{} with the optional model pass & 24.2\,MB (30.5\%) & 11.7\,MB (17.8\%) \\
+\midrule
+\multicolumn{3}{l}{\emph{Coverage audit of the stored \code{ui} units}} \\
+\quad Distinct (route, line): total & 79{,}710 & 38{,}869 \\
+\rowmc \quad \ldots{} contained in a stored unit & 79{,}628 (99.90\%) & 38{,}855 (99.96\%) \\
+\quad Distinct (route, adjacent pair): total & 107{,}127 & 63{,}089 \\
+\rowmc \quad \ldots{} contained in a stored unit & 106{,}972 (99.86\%) & 63{,}064 (99.96\%) \\
+\quad Line occurrences contained in a stored unit & 99.98\% & 99.997\% \\
+\quad Units that reached the 2{,}200-char cap & 542 & 7 \\
+\quad Raw lines longer than 200 chars (stored cut) & 5{,}827 (0.42\%) & 2{,}465 (0.15\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading Table~\ref{tab:archive}.}
+Three points are worth drawing out.
+First, most of the reduction is deduplication, not denoising: denoising keeps 72\% and 62\% of the characters, while the window count falls by a factor of five to seven.
+Second, the three deduplication rows separate effects that are easy to conflate.
+Exact text matching already removes about 60\% of windows, because agents revisit pages.
+Normalising element ids and line numbers removes another third on Enterprise but only a fifth on Web, where pages differ more in content between visits.
+The gate then removes 30\% of what remains on Enterprise and 57\% on Web; long Web pages (product grids, comment threads) shift by a few lines from visit to visit, which is exactly the case in Figure~\ref{fig:gate}.
+Third, the audit rows show that the coverage claim holds on the real stores to within a tenth of a percent, and they locate the gap precisely: the 82 and 14 missing lines belong to windows whose text was cut at the 2{,}200-character cap after the gate had already marked their lines as seen.
+This is an implementation defect in the frozen research code, not a property of the method, and it is the reason the released library fits a window to the cap before updating $S_1$ and $S_2$.
+We did not rebuild the stores to fix it, because the stores are part of the frozen configuration that produced the reported results.
+
+\begin{figure}[h]
+\centering
+\input{figures/fig_growth}
+\caption{\textbf{The store grows slowly because agents revisit pages.} Cumulative number of windows as trajectories are ingested in order, under four rules: keep every window; keep windows with distinct text; the same after normalising ids and line numbers; and the bigram gate. End values are annotated.}
+\label{fig:growth}
+\end{figure}
+
+\paragraph{Visibility of answers.}
+For the 225 answerable questions whose gold answer is a set of literal phrases, we tested whether every phrase occurs, after a normalisation that mirrors the benchmark's (lower-casing; hyphens and punctuation removed), (i) anywhere in the raw archive, (ii) inside the first 6{,}000 characters of at least one state, and (iii) inside at least one compiled unit.
+The counts are 221, 184 and 219.
+Condition (ii) is generous to prefix indexing, since the phrase may occur in the prefix of an unrelated page, so the 37 answers that fail it are a lower bound on what truncation hides.
+Two answers that occur in the archive do not occur in any compiled unit. We did not trace the cause for these two; they remain reachable through exact search on the raw archive, which is the reason that path exists.

@@ -1,0 +1,58 @@
+{
+  "payload_exact_qwen_tokens": 39006,
+  "server_max_model_len": 32768,
+  "raw_vllm_rejected_no_silent_truncation": true,
+  "raw_vllm_error": "LLM HTTP 400: {\"error\":{\"message\":\"This model's maximum context length is 32768 tokens. However, you requested 256 output tokens and your prompt contains at least 32513 input tokens, for a total of at least 32769 tokens. Please reduce the length of the input prompt or the number of requested output ",
+  "all_positions_passed": true,
+  "max_peak_single_call_tokens": 930,
+  "positions": [
+    {
+      "position": "25%",
+      "payload_exact_qwen_tokens": 39056,
+      "record_id": "VLT-2501",
+      "expected_port": "8449",
+      "expected_cluster": "Helios-East",
+      "answered_correctly": true,
+      "peak_single_call_tokens": 930,
+      "logical_bytes_inspected": 12250,
+      "wall_seconds": 3.16,
+      "answer": "In record #VLT-2501, the emergency failover port is **8449** and the cluster is **Helios-East**."
+    },
+    {
+      "position": "50%",
+      "payload_exact_qwen_tokens": 39055,
+      "record_id": "VLT-5002",
+      "expected_port": "9173",
+      "expected_cluster": "Aurora-West",
+      "answered_correctly": true,
+      "peak_single_call_tokens": 844,
+      "logical_bytes_inspected": 11452,
+      "wall_seconds": 2.75,
+      "answer": "Based on record #VLT-5002, the emergency failover port is **9173** on cluster **Aurora-West**."
+    },
+    {
+      "position": "75%",
+      "payload_exact_qwen_tokens": 39058,
+      "record_id": "VLT-7503",
+      "expected_port": "7312",
+      "expected_cluster": "Borealis-North",
+      "answered_correctly": true,
+      "peak_single_call_tokens": 858,
+      "logical_bytes_inspected": 11991,
+      "wall_seconds": 2.88,
+      "answer": "Based on record #VLT-7503, the emergency failover port is **7312** on cluster **Borealis-North**."
+    },
+    {
+      "position": "90%",
+      "payload_exact_qwen_tokens": 39058,
+      "record_id": "VLT-9004",
+      "expected_port": "6208",
+      "expected_cluster": "Zephyr-South",
+      "answered_correctly": true,
+      "peak_single_call_tokens": 870,
+      "logical_bytes_inspected": 11466,
+      "wall_seconds": 3.28,
+      "answer": "In record #VLT-9004, the emergency failover port is **6208** and the cluster is **Zephyr-South**."
+    }
+  ]
+}

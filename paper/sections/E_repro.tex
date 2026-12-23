@@ -1,0 +1,146 @@
+\section{Implementation, protocols and reproducibility}
+\label{app:repro}
+
+\subsection{Arms}
+\label{app:arms}
+
+Table~\ref{tab:arms} gives, for every arm named in the paper, what the reader receives and the identifier used in the released result files.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Arms.} ``Prefix states'' are whole states cut to their first 6{,}000 characters. All retrieval uses the same BM25 + dense + reranker stack.}
+\label{tab:arms}
+\footnotesize
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.05cm}>{\raggedright\arraybackslash}p{5.75cm}c>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Name} & \textbf{What the reader receives} & \textbf{Calls} & \textbf{Identifier} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{4B reader (\qwen{})}} \\
+Raw agent & Up to two tool steps (search over an index of changed lines, fetch an 8k-char query-focused excerpt of a full state, exact search), then an answer & 2.5 & \code{raw\_agent\_v3\_ctrl} \\
+Prose memory & Cards and hubs written by \gpt{} (Phase 1), plus tool steps as above & 3.0 & \code{v2\_prose\_recursive} \\
+RAG & Top-10 prefix states, 36k-char budget, short answer prompt & 1 & \code{hybrid\_rerank\_raw} \\
+RAG+CoT & Top-10 prefix states, 34k-char budget, the structured reason-then-answer prompt also used by \mc{}'s predecessor & 1 & \code{hybrid\_rerank\_cot} \\
+\rowmc \mca{} & Compiled units (deterministic store) and exact tool results, 18.5k chars & 1 & \code{v6\_atomic\_1call} \\
+\rowmc \mc{} & The same with the optional model pass at write time & 1 & \code{v6\_full\_1call} \\
+\rowmc \mcver{} & \mc{} with the additive verifier call & 2 & \code{v6\_full\_verify} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Frontier reader (\gpt{})}} \\
+No retrieval & The question only & 1 & \code{no\_retrieval} \\
+BM25 / RAG & Top prefix states by BM25, or by the full stack & 1 & \code{bm25\_raw} \code{hybrid\_rerank\_raw} \\
+Iterative RAG & Up to five retrieve-and-refine rounds in the style of IRCoT & 4.0 & \code{dense\_ircot\_raw} \\
+Flat prose & Consolidated prose cards only & 1 & \code{ram\_flat\_consolidated} \\
+Raw agent & Up to six tool steps over the raw archive (search, fetch excerpts of full states with paging, exact search), no memory & 5.2 & \code{raw\_agent\_no\_memory} \\
+Prose memory & The same tools plus a directory of prose cards (one-pass or recursive write) & 5.1 & \code{ram\_one\_pass\_no\_verifier} \code{ram\_recursive\_no\_verif.} \\
+\ldots{} + verifier & As above; a verifier's premise checks replace the last observations in the final packet & 6.1 & \code{ram\_one\_pass} \code{ram\_recursive\_full} \\
+\rowmc \mca{} / \mc{} & The same packets as the 4B arms, read by \gpt{} (post hoc) & 1 & \code{v6\_atomic\_1call} \code{v6\_full\_1call} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation protocol}
+\label{app:protocol}
+
+\paragraph{Splits.}
+The 422 questions were divided once, stratified by domain and type, into 120 development questions (60 per domain) and 302 held-out questions (137 Enterprise, 165 Web; 210 answerable and 92 false-premise).
+Split files and their hashes are in \code{benchmarks/longmemeval\_v2/splits}.
+
+\paragraph{Endpoints.}
+The primary endpoint, fixed in \code{PREREGISTRATION\_V6.json} before the held-out run, is accuracy on the 210 answerable held-out items, which the benchmark grades by exact match, set match or choice match with no model involved.
+Accuracy on all 302 items is secondary: its 92 false-premise items are graded by a model judge, and for 4B arms that judge is the 4B model itself, which we found unreliable (Table~\ref{tab:pitfalls}, row 9).
+Frontier arms are judged by \gpt{}.
+
+\paragraph{Statistics.}
+Intervals on a single proportion are Wilson intervals~\citep{wilson1927probable}.
+Comparisons between arms are paired by question: we report discordant counts and the exact two-sided binomial form of McNemar's test~\citep{mcnemar1947note}, and, for differences, 95\% percentile intervals from 10{,}000 paired bootstrap resamples of questions~\citep{efron1993bootstrap}.
+We make no correction for multiple comparisons and say so where a result depends on it.
+All intervals reflect sampling of questions only; each arm was run once with greedy decoding, and the two archives are fixed.
+
+\paragraph{Models and hardware.}
+\qwen{} is \code{Qwen/Qwen3-4B-Instruct-2507}~\citep{qwen2025qwen3}, served with vLLM in bfloat16 with a 32k context on one 24\,GB RTX 3090.
+The dense encoder and reranker are Qwen3-Embedding-0.6B and Qwen3-Reranker-0.6B~\citep{zhang2025qwen3emb}.
+\gpt{} was called through its vendor's command-line client at low reasoning effort.
+The two readers differ in size, training and serving stack, so comparisons between them are comparisons between two systems, not a controlled study of parameter count.
+
+\subsection{Experiments added after the frozen run}
+\label{app:posthoc}
+
+Four analyses in this paper were run after the held-out results were known.
+None changed the system or any frozen number, and each is marked \emph{post hoc} where it appears.
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
+  \item \textbf{Frontier reader on compiled packets} (Section~\ref{sec:frontier}). The frozen \mc{} reader code and the frozen stores, with \gpt{} in place of \qwen{} as reader and judge. Hypotheses and falsifiers were written to \code{PREREGISTRATION\_V6\_FRONTIER.json} before the run. The primary arm is the deterministic store; the \mc{} store, read as a secondary arm, was written by the 4B model.
+  \item \textbf{Store ablation ladder} (Section~\ref{sec:dissect}). Three stores that contain only page-content units, read by the frozen one-call reader on the 210 answerable held-out items: full-depth windows of raw lines with normalised exact deduplication; denoised, boundary-snapped windows with the same deduplication; and the bigram-gated \code{ui} units of the frozen store. The exact tools remain available in all three. Runner: \code{run\_v6\_posthoc.py}.
+  \item \textbf{Answer-string recall of packets} (Section~\ref{sec:dissect}). Retrieval was replayed with no model call for RAG+CoT and \mca{} on the 156 answerable held-out items with phrase-type answers, and each packet was tested for the gold phrases.
+  \item \textbf{Archive statistics and the coverage audit} (Appendix~\ref{app:archive}).
+\end{enumerate}
+
+The post hoc runs used a newer release of the tokenizer library than the frozen run because the original environment was no longer available.
+As a check, item 3 regenerates the \mca{} packets of the frozen run; the fraction whose length matches the recorded length exactly is reported with that analysis.
+
+\subsection{The benchmark's protocol}
+\label{app:official}
+
+Section~\ref{sec:official} uses the public evaluation harness of \lme{} at commit \code{2cc8c54}, unmodified, with the Small-tier haystacks (451 questions; 211 Enterprise, 240 Web; 100 trajectories per domain).
+
+\paragraph{Memory adapter.}
+The harness asks a memory system to ingest trajectories and return a list of text items per question.
+Our adapter returns contexts computed beforehand by the frozen one-call retrieval (\code{V6VerifyPruneReader} with \code{verify\_loop=False}, \code{top\_k=9}, \code{max\_packet\_chars=18500}) with the reader replaced by a stub, keyed by a hash of the question text.
+The packet is rendered as plain text with a fixed legend; no model sees the question before the reader.
+Retrieval uses the question text only; the 29 question screenshots go to the reader, as the harness prescribes, and trajectory screenshots are not used.
+Because contexts are served from a cache, the latency the harness records is not meaningful; the 4.4\,s in Table~\ref{tab:official} is the mean wall time of retrieval for 80 questions run one at a time on an otherwise idle GPU (4.8\,s Enterprise, 4.1\,s Web).
+
+\paragraph{Reader and judge.}
+The reader is Qwen3.5-9B with thinking enabled and the harness defaults (temperature 0.6, top-$p$ 0.95, top-$k$ 20, at most 20{,}000 completion tokens).
+It was served with vLLM 0.29 on one 24\,GB GPU in eager mode with a 32{,}768-token window, where the protocol allows 200K tokens of memory context; no context of ours was truncated.
+In the two \mc{} arms 29 and 34 responses reached the completion limit.
+The 128 false-premise and 28 error questions are graded by a model; the protocol names \texttt{gpt-5.2}, to which we had no access, and we used \gpt{} at medium effort with the harness's own grading prompts.
+The other 295 questions are graded by string or choice matching.
+
+\paragraph{Registration and outcomes.}
+The expectations were written to \code{PREREGISTRATION\_V6\_OFFICIAL.json} before the first reader call: O1, \mc{} above 51.0\% (failed, 45.5\%); O2, above 58.6\% (failed); O3, below 69.9\% (held).
+The wider-packet arm was added to the same file after the primary result and before it was run: O4, wider above frozen with paired $p<0.05$ (failed, $+34/{-}28$, $p=0.53$); O5, wider above 51.0\% (failed, 46.8\%).
+A run of \mca{} under this protocol was interrupted by a machine restart and is not reported.
+On the 302 held-out questions of our own split the frozen system scores 141 (46.7\%) under this protocol and the wider arm 145.
+
+\paragraph{Mem0.}
+We used \code{mem0ai} 2.2.1 with its default prompts and settings, \qwen{} as the extraction model, Qwen3-Embedding-0.6B as the embedder and a Qdrant store, one user per domain, and retrieved 100 memories per question with the question text.
+Each state was added as its goal, step, URL, action, thought and the first 6{,}000 characters of its accessibility tree, with byte-identical trees dropped: 5{,}095 add calls, 55\,M prompt tokens and 2.6 hours, against a projected 17{,}502 calls and about ten hours at full depth.
+No add call failed; 1{,}385 (27\%) stored nothing, of which 1{,}070 because every extracted fact duplicated an earlier one, and 17 lost their output to the token limit.
+The store holds 4{,}726 memories (1.3\,MB of text from roughly 20\,MB of input).
+The reader returned \code{UNKNOWN} on 289 of 451 questions.
+
+\subsection{Code and artifacts}
+\label{app:code}
+
+The research code that produced every frozen number is included unmodified under \code{benchmarks/longmemeval\_v2/frozen\_research\_code}, with three hash manifests (15 files) that verify with \code{sha256sum -c}.
+Table~\ref{tab:code_map} maps the components of Section~\ref{sec:method} to that code.
+The repository also contains: the aggregate result files and \code{tables.py}, which recomputes every table entry and fails on any mismatch; one row per arm and question for the held-out split (\code{per\_item/locked302\_per\_item.csv}), from which \code{paper/figures/build\_figure\_data.py} regenerates every data figure; and the \code{memcompile} library, a dependency-free reimplementation of the compiler, store, reader and audit with adapters for browser, terminal and JSON logs.
+The library is a clean rewrite that fixes the defects noted in Sections~\ref{sec:compile} and~\ref{sec:read}; the numbers in this paper come from the frozen research code, not from the library.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Where each component lives in the frozen research code.}}
+\label{tab:code_map}
+\footnotesize
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+\textbf{Component} & \textbf{Symbol} \\
+\midrule
+Denoising & \code{v6\_memcompile.\_denoise\_state\_lines} \\
+Windowing, bigram gate, \code{diff}/\code{edge}/\code{schema}/\code{proc} units & \code{V6AtomicMemoryStore.build} \\
+Page-name prefixes & \code{V6AtomicMemoryStore.enrich\_surface\_anchors} \\
+Rare-prose filter; playbooks and SOPs & \code{v6\_playbooks.extract\_idf\_rare\_prose} \code{compile\_recursive\_playbooks} \\
+Quota retrieval & \code{V6AtomicMemoryStore.search\_stratified} \\
+Exact search with absence result & \code{V6AtomicMemoryStore.grep\_full\_archive} \\
+Reader, additive verifier, empty-answer recovery & \code{V6VerifyPruneReader.answer} \\
+Baselines and scoring & \code{v2\_ram.py} \code{v3\_reader.py} \code{run\_v4\_memory.py} \code{v2\_bench.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Prompts.}
+The four prompts of the frozen system are in \code{v6\_memcompile.py} and \code{v6\_playbooks.py}.
+In brief: the page-naming prompt asks for a JSON object with a page name, entity type and capabilities grounded in the supplied samples; the playbook prompts ask for at most six items per list within 1{,}400 output tokens; the verifier prompt asks for one to three obligations, the unit ids worth promoting, a ready-or-fetch decision and at most three tool calls; the answer prompt asks for reasoning, answer, cited states and an abstention flag, in that order, and for a one-sentence factual refutation whenever the evidence contradicts a premise.
+If the reader abstains with an empty answer field, the harness uses the last two sentences of its reasoning as the answer.

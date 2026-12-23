@@ -1,0 +1,1 @@
+Identify each distinct dimension asked for. For each, extract the supporting facts from the discussions, then synthesize a concise answer in one bullet per dimension. Use exact names, numbers and qualifications. Omit working notes and flag missing facts.

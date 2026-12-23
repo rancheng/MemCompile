@@ -1,0 +1,217 @@
+{
+  "disclosed_rates": {
+    "rtx_3090_usd_per_hr": 0.4,
+    "cpu_host_usd_per_hr": 0.1,
+    "note": "Modeled cost scenarios using measured benchmark wall times. Cross-workload rows do NOT establish equal-accuracy savings."
+  },
+  "qwen35_9b_kv_geometry": {
+    "model": "Qwen/Qwen3.5-9B",
+    "config_path": "/home/ubuntu/models/Qwen3.5-9B/config.json",
+    "total_layers": 32,
+    "full_attention_layers": 8,
+    "linear_attention_layers": 24,
+    "num_key_value_heads": 4,
+    "head_dim": 256,
+    "dtype": "bfloat16",
+    "full_attn_kv_bytes_per_token": 32768,
+    "full_attn_kv_kib_per_token": 32.0,
+    "linear_attn_constant_ssm_state_mib": 48.0
+  },
+  "operating_points": [
+    {
+      "scenario": "AgentRunbook-C (Sonnet, LME-V2 Medium 500 trajs)",
+      "physical_window_tokens": 32768,
+      "measured_wall_s_per_q": 29.54,
+      "marginal_api_usd_per_q": 0.1531,
+      "amortized_c_e2e": {
+        "1": {
+          "marginal_api_usd": 0.1531,
+          "fully_loaded_usd": 0.1581
+        },
+        "10": {
+          "marginal_api_usd": 0.1531,
+          "fully_loaded_usd": 0.1575
+        },
+        "100": {
+          "marginal_api_usd": 0.1531,
+          "fully_loaded_usd": 0.1574
+        },
+        "451": {
+          "marginal_api_usd": 0.1531,
+          "fully_loaded_usd": 0.1574
+        },
+        "1000": {
+          "marginal_api_usd": 0.1531,
+          "fully_loaded_usd": 0.1574
+        }
+      },
+      "sandbox_isolation": "unsafe_free_shell_bypass"
+    },
+    {
+      "scenario": "MemOS-V9 (Sonnet, LME-V2 Medium 500 trajs)",
+      "physical_window_tokens": 32768,
+      "measured_wall_s_per_q": 32.22,
+      "marginal_api_usd_per_q": 0.1525,
+      "amortized_c_e2e": {
+        "1": {
+          "marginal_api_usd": 0.1525,
+          "fully_loaded_usd": 0.1602
+        },
+        "10": {
+          "marginal_api_usd": 0.1525,
+          "fully_loaded_usd": 0.1585
+        },
+        "100": {
+          "marginal_api_usd": 0.1525,
+          "fully_loaded_usd": 0.1583
+        },
+        "451": {
+          "marginal_api_usd": 0.1525,
+          "fully_loaded_usd": 0.1583
+        },
+        "1000": {
+          "marginal_api_usd": 0.1525,
+          "fully_loaded_usd": 0.1583
+        }
+      },
+      "sandbox_isolation": "unsafe_free_shell_bypass"
+    },
+    {
+      "scenario": "MemOS-Infinite v1 (Local Qwen3.5-9B, 4K cap, LoCoMo n=298)",
+      "physical_window_tokens": 4096,
+      "measured_wall_s_per_q": 11.44,
+      "marginal_api_usd_per_q": 0.0,
+      "amortized_c_e2e": {
+        "1": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00128
+        },
+        "10": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00127
+        },
+        "100": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00127
+        },
+        "451": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00127
+        },
+        "1000": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00127
+        }
+      },
+      "sandbox_isolation": "strict_in_process_zero_shell"
+    },
+    {
+      "scenario": "MemOS-Infinite v3 Regime A (Local Qwen3.5-9B, 4K cap, LoCoMo n=298)",
+      "physical_window_tokens": 4096,
+      "measured_wall_s_per_q": 38.56,
+      "marginal_api_usd_per_q": 0.0,
+      "amortized_c_e2e": {
+        "1": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.0043
+        },
+        "10": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00429
+        },
+        "100": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00428
+        },
+        "451": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00428
+        },
+        "1000": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00428
+        }
+      },
+      "sandbox_isolation": "strict_in_process_zero_shell"
+    },
+    {
+      "scenario": "MemOS-Infinite v3 Regime B (Local Qwen3.5-9B, 4K cap, XBench v3 n=107)",
+      "physical_window_tokens": 4096,
+      "measured_wall_s_per_q": 28.23,
+      "marginal_api_usd_per_q": 0.0,
+      "amortized_c_e2e": {
+        "1": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00355
+        },
+        "10": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00318
+        },
+        "100": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00314
+        },
+        "451": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00314
+        },
+        "1000": {
+          "marginal_api_usd": 0.0,
+          "fully_loaded_usd": 0.00314
+        }
+      },
+      "sandbox_isolation": "strict_in_process_zero_shell"
+    }
+  ],
+  "analytical_kv_scaling_exact_qwen35_9b": [
+    {
+      "history_tokens": 4096,
+      "full_attention_kv_gib": 0.125,
+      "memos_4k_kv_gib": 0.125,
+      "kv_reduction_factor": 1.0,
+      "exceeds_32k_server_cap": false,
+      "kv_alone_exceeds_24gib": false
+    },
+    {
+      "history_tokens": 32768,
+      "full_attention_kv_gib": 1.0,
+      "memos_4k_kv_gib": 0.125,
+      "kv_reduction_factor": 8.0,
+      "exceeds_32k_server_cap": false,
+      "kv_alone_exceeds_24gib": false
+    },
+    {
+      "history_tokens": 131072,
+      "full_attention_kv_gib": 4.0,
+      "memos_4k_kv_gib": 0.125,
+      "kv_reduction_factor": 32.0,
+      "exceeds_32k_server_cap": true,
+      "kv_alone_exceeds_24gib": false
+    },
+    {
+      "history_tokens": 1000000,
+      "full_attention_kv_gib": 30.5176,
+      "memos_4k_kv_gib": 0.125,
+      "kv_reduction_factor": 244.1,
+      "exceeds_32k_server_cap": true,
+      "kv_alone_exceeds_24gib": true
+    },
+    {
+      "history_tokens": 10000000,
+      "full_attention_kv_gib": 305.1758,
+      "memos_4k_kv_gib": 0.125,
+      "kv_reduction_factor": 2441.4,
+      "exceeds_32k_server_cap": true,
+      "kv_alone_exceeds_24gib": true
+    },
+    {
+      "history_tokens": 76000000,
+      "full_attention_kv_gib": 2319.3359,
+      "memos_4k_kv_gib": 0.125,
+      "kv_reduction_factor": 18554.7,
+      "exceeds_32k_server_cap": true,
+      "kv_alone_exceeds_24gib": true
+    }
+  ]
+}

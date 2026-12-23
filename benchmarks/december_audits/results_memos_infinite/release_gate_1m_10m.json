@@ -1,0 +1,257 @@
+{
+  "model": "Qwen/Qwen3.5-9B (local RTX 3090, hard 4,096-token physical window)",
+  "tokenizer": "/home/ubuntu/models/Qwen3.5-9B/tokenizer.json",
+  "gates": [
+    {
+      "label": "1M_tokens",
+      "build": {
+        "target_tokens": 1000000,
+        "exact_qwen_tokens": 1000676,
+        "events": 773,
+        "spans": 5233,
+        "raw_bytes": 3718102,
+        "db_mb": 96.41,
+        "ingest_wall_s": 2.13,
+        "tokens_per_sec": 469624.0
+      },
+      "core_probes_passed": "5/5",
+      "core_probes": [
+        {
+          "probe_id": "old_fact",
+          "passed": true,
+          "answer": "In ADR-7712, the cold-storage encryption vault uses the cipher suite **ChaCha20-Poly1305-X25519** and the hardware key module **HKM-409**.",
+          "citations": [
+            "ev_782bfb54de1445d0:s0"
+          ],
+          "peak_tokens": 1782,
+          "total_tokens": 3283,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 4.0706,
+          "retrieval_ms": 8.3
+        },
+        {
+          "probe_id": "temporal_update",
+          "passed": true,
+          "answer": "The latest corrected deployment freeze deadline for Project Solstice is 2025-07-28.",
+          "citations": [
+            "ev_cf1182bc01684a49:s0",
+            "ev_154b9c0546994bff:s0"
+          ],
+          "peak_tokens": 1345,
+          "total_tokens": 2373,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 3.0926,
+          "retrieval_ms": 5.7
+        },
+        {
+          "probe_id": "cross_thread_2hop",
+          "passed": true,
+          "answer": "The internal microservice is **svc-ledger-v4**, maintained by **Nadia Kovács**, and it listens on **gRPC port 9443**.",
+          "citations": [
+            "ev_b38244d0686346f4:s0",
+            "ev_d51fdfe9c8c54d11:s0"
+          ],
+          "peak_tokens": 1310,
+          "total_tokens": 3417,
+          "tool_calls": 3,
+          "controller_calls": 2,
+          "wall_s": 4.7984,
+          "retrieval_ms": 11.8
+        },
+        {
+          "probe_id": "ambiguous_identity",
+          "passed": true,
+          "answer": "Dr. Wei Chen leads the genomic sequencing cluster in Building F.",
+          "citations": [
+            "ev_25019d81b84f4e93:s0"
+          ],
+          "peak_tokens": 1239,
+          "total_tokens": 2164,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 2.2387,
+          "retrieval_ms": 5.4
+        },
+        {
+          "probe_id": "false_premise",
+          "passed": true,
+          "answer": "The legacy API endpoint `/v0/export` was **never migrated** to GraphQL; it was permanently disabled on **2025-06-03**, with all exports now requiring `/v2/batch-csv`.",
+          "citations": [
+            "ev_0f4d078ade0e461a:s0"
+          ],
+          "peak_tokens": 887,
+          "total_tokens": 1469,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 4.0871,
+          "retrieval_ms": 5.5
+        }
+      ],
+      "tenant_isolated": true,
+      "idempotency_verified": true,
+      "subprocess_restart_persistence": true,
+      "adapters": {
+        "openai_http_proxy": {
+          "non_stream_pass": true,
+          "sse_stream_pass": true,
+          "peak_upstream_prompt_tokens": 1860,
+          "non_stream_answer": "In ADR-7712, the **ChaCha20-Poly1305-X25519** cipher suite and the **HKM-409** hardware key module are used.",
+          "sse_stream_answer": "The latest corrected deployment freeze deadline for Project Solstice is **2025-07-28**.\n\nThis date was established on 2025-05-22 due to kernel certification, moving the deadline fr"
+        },
+        "openai_sdk_wrapper": {
+          "pass": true,
+          "answer": "**Dr. Wei Chen** leads the genomic sequencing cluster and is located in **Building F** (Oncology Research Lab)."
+        },
+        "anthropic_sdk_wrapper": {
+          "contract_pass": true,
+          "note": "Contract verified (no live Anthropic API key billed in gate)"
+        },
+        "mcp_stdio_server": {
+          "pass": true,
+          "elapsed_ms": 6.06,
+          "results_count": 4
+        },
+        "langchain_langgraph": {
+          "retriever_pass": true,
+          "middleware_pass": true,
+          "middleware_prompt_tokens": 672,
+          "note": "Local shim verified (langchain_core not installed in venv)"
+        },
+        "llamaindex": {
+          "retriever_pass": true,
+          "chat_engine_live_pass": true,
+          "source_nodes_count": 2,
+          "answer": "In ADR-7712, the cipher suite used is **ChaCha20-Poly1305-X25519** and the hardware key module is **HKM-409**.",
+          "note": "Local shim verified (llama_index not installed in venv)"
+        }
+      }
+    },
+    {
+      "label": "10M_tokens",
+      "build": {
+        "target_tokens": 10000000,
+        "exact_qwen_tokens": 10001285,
+        "events": 7609,
+        "spans": 51937,
+        "raw_bytes": 36955942,
+        "db_mb": 270.11,
+        "ingest_wall_s": 5.0,
+        "tokens_per_sec": 1998356.0
+      },
+      "core_probes_passed": "5/5",
+      "core_probes": [
+        {
+          "probe_id": "old_fact",
+          "passed": true,
+          "answer": "In ADR-7712, the cold-storage encryption vault uses the cipher suite **ChaCha20-Poly1305-X25519** and the hardware key module **HKM-409**.",
+          "citations": [
+            "ev_ca5aa05af0af44af:s0"
+          ],
+          "peak_tokens": 1819,
+          "total_tokens": 3361,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 4.0178,
+          "retrieval_ms": 71.9
+        },
+        {
+          "probe_id": "temporal_update",
+          "passed": true,
+          "answer": "The latest corrected deployment freeze deadline for Project Solstice is 2025-07-28.",
+          "citations": [
+            "ev_143d82d52e8143d6:s0"
+          ],
+          "peak_tokens": 1209,
+          "total_tokens": 2117,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 2.723,
+          "retrieval_ms": 46.2
+        },
+        {
+          "probe_id": "cross_thread_2hop",
+          "passed": true,
+          "answer": "The internal microservice is **svc-ledger-v4**, maintained by lead engineer **Nadia Kovács**, and it listens on **gRPC port 9443**.",
+          "citations": [
+            "ev_260c674508f94470:s0",
+            "ev_d16b0d8096e1456f:s0"
+          ],
+          "peak_tokens": 1931,
+          "total_tokens": 4660,
+          "tool_calls": 3,
+          "controller_calls": 2,
+          "wall_s": 5.2929,
+          "retrieval_ms": 95.2
+        },
+        {
+          "probe_id": "ambiguous_identity",
+          "passed": true,
+          "answer": "Dr. Wei Chen leads the genomic sequencing cluster and is located in Building F.",
+          "citations": [
+            "ev_4ecb6def8ceb4f61:s0"
+          ],
+          "peak_tokens": 2111,
+          "total_tokens": 3916,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 2.7264,
+          "retrieval_ms": 46.0
+        },
+        {
+          "probe_id": "false_premise",
+          "passed": true,
+          "answer": "The legacy API endpoint `/v0/export` was **never migrated** to GraphQL; it was permanently disabled. All exports now require the `/v2/batch-csv` endpoint.",
+          "citations": [
+            "ev_82d9373dc11a42bc:s0"
+          ],
+          "peak_tokens": 1237,
+          "total_tokens": 2159,
+          "tool_calls": 1,
+          "controller_calls": 1,
+          "wall_s": 3.7814,
+          "retrieval_ms": 45.8
+        }
+      ],
+      "tenant_isolated": true,
+      "idempotency_verified": true,
+      "subprocess_restart_persistence": true,
+      "adapters": {
+        "openai_http_proxy": {
+          "non_stream_pass": true,
+          "sse_stream_pass": true,
+          "peak_upstream_prompt_tokens": 2234,
+          "non_stream_answer": "Based on the verified memory evidence, ADR-7712 uses:\n\n*   **Cipher Suite:** ChaCha20-Poly1305-X25519\n*   **Hardware Key Module:** HKM-409",
+          "sse_stream_answer": "Based on the verified memory evidence, the latest corrected deployment freeze deadline for Project Solstice is **2025-07-28**.\n\nThis date was established on 2025-05-22 when the dea"
+        },
+        "openai_sdk_wrapper": {
+          "pass": true,
+          "answer": "Based on the verified memory evidence:\n\n**Dr. Wei Chen** leads the genomic sequencing cluster, and he is located in **Building F** (specifically, the Oncology Research Lab).\n\n*   *"
+        },
+        "anthropic_sdk_wrapper": {
+          "contract_pass": true,
+          "note": "Contract verified (no live Anthropic API key billed in gate)"
+        },
+        "mcp_stdio_server": {
+          "pass": true,
+          "elapsed_ms": 29.64,
+          "results_count": 4
+        },
+        "langchain_langgraph": {
+          "retriever_pass": true,
+          "middleware_pass": true,
+          "middleware_prompt_tokens": 895,
+          "note": "Local shim verified (langchain_core not installed in venv)"
+        },
+        "llamaindex": {
+          "retriever_pass": true,
+          "chat_engine_live_pass": true,
+          "source_nodes_count": 1,
+          "answer": "In ADR-7712, the cipher suite is **ChaCha20-Poly1305-X25519** and the hardware key module is **HKM-409**.",
+          "note": "Local shim verified (llama_index not installed in venv)"
+        }
+      }
+    }
+  ]
+}

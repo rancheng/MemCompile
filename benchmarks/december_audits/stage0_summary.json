@@ -1,0 +1,111 @@
+{
+  "instrument_id": "0178ce36ec0b6f649b3a0de7aa08cff8a27113cf6372e58cf3561301a2de18d2",
+  "label": "观察",
+  "benchmark": "XBench v3 test",
+  "model": "Qwen/Qwen3.5-9B",
+  "decoding": {
+    "temperature": 0.1,
+    "enable_thinking": false,
+    "max_output_tokens": 768,
+    "max_total_tokens": 4096,
+    "max_rounds": 3,
+    "top_p": 0.95,
+    "seeds": [
+      101,
+      202,
+      303
+    ],
+    "max_input_tokens": 3328
+  },
+  "limited": false,
+  "arms": {
+    "V2_ExactOracle_768": {
+      "n": 321,
+      "accuracy_by_seed": {
+        "101": 0.8598130841121495,
+        "202": 0.8411214953271028,
+        "303": 0.8411214953271028
+      },
+      "sample_sd_pp": 1.079159381662852,
+      "mean_accuracy": 0.8473520249221184,
+      "final_truncation": {
+        "truncated": 0,
+        "n": 321,
+        "rate": 0.0
+      },
+      "all_call_truncation": {
+        "truncated": 0,
+        "n": 321,
+        "rate": 0.0
+      },
+      "peak_tokens": 1839,
+      "mean_total_tokens": 892.0560747663551,
+      "gates": {
+        "G0.1": "PASS",
+        "G0.2": "PASS"
+      }
+    },
+    "V2_Dense_OneShot_768": {
+      "n": 321,
+      "accuracy_by_seed": {
+        "101": 0.21495327102803738,
+        "202": 0.21495327102803738,
+        "303": 0.18691588785046728
+      },
+      "sample_sd_pp": 1.6187390724942778,
+      "mean_accuracy": 0.205607476635514,
+      "final_truncation": {
+        "truncated": 0,
+        "n": 321,
+        "rate": 0.0
+      },
+      "all_call_truncation": {
+        "truncated": 0,
+        "n": 321,
+        "rate": 0.0
+      },
+      "peak_tokens": 2650,
+      "mean_total_tokens": 2153.196261682243,
+      "gates": {
+        "G0.1": "PASS",
+        "G0.2": "PASS"
+      }
+    },
+    "V2_Dense_MR_768": {
+      "n": 321,
+      "accuracy_by_seed": {
+        "101": 0.4392523364485981,
+        "202": 0.4485981308411215,
+        "303": 0.40186915887850466
+      },
+      "sample_sd_pp": 2.472664776695879,
+      "mean_accuracy": 0.42990654205607476,
+      "final_truncation": {
+        "truncated": 0,
+        "n": 321,
+        "rate": 0.0
+      },
+      "all_call_truncation": {
+        "truncated": 0,
+        "n": 1940,
+        "rate": 0.0
+      },
+      "peak_tokens": 3560,
+      "mean_total_tokens": 12324.133956386293,
+      "map_truncation": {
+        "truncated": 0,
+        "n": 1298,
+        "rate": 0.0
+      },
+      "gates": {
+        "G0.1": "PASS",
+        "G0.2": "PASS"
+      }
+    }
+  },
+  "gates": {
+    "G0.1": "PASS",
+    "G0.2": "PASS"
+  },
+  "oracle_adequate": true
+}

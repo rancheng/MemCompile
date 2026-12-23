@@ -1,0 +1,28 @@
+% Cost of an answer on Locked-302 (4B reader): tokens in the prompt, and where the wall-clock time goes.
+\begin{tikzpicture}
+\begin{axis}[mc, name=par, width=7.2cm, height=5.0cm, xmin=0, xmax=21, ymin=25, ymax=55,
+  xlabel={Prompt tokens per question (thousands)}, ylabel={Deterministic accuracy (\%)}, ymajorgrids, xmajorgrids,
+  x filter/.code={\pgfmathparse{#1/1000}\pgfmathresult}, title={(a) Accuracy against prompt size}]
+  \addplot[only marks, mark=*, mark size=2.2pt, base] coordinates {(19239,30.0) (10097,32.9) (13775,34.8) (11930,37.6)};
+  \addplot[only marks, mark=*, mark size=2.4pt, mcblue] coordinates {(5203,49.0) (5269,50.0) (10151,49.5)};
+  \node[anchor=north, lab] at (axis cs:19.2,29.3) {Raw agent};
+  \node[anchor=east, lab] at (axis cs:9.7,32.9) {Prose memory};
+  \node[anchor=south west, lab] at (axis cs:13.95,34.9) {RAG};
+  \node[anchor=south west, lab] at (axis cs:12.1,37.7) {RAG+CoT};
+  \node[anchor=south west, lab, text=mcblue] at (axis cs:4.6,50.9) {\mc{} \textbf{50.0}};
+  \node[anchor=north west, lab, text=mcblue] at (axis cs:5.5,48.3) {\mc{}-A \textbf{49.0}};
+  \node[anchor=north west, lab, text=mcblue] at (axis cs:10.5,48.9) {\mc{}+V \textbf{49.5}};
+  \draw[mcblue, line width=0.5pt, dash pattern=on 2pt off 1.5pt] (axis cs:5.269,25) -- (axis cs:5.269,49.2);
+  \draw[base, line width=0.5pt, dash pattern=on 2pt off 1.5pt] (axis cs:11.93,25) -- (axis cs:11.93,37.0);
+  \draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}, ink2, line width=0.45pt] (axis cs:5.4,26.6) -- node[above, lab] {2.3$\times$ fewer} (axis cs:11.8,26.6);
+\end{axis}
+\begin{axis}[mc, at={(par.south east)}, anchor=south west, xshift=2.6cm, width=5.3cm, height=5.0cm,
+  xbar stacked, bar width=7pt, xmin=0, xmax=46, ymin=-0.6, ymax=6.6, y dir=reverse, ytick={0,...,6},
+  yticklabels={Raw agent, Prose memory, RAG, RAG+CoT, {\mc{}-A}, {\mc{}}, {\mc{}+V}}, yticklabel style={font=\figfont, text=ink},
+  y axis line style={draw=none}, ytick style={draw=none}, xlabel={Seconds per question}, xmajorgrids,
+  title={(b) Where the time goes}, legend style={at={(0,-0.34)}, anchor=north west, legend columns=2, column sep=4pt}, legend image code/.code={\fill[#1] (0cm,-0.07cm) rectangle (0.22cm,0.07cm);}, reverse legend]
+  \addplot[fill=mcblue, draw=none] table[x=retr, y expr=\coordindex]{figures/data/latency.dat};
+  \addplot[fill=base, draw=none] table[x=llm, y expr=\coordindex]{figures/data/latency.dat};
+  \legend{retrieval and tools, model calls}
+\end{axis}
+\end{tikzpicture}

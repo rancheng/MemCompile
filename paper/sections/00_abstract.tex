@@ -1,0 +1,16 @@
+\begin{abstract}
+A question about a long agent execution log often turns on a single line.
+We ask when a memory helps a reader find and use it.
+On 422 questions over two enterprise and web archives from \lme{}, the preferred design reverses across readers.
+A frontier model navigating raw logs answers 86.8\% of 302 held-out questions, against 55.6\% for retrieval and 49.3\% for prose memory.
+Navigation is the worst strategy for a 4B reader (21.2\%).
+We describe \mc{}, which retains the archive, deduplicates verbatim windows while preserving distinct lines and adjacencies, and derives views of changes, page schemas and episode timelines without a model.
+With a 5k-token packet, small-reader accuracy on held-out answerable questions rises from 37.6\% to 50.0\% ($+12.4\pp$, 95\% CI $[4.8,20.0]$) at less than half the prompt size.
+An ablation attributes most of the gain to the derived views.
+Under the benchmark's own protocol, \mc{} scores 45.5\% on 451 questions, well below published navigating agents.
+On XBench v3, with a fixed 4,096-token window, reranking and whole-turn packing alone raise one-shot accuracy from 31.15\% to 61.06\%.
+Multi-step reading fails all three superiority tests against the strongest controls at each budget.
+Five question-blind write-time designs also fail their primary superiority tests, in part because records displace evidence and encourage early stopping.
+Finally, blind reviewers classify 54 of 55 questions in a new forum pilot as independent lookups joined together.
+We distinguish retrieving several pieces of evidence from reasoning that requires finding one through another.
+\end{abstract}

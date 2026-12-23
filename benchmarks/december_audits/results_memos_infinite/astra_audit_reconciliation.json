@@ -1,0 +1,225 @@
+{
+  "xbench_train_test_reconciliation": {
+    "train_certified_jsonl_questions": 153,
+    "train_certified_jsonl_unique_envs": 50,
+    "test_certified_jsonl_questions": 107,
+    "test_certified_jsonl_unique_envs": 19,
+    "env_overlap": 0,
+    "note_63_vs_50": "The preregistration cited 63 raw train-split conversations; only 50 of those 63 environments contain >=1 certified cross-thread question in data/xbench/cross_thread_bench_v3_train.jsonl (total 153 certified questions), so all 50 certified train environments were used in Grouped 5-Fold CV."
+  },
+  "track1_factorial_mean_effects_19env_cluster": {
+    "mean_retrieval_effect_pp": {
+      "point_pp": 7.94,
+      "ci95_lo": 4.59,
+      "ci95_hi": 11.47,
+      "onesided95_lb": 5.09
+    },
+    "mean_map_reduce_effect_pp": {
+      "point_pp": 18.22,
+      "ci95_lo": 10.5,
+      "ci95_hi": 24.79,
+      "onesided95_lb": 11.83
+    },
+    "routing_x_reader_interaction_did_pp": {
+      "point_pp": 10.28,
+      "ci95_lo": -2.07,
+      "ci95_hi": 23.64,
+      "onesided95_lb": 0.0
+    }
+  },
+  "track1_exact_both_vs_opus_joint_tables": {
+    "Lexical_OneShot_4K": {
+      "exact_both_and_correct": 12,
+      "exact_both_and_wrong": 7,
+      "not_both_and_correct": 3,
+      "not_both_and_wrong": 85,
+      "acc_given_exact_both_pct": 63.16,
+      "acc_given_not_both_pct": 3.41
+    },
+    "Dense_OneShot_4K": {
+      "exact_both_and_correct": 24,
+      "exact_both_and_wrong": 8,
+      "not_both_and_correct": 1,
+      "not_both_and_wrong": 74,
+      "acc_given_exact_both_pct": 75.0,
+      "acc_given_not_both_pct": 1.33
+    },
+    "Dense_RandomEdges_OneShot_4K": {
+      "exact_both_and_correct": 11,
+      "exact_both_and_wrong": 4,
+      "not_both_and_correct": 0,
+      "not_both_and_wrong": 92,
+      "acc_given_exact_both_pct": 73.33,
+      "acc_given_not_both_pct": 0.0
+    },
+    "Dense_TrainedWriteEdges_OneShot_4K": {
+      "exact_both_and_correct": 16,
+      "exact_both_and_wrong": 8,
+      "not_both_and_correct": 1,
+      "not_both_and_wrong": 82,
+      "acc_given_exact_both_pct": 66.67,
+      "acc_given_not_both_pct": 1.2
+    },
+    "Dense_IRCoT_4K": {
+      "exact_both_and_correct": 24,
+      "exact_both_and_wrong": 21,
+      "not_both_and_correct": 3,
+      "not_both_and_wrong": 59,
+      "acc_given_exact_both_pct": 53.33,
+      "acc_given_not_both_pct": 4.84
+    },
+    "Lexical_MR_4K": {
+      "exact_both_and_correct": 21,
+      "exact_both_and_wrong": 6,
+      "not_both_and_correct": 15,
+      "not_both_and_wrong": 65,
+      "acc_given_exact_both_pct": 77.78,
+      "acc_given_not_both_pct": 18.75
+    },
+    "Dense_MR_4K": {
+      "exact_both_and_correct": 22,
+      "exact_both_and_wrong": 14,
+      "not_both_and_correct": 21,
+      "not_both_and_wrong": 50,
+      "acc_given_exact_both_pct": 61.11,
+      "acc_given_not_both_pct": 29.58
+    },
+    "Dense_TrainedWriteEdges_MR_4K": {
+      "exact_both_and_correct": 31,
+      "exact_both_and_wrong": 18,
+      "not_both_and_correct": 15,
+      "not_both_and_wrong": 43,
+      "acc_given_exact_both_pct": 63.27,
+      "acc_given_not_both_pct": 25.86
+    },
+    "Oracle_GoldSpans_Exact_4K": {
+      "exact_both_and_correct": 75,
+      "exact_both_and_wrong": 32,
+      "not_both_and_correct": 0,
+      "not_both_and_wrong": 0,
+      "acc_given_exact_both_pct": 70.09,
+      "acc_given_not_both_pct": 0.0
+    }
+  },
+  "track2b_oneshot_eviction_linkage": {
+    "total_losses_vs_dense_oneshot": 12,
+    "losses_where_exact_both_was_evicted": 8,
+    "total_wins_vs_dense_oneshot": 4,
+    "wins_where_exact_both_was_gained": 3
+  },
+  "track2a_locomo_diagnostics": {
+    "heldout200_cluster_sizes": {
+      "conv-26": 20,
+      "conv-30": 20,
+      "conv-41": 20,
+      "conv-42": 20,
+      "conv-43": 20,
+      "conv-44": 20,
+      "conv-47": 20,
+      "conv-48": 19,
+      "conv-49": 20,
+      "conv-50": 20
+    },
+    "dev298_cluster_sizes": {
+      "conv-26": 30,
+      "conv-30": 30,
+      "conv-41": 30,
+      "conv-42": 30,
+      "conv-43": 29,
+      "conv-44": 30,
+      "conv-47": 30,
+      "conv-48": 30,
+      "conv-49": 29,
+      "conv-50": 30
+    },
+    "pooled497_cluster_sizes": {
+      "conv-26": 50,
+      "conv-30": 50,
+      "conv-41": 50,
+      "conv-42": 50,
+      "conv-43": 49,
+      "conv-44": 50,
+      "conv-47": 50,
+      "conv-48": 49,
+      "conv-49": 49,
+      "conv-50": 50
+    },
+    "query_tokens_p95_heldout200": {
+      "WriteTime_MV_4K": 2617.0,
+      "Dense_OneShot_4K": 2390.0,
+      "Dense_IRCoT_4K": 4394.0
+    },
+    "query_tokens_p95_dev298": {
+      "WriteTime_MV_4K": 2620.0,
+      "Dense_OneShot_4K": 2385.0,
+      "Dense_IRCoT_4K": 4395.0
+    },
+    "leave_one_conversation_out": {
+      "heldout200_MV_vs_FullContext": {
+        "min_pp": -1.68,
+        "max_pp": 1.68,
+        "per_dropped_conv": {
+          "conv-26": -1.68,
+          "conv-30": 1.12,
+          "conv-41": 1.12,
+          "conv-42": -0.56,
+          "conv-43": 1.12,
+          "conv-44": -0.56,
+          "conv-47": 0.0,
+          "conv-48": 1.11,
+          "conv-49": 1.68,
+          "conv-50": 1.68
+        }
+      },
+      "heldout200_MV_vs_DenseOneShot": {
+        "min_pp": 2.23,
+        "max_pp": 4.47,
+        "per_dropped_conv": {
+          "conv-26": 2.79,
+          "conv-30": 3.35,
+          "conv-41": 2.23,
+          "conv-42": 3.91,
+          "conv-43": 3.35,
+          "conv-44": 2.79,
+          "conv-47": 3.35,
+          "conv-48": 4.44,
+          "conv-49": 4.47,
+          "conv-50": 4.47
+        }
+      },
+      "pooled497_MV_vs_FullContext": {
+        "min_pp": 0.67,
+        "max_pp": 3.58,
+        "per_dropped_conv": {
+          "conv-26": 0.67,
+          "conv-30": 2.68,
+          "conv-41": 3.58,
+          "conv-42": 1.12,
+          "conv-43": 1.79,
+          "conv-44": 2.24,
+          "conv-47": 1.34,
+          "conv-48": 2.68,
+          "conv-49": 2.23,
+          "conv-50": 1.79
+        }
+      },
+      "pooled497_MV_vs_DenseOneShot": {
+        "min_pp": 4.25,
+        "max_pp": 6.47,
+        "per_dropped_conv": {
+          "conv-26": 4.47,
+          "conv-30": 5.37,
+          "conv-41": 4.47,
+          "conv-42": 5.59,
+          "conv-43": 5.36,
+          "conv-44": 5.37,
+          "conv-47": 4.25,
+          "conv-48": 6.47,
+          "conv-49": 5.8,
+          "conv-50": 5.15
+        }
+      }
+    }
+  },
+  "track3_dom_exact_db_bytes": {}
+}

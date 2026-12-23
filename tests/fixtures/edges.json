@@ -1,0 +1,11 @@
+{
+  "late_parent": [
+    {"id":"a:t2.5","thread":"a","text":"[t2.5 -> t1.1] Ada: hello","parent":"a:t1.1"},
+    {"id":"a:t1.1","thread":"a","text":"[t1.1] Lee: hello"},
+    {"id":"a:t0","thread":"a","text":"[t0] Root: original"}
+  ],
+  "tie": {"fused":{"b":0.25,"a":0.25},"votes":[{"a":0,"b":0}],"order":["a","b"]},
+  "backfill": {"nonfits":64,"body":"needle","budget_bytes":128,"expected":["last"]},
+  "empty": {"turns":[],"query":"absent","ids":[]},
+  "corrupt_usage": {"prompt_tokens":3328,"completion_tokens":768,"total_tokens":4095}
+}

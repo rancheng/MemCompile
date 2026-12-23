@@ -1,0 +1,8 @@
+arm det_ok det_wrong det_false_abstain abs_ok abs_answered abs_other
+raw_agent_v3_ctrl 63 121 26 1 68 23
+v2_prose_recursive 69 123 18 10 71 11
+hybrid_rerank_raw 73 128 9 8 72 12
+hybrid_rerank_cot 79 123 8 50 42 0
+v6_atomic_1call 103 102 5 39 52 1
+v6_full_1call 105 95 10 49 43 0
+v6_full_verify 104 102 4 54 37 1

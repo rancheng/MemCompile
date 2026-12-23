@@ -1,0 +1,113 @@
+{
+  "benchmark": "XBench_v3_test",
+  "n_questions": 107,
+  "n_envs": 19,
+  "env_token_min": 21412,
+  "env_token_median": 128616,
+  "env_token_max": 282790,
+  "arms": {
+    "Truncated_4K": {
+      "judge_correct": 1,
+      "judge_acc_pct": 0.93,
+      "both_thread_recall": 0,
+      "both_thread_recall_pct": 0.0,
+      "mean_f1": 0.2385,
+      "infeasible_overflows": 0,
+      "peak_single_call_tokens_mean": 3341.6,
+      "peak_single_call_tokens_max": 3534,
+      "total_tokens_mean": 3341.6,
+      "wall_s_mean": 7.11
+    },
+    "OneShot_RAG_4K": {
+      "judge_correct": 18,
+      "judge_acc_pct": 16.82,
+      "both_thread_recall": 13,
+      "both_thread_recall_pct": 12.15,
+      "mean_f1": 0.2973,
+      "infeasible_overflows": 0,
+      "peak_single_call_tokens_mean": 1992.5,
+      "peak_single_call_tokens_max": 2384,
+      "total_tokens_mean": 1992.5,
+      "wall_s_mean": 6.18
+    },
+    "MemOS_Recursive_4K": {
+      "judge_correct": 15,
+      "judge_acc_pct": 14.02,
+      "both_thread_recall": 13,
+      "both_thread_recall_pct": 12.15,
+      "mean_f1": 0.2932,
+      "infeasible_overflows": 0,
+      "peak_single_call_tokens_mean": 2515.8,
+      "peak_single_call_tokens_max": 2790,
+      "total_tokens_mean": 11323.5,
+      "wall_s_mean": 12.59
+    },
+    "FullContext_32K": {
+      "judge_correct": 2,
+      "judge_acc_pct": 1.87,
+      "both_thread_recall": 5,
+      "both_thread_recall_pct": 4.67,
+      "mean_f1": 0.0194,
+      "infeasible_overflows": 102,
+      "peak_single_call_tokens_mean": 22580.8,
+      "peak_single_call_tokens_max": 23278,
+      "total_tokens_mean": 22580.8,
+      "wall_s_mean": 12.72
+    },
+    "MemOS_Recursive_4K_v2": {
+      "judge_correct": 32,
+      "judge_acc_pct": 29.91,
+      "both_thread_recall": 19,
+      "both_thread_recall_pct": 17.76,
+      "mean_f1": 0.3364,
+      "infeasible_overflows": 0,
+      "peak_single_call_tokens_mean": 2765.2,
+      "peak_single_call_tokens_max": 3009,
+      "total_tokens_mean": 11992.8,
+      "wall_s_mean": 39.52
+    }
+  },
+  "paired_mcnemar": {
+    "MemOS_Recursive_4K_vs_Truncated_4K": {
+      "wins": 15,
+      "losses": 1,
+      "exact_mcnemar_p": 0.000518798828125
+    },
+    "MemOS_Recursive_4K_vs_OneShot_RAG_4K": {
+      "wins": 5,
+      "losses": 8,
+      "exact_mcnemar_p": 0.5810546875
+    },
+    "MemOS_Recursive_4K_vs_FullContext_32K": {
+      "wins": 14,
+      "losses": 1,
+      "exact_mcnemar_p": 0.0009765625
+    }
+  },
+  "paired_mcnemar_v2": {
+    "v2_vs_Truncated_4K": {
+      "wins": 32,
+      "losses": 1,
+      "diff_pp": 28.97,
+      "exact_mcnemar_p": 7.916241884231567e-09
+    },
+    "v2_vs_FullContext_32K": {
+      "wins": 31,
+      "losses": 1,
+      "diff_pp": 28.04,
+      "exact_mcnemar_p": 1.5366822481155396e-08
+    },
+    "v2_vs_OneShot_RAG_4K": {
+      "wins": 16,
+      "losses": 2,
+      "diff_pp": 13.08,
+      "exact_mcnemar_p": 0.001312255859375
+    },
+    "v2_vs_MemOS_Recursive_4K": {
+      "wins": 22,
+      "losses": 5,
+      "diff_pp": 15.89,
+      "exact_mcnemar_p": 0.0015137195587158203
+    }
+  }
+}

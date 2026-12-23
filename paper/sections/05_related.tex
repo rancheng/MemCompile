@@ -1,0 +1,45 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Retrieval over long inputs.}
+Retrieval-augmented generation~\citep{lewis2020rag} and its iterative variants, which interleave reasoning with further queries~\citep{trivedi2023ircot} or let the model decide when to retrieve and critique~\citep{asai2024selfrag}, assume that the unit of retrieval is given.
+Most of the gain we report comes from changing that unit.
+Two lines of work bear on why the unit matters for small readers: accuracy depends on where in the context the relevant passage sits~\citep{liu2024lost}, and it falls as inputs grow longer even when the task is unchanged~\citep{levy2024sametask,hong2025contextrot}.
+Prompt compression~\citep{jiang2023llmlingua} and query-conditioned summarisation of retrieved passages~\citep{xu2024recomp} shorten the context at read time with a model; \mc{} shortens it at write time without one and keeps what it drops.
+Hierarchical indices such as RAPTOR~\citep{sarthi2024raptor} add summaries above the text, where we add structure beside it and leave the text verbatim.
+
+\paragraph{Memory for agents.}
+MemGPT~\citep{packer2023memgpt} framed memory as storage tiers that the model pages in and out with tools.
+Later systems let a model write its memory as reflections~\citep{park2023generative,shinn2023reflexion}, notes that link and evolve~\citep{xu2025amem}, extracted facts~\citep{chhikara2025mem0,zhong2024memorybank}, or graphs~\citep{gutierrez2024hipporag,edge2024graphrag}.
+For web and computer-use agents specifically, Synapse stores abstracted trajectories as exemplars~\citep{zheng2024synapse} and Agent Workflow Memory induces reusable workflows~\citep{wang2025awm}; our optional playbooks are a modest relative of the latter.
+What these designs share is that a model decides, when writing, which details survive.
+Our frontier results (49.3\% when the reader sees consolidated prose alone, 86.1\% when it can follow such cards back into the raw archive) are a measurement of what that decision can cost when questions concern exact interface content, and \mc{} is the opposite extreme: nothing is selected, only deduplicated.
+
+\paragraph{Compute at write time.}
+Sleep-time compute~\citep{lin2025sleeptime} argues for spending idle computation on a context before queries arrive.
+A recent essay from Anthropic~\citep{martin2026components} describes a similar loop, in which an agent revisits its notes against the original transcripts, builds linked pages over them, and promotes the notes that should always be loaded; it reports that older models tended to write indiscriminately or to leave untested guesses, while newer models curated their notes and benefited more.
+Our observations are compatible with that account and add a narrower point: for a small reader over interface logs, the write-time step that helped most used no model at all.
+Whether model-written structure adds much on top is exactly what our comparison of \mca{} with \mc{} could not resolve.
+
+\paragraph{The net value of memory.}
+In \emph{Memory Tax}, \citet{he2026memorytax} compare eleven external memory systems with retrieval-augmented generation on histories of up to about 115K tokens.
+We ask a complementary question about which part of a system earns its cost.
+On enterprise and web execution logs we observe a reversal across readers.
+On longer forum histories we fix the per-call window and compare reranked one-shot retrieval with multi-step reading under common online budget ceilings.
+The write-time experiments trace failures to displacement, early stopping, packet eviction and the distinction between discovering a relation and following a supplied link.
+The blind reviews examine whether a task that rewards finding several passages requires one search to depend on another (Section~\ref{sec:beyond_lme}).
+
+A related choice appears in production agent harnesses.
+Some keep an append-only session log and obtain high rates of prefix-cache reuse over native windows of 1M tokens. Others pair a disk-backed Markdown index with context compaction.
+Both arrangements make it possible to retain the original history without paying for an extraction pass over every turn.
+We have not evaluated these harnesses.
+
+\paragraph{Verification and self-correction.}
+Asking a model to check its own answer does not reliably improve it without new external information~\citep{huang2024selfcorrect,kamoi2024selfcorrection}.
+Our two verifier results fit that picture from the retrieval side: a verifier whose text stood in for evidence hurt, and one confined to fetching evidence neither helped nor hurt measurably.
+
+\paragraph{Benchmarks.}
+Conversational memory benchmarks such as LoCoMo~\citep{maharana2024locomo} and LongMemEval~\citep{wu2025longmemeval} test recall over dialogue.
+\lme{}~\citep{longmemevalv2} moves the question to agent execution logs from WorkArena~\citep{drouin2024workarena} and WebArena~\citep{zhou2024webarena}, where a single observation is tens of kilobytes of structured text and the same page recurs with small changes.
+Those two properties, more than anything about memory in general, are what \mc{} is built around, and we have not tested it elsewhere.
+The experiments on dialogue and forums evaluate separate ways of indexing and delivering source turns. They also illustrate a difficulty in constructing a test of sequential retrieval. A question can require evidence from several threads while supplying an independent search key for each.

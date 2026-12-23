@@ -1,0 +1,28 @@
+{
+  "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+  "sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.23.0",
+  "threads": 8,
+  "device": "cpu",
+  "dtype": "torch.float32",
+  "pairs": 124333,
+  "distinct": 96076,
+  "full_norm": 0.9999999467605847,
+  "sliced_norm": 0.9020865258557101,
+  "mean_chars": 1986.5128083453308,
+  "sample_mean_chars": 1791.4375,
+  "search": {
+    "requests": 64,
+    "seconds_per_request": 1.4076771317504608
+  },
+  "memories": {
+    "requests": 20,
+    "seconds_per_request": 0.1613313977024518
+  },
+  "entities": {
+    "requests": 20,
+    "seconds_per_request": 0.10487869289936498
+  },
+  "serial_cpu_hours": 57.81095000464603
+}

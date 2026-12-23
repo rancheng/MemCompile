@@ -1,0 +1,21 @@
+% What happens on the 210 answerable items and the 92 false-premise items (4B reader).
+\begin{tikzpicture}
+\pgfplotsset{err/.style={mc, xbar stacked, bar width=7pt, ymin=-0.6, ymax=6.6, y dir=reverse, ytick={0,...,6},
+  y axis line style={draw=none}, ytick style={draw=none}, xmajorgrids, height=4.7cm,
+  legend style={at={(0,-0.3)}, anchor=north west, legend columns=3, column sep=4pt}, legend image code/.code={\fill[##1] (0cm,-0.07cm) rectangle (0.22cm,0.07cm);}}}
+\begin{axis}[err, name=det, width=6.9cm, xmin=0, xmax=210, xtick={0,50,100,150,210},
+  yticklabels={Raw agent, Prose memory, RAG, RAG+CoT, {\mc{}-A}, {\mc{}}, {\mc{}+V}}, yticklabel style={font=\figfont, text=ink},
+  xlabel={Answerable items}, title={(a) Answerable ($n$=210)}]
+  \addplot[fill=mcblue, draw=none] table[x=det_ok, y expr=\coordindex]{figures/data/errors.dat};
+  \addplot[fill=base, draw=none] table[x=det_wrong, y expr=\coordindex]{figures/data/errors.dat};
+  \addplot[fill=mcorange, draw=none] table[x=det_false_abstain, y expr=\coordindex]{figures/data/errors.dat};
+  \legend{correct, wrong answer, abstained}
+\end{axis}
+\begin{axis}[err, at={(det.south east)}, anchor=south west, xshift=0.9cm, width=5.0cm, xmin=0, xmax=92, xtick={0,25,50,75,92}, yticklabels={},
+  xlabel={False-premise items}, title={(b) False premise ($n$=92)}]
+  \addplot[fill=mcblue, draw=none] table[x=abs_ok, y expr=\coordindex]{figures/data/errors.dat};
+  \addplot[fill=base, draw=none] table[x=abs_answered, y expr=\coordindex]{figures/data/errors.dat};
+  \addplot[fill=mcorange!45, draw=none] table[x=abs_other, y expr=\coordindex]{figures/data/errors.dat};
+  \legend{refuted, accepted premise, other}
+\end{axis}
+\end{tikzpicture}

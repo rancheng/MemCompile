@@ -1,0 +1,90 @@
+{
+  "split": "heldout200",
+  "split_sha256": "16d96dc8c543123615006e8a48a352c20935a9ce19ae08f345576ffd3c6b025e",
+  "n_questions": 199,
+  "judge": "blind_external_opus_8032",
+  "mode": "auto_v3",
+  "arms": {
+    "OneShot_RAG_4K": {
+      "n": 199,
+      "opus_correct": 89,
+      "micro_acc_pct": 44.72,
+      "conv_macro_acc_pct": 44.71,
+      "per_category_acc": {
+        "multi_hop": 27.0,
+        "open_domain": 7.7,
+        "single_hop": 57.0,
+        "temporal": 40.5
+      },
+      "mean_f1": 0.2157,
+      "peak_tokens_mean": 2092.0,
+      "peak_tokens_max": 2173,
+      "total_tokens_mean": 2092.0,
+      "wall_s_mean": 1.57,
+      "wall_s_p50": 1.51,
+      "wall_s_p95": 2.45
+    },
+    "MemOS_v3_4K": {
+      "n": 199,
+      "opus_correct": 134,
+      "micro_acc_pct": 67.34,
+      "conv_macro_acc_pct": 67.39,
+      "per_category_acc": {
+        "multi_hop": 56.8,
+        "open_domain": 30.8,
+        "single_hop": 75.7,
+        "temporal": 66.7
+      },
+      "mean_f1": 0.2658,
+      "peak_tokens_mean": 3186.0,
+      "peak_tokens_max": 3953,
+      "total_tokens_mean": 43165.9,
+      "wall_s_mean": 37.7,
+      "wall_s_p50": 29.58,
+      "wall_s_p95": 93.83
+    },
+    "FullContext_32K": {
+      "n": 199,
+      "opus_correct": 139,
+      "micro_acc_pct": 69.85,
+      "conv_macro_acc_pct": 69.87,
+      "per_category_acc": {
+        "multi_hop": 51.4,
+        "open_domain": 15.4,
+        "single_hop": 88.8,
+        "temporal": 54.8
+      },
+      "mean_f1": 0.3678,
+      "peak_tokens_mean": 21730.9,
+      "peak_tokens_max": 25792,
+      "total_tokens_mean": 21730.9,
+      "wall_s_mean": 1.4,
+      "wall_s_p50": 0.74,
+      "wall_s_p95": 7.35
+    }
+  },
+  "paired_contrasts": {
+    "MemOS_v3_4K_vs_OneShot_RAG_4K": {
+      "n": 199,
+      "wins": 66,
+      "losses": 21,
+      "diff_pp": 22.61,
+      "exact_mcnemar_p": 1.410078387314761e-06,
+      "conv_cluster_bootstrap_95ci_pp": [
+        12.5,
+        32.49
+      ]
+    },
+    "MemOS_v3_4K_vs_FullContext_32K": {
+      "n": 199,
+      "wins": 26,
+      "losses": 31,
+      "diff_pp": -2.51,
+      "exact_mcnemar_p": 0.5966417603730826,
+      "conv_cluster_bootstrap_95ci_pp": [
+        -10.0,
+        5.05
+      ]
+    }
+  }
+}

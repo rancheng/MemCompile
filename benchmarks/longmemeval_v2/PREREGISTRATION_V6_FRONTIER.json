@@ -1,0 +1,25 @@
+{
+  "schema": "memcompile_v6_frontier_reader_addendum_v1",
+  "created_utc": "2026-12-02",
+  "status": "written BEFORE any frontier-reader MemCompile run; post-hoc relative to the V6 Qwen3-4B confirmatory run (addendum, not part of PREREGISTRATION_V6.json)",
+  "question": "Does the compiled store help a frontier reader, and does multi-step raw navigation keep its advantage? (fills the cell the paper lists as untested)",
+  "reader_and_judge": "gpt-6.2-sol via codex exec, effort=low (same backend/effort/judge as the frozen V2.1 frontier arms)",
+  "code": "frozen FROZEN_CODE_V6.sha256, unmodified; run_v6_memcompile.py --backend codex --model gpt-6.2-sol --effort low --tag locked_v6",
+  "stores": {
+    "v6_atomic_1call": "byte-identical copy of outputs/ram_vnext_v6/<domain>/<domain>_v6_atomic.json (deterministic, 0 write-time LLM calls)",
+    "v6_full_1call": "byte-identical copy of the Qwen3-4B-written dual-axis store (anchors and playbooks written by the 4B model, read by the frontier model)"
+  },
+  "splits": "enterprise_locked (n=137) + web_locked (n=165), same files and hashes as PREREGISTRATION_V6.json",
+  "arms": ["v6_atomic_1call", "v6_full_1call"],
+  "primary_endpoint": "ALL accuracy on Locked-302 of v6_atomic_1call, paired exact McNemar against the frozen gpt-6.2-sol arms hybrid_rerank_raw (168/302) and raw_agent_no_memory (262/302); DET (n=210, zero-judge) reported alongside",
+  "hypotheses": {
+    "H1": "v6_atomic_1call > hybrid_rerank_raw on the same reader (two-sided McNemar p<0.05): compilation helps a strong reader relative to one-shot retrieval over truncated raw states",
+    "H2": "v6_atomic_1call < raw_agent_no_memory (two-sided McNemar p<0.05): multi-step raw navigation keeps an accuracy advantage for the frontier reader"
+  },
+  "falsifiers": {
+    "H1": "if not significant or negative, the paper may not claim compilation helps strong readers",
+    "H2": "if v6 1-call >= raw agent, the 'crossover' framing is wrong and must be rewritten as 'compilation matches navigation at lower cost'"
+  },
+  "cost_axis": "final_packet_char_count (exact) and call count; codex prompt-token totals include harness overhead and are reported net of cached tokens as in the V2.1 analysis",
+  "no_tuning": "single run, no prompt or parameter changes, results reported whatever they are"
+}

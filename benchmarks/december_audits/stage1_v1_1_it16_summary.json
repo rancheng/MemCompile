@@ -1,0 +1,350 @@
+{
+  "d1": "97df4702c0f0a3b9cb7dc1ce3e811a8a0f8a83ca",
+  "instrument": "0178ce36ec0b6f649b3a0de7aa08cff8a27113cf6372e58cf3561301a2de18d2",
+  "label": "观察",
+  "arms": {
+    "Stage1_V1_1_It16_QDiv": {
+      "rows": 321,
+      "complete": 177,
+      "hits": 930,
+      "correct": 202,
+      "supports": 1218,
+      "seeds": [
+        {
+          "rows": 107,
+          "complete": 59,
+          "hits": 310,
+          "correct": 69,
+          "supports": 406
+        },
+        {
+          "rows": 107,
+          "complete": 59,
+          "hits": 310,
+          "correct": 68,
+          "supports": 406
+        },
+        {
+          "rows": 107,
+          "complete": 59,
+          "hits": 310,
+          "correct": 65,
+          "supports": 406
+        }
+      ],
+      "by_support": {
+        "2": {
+          "rows": 90,
+          "complete": 75,
+          "hits": 165,
+          "correct": 55,
+          "supports": 180
+        },
+        "3": {
+          "rows": 60,
+          "complete": 42,
+          "hits": 153,
+          "correct": 34,
+          "supports": 180
+        },
+        "4+": {
+          "rows": 171,
+          "complete": 60,
+          "hits": 612,
+          "correct": 113,
+          "supports": 858
+        }
+      },
+      "sd_pp": 1.9454822424917129,
+      "jaccard": 1.0,
+      "calls": 14646,
+      "final_length": 0,
+      "all_length": 0,
+      "peak_reserved": 4096,
+      "mean_online": 15132.86292834891,
+      "p95_online": 15452,
+      "max_online": 15627,
+      "individual_support_recall": 0.7635467980295566,
+      "all_gold_turns_visible": 0.5514018691588785,
+      "accuracy": 0.6292834890965732,
+      "a4_input": 1025052,
+      "a4_tokens": 1086334,
+      "total_online": 4857649,
+      "peak_a4": 3328,
+      "score_calls": 14325,
+      "score_tokens": 3771315,
+      "score_input": 3742665,
+      "score_length": 0,
+      "split_turns": 36,
+      "missing_side": 0,
+      "tail_gold": 30,
+      "tail_scanned": 9,
+      "rescued_49_64": 6,
+      "outside64": 168,
+      "budget": 27,
+      "pruned": 12,
+      "overflow": 81,
+      "peak_score": 768,
+      "mean_depth_reached": 52.51401869158879,
+      "reached_64": 12
+    },
+    "S1_V1_1_It16_DistractorTest_768": {
+      "rows": 321,
+      "complete": 282,
+      "hits": 1161,
+      "correct": 248,
+      "supports": 1218,
+      "seeds": [
+        {
+          "rows": 107,
+          "complete": 94,
+          "hits": 387,
+          "correct": 84,
+          "supports": 406
+        },
+        {
+          "rows": 107,
+          "complete": 94,
+          "hits": 387,
+          "correct": 82,
+          "supports": 406
+        },
+        {
+          "rows": 107,
+          "complete": 94,
+          "hits": 387,
+          "correct": 82,
+          "supports": 406
+        }
+      ],
+      "by_support": {
+        "2": {
+          "rows": 90,
+          "complete": 87,
+          "hits": 177,
+          "correct": 62,
+          "supports": 180
+        },
+        "3": {
+          "rows": 60,
+          "complete": 54,
+          "hits": 174,
+          "correct": 49,
+          "supports": 180
+        },
+        "4+": {
+          "rows": 171,
+          "complete": 141,
+          "hits": 810,
+          "correct": 137,
+          "supports": 858
+        }
+      },
+      "sd_pp": 1.079159381662852,
+      "jaccard": 1.0,
+      "calls": 321,
+      "final_length": 0,
+      "all_length": 0,
+      "peak_reserved": 2919,
+      "mean_online": 2125.6791277258567,
+      "p95_online": 2361,
+      "max_online": 2590,
+      "individual_support_recall": 0.9532019704433498,
+      "all_gold_turns_visible": 0.8785046728971962,
+      "accuracy": 0.7725856697819314,
+      "a4_input": 628209,
+      "a4_tokens": 682343,
+      "total_online": 682343,
+      "peak_a4": 2151
+    }
+  },
+  "paired": {
+    "B2a-36": {
+      "environments": 19,
+      "draws": 10000,
+      "seed": 20261213,
+      "correct": {
+        "archive": 195,
+        "denominator": 321,
+        "gains": 31,
+        "losses": 24,
+        "delta_pp": 2.1806853582554515,
+        "ci95_pp": [
+          -2.5089605734767026,
+          6.995884773662551
+        ]
+      },
+      "hits": {
+        "archive": 902,
+        "denominator": 1218,
+        "gains": 64,
+        "losses": 36,
+        "delta_pp": 2.2988505747126435,
+        "ci95_pp": [
+          0.4789272030651341,
+          4.156479217603912
+        ]
+      },
+      "complete": {
+        "archive": 176,
+        "denominator": 321,
+        "gains": 13,
+        "losses": 12,
+        "delta_pp": 0.3115264797507788,
+        "ci95_pp": [
+          -4.166666666666667,
+          5.2631578947368425
+        ]
+      },
+      "archive_turns": 6892,
+      "archive_a4_mean": 3302.3208722741433
+    },
+    "It14": {
+      "environments": 19,
+      "draws": 10000,
+      "seed": 20261213,
+      "correct": {
+        "archive": 207,
+        "denominator": 321,
+        "gains": 26,
+        "losses": 31,
+        "delta_pp": -1.557632398753894,
+        "ci95_pp": [
+          -5.448717948717949,
+          2.5862766432317814
+        ]
+      },
+      "hits": {
+        "archive": 912,
+        "denominator": 1218,
+        "gains": 39,
+        "losses": 21,
+        "delta_pp": 1.477832512315271,
+        "ci95_pp": [
+          -1.4052346868093808,
+          4.716981132075472
+        ]
+      },
+      "complete": {
+        "archive": 168,
+        "denominator": 321,
+        "gains": 12,
+        "losses": 3,
+        "delta_pp": 2.803738317757009,
+        "ci95_pp": [
+          -1.2658227848101267,
+          7.407407407407407
+        ]
+      },
+      "archive_turns": 6438,
+      "archive_a4_mean": 3200.626168224299
+    }
+  },
+  "recovery": {
+    "reached": 341,
+    "old_reached": 333,
+    "complete_reachable": 72,
+    "lost": 10,
+    "new": 18,
+    "new_delivered": 9,
+    "new_pruned": 2,
+    "new_overflow": 7,
+    "retained": 297,
+    "delivery_lost": 7,
+    "recovered_packing": 4,
+    "within64_new": 3,
+    "within64_new_delivered": 0,
+    "within64_gained": 4,
+    "within64_delivered": 301,
+    "ranks65_128_new": 12,
+    "ranks65_128_new_delivered": 7,
+    "ranks65_128_gained": 7,
+    "ranks65_128_delivered": 7,
+    "ranks129_plus_new": 2,
+    "ranks129_plus_new_delivered": 1,
+    "ranks129_plus_gained": 1,
+    "ranks129_plus_delivered": 1,
+    "absent_new": 1,
+    "absent_new_delivered": 1,
+    "absent_gained": 1,
+    "absent_delivered": 1,
+    "parent_new": 6,
+    "parent_new_delivered": 3,
+    "parent_gained": 6,
+    "parent_delivered": 74,
+    "adjacent_new": 14,
+    "adjacent_new_delivered": 7,
+    "adjacent_gained": 10,
+    "adjacent_delivered": 160,
+    "neighbor_new": 15,
+    "neighbor_new_delivered": 7,
+    "neighbor_gained": 10,
+    "neighbor_delivered": 176
+  },
+  "oracle_correct": 272,
+  "physical": {
+    "score_calls": 4775,
+    "score_tokens": 1257105,
+    "score_length": 0,
+    "score_input": 1247555,
+    "a4_calls": 642,
+    "a4_tokens": 1768677,
+    "all_calls": 5417,
+    "unique_verdicts": 634,
+    "ping_calls": 1,
+    "judge_calls": 80,
+    "accepted_batches": 80,
+    "rejected_attempts": 0,
+    "total_tokens": 3025782,
+    "all_length": 0
+  },
+  "oracle_by_seed": [
+    92,
+    90,
+    90
+  ],
+  "drop_pp": 7.4766355140186915,
+  "ci95_percent": {
+    "main_accuracy": [
+      56.231884057971016,
+      70.40825880914164
+    ],
+    "control_accuracy": [
+      71.21212121212122,
+      83.68074024822695
+    ],
+    "oracle_accuracy": [
+      80.83989501312335,
+      89.10907927527447
+    ],
+    "main_complete": [
+      44.79904761904762,
+      66.29213483146067
+    ],
+    "main_recall": [
+      71.33333333333333,
+      81.84361698590051
+    ],
+    "control_complete": [
+      79.2443489631982,
+      94.28571428571429
+    ],
+    "control_recall": [
+      92.27053140096618,
+      97.82608695652173
+    ],
+    "drop_pp": [
+      2.9239766081871346,
+      11.929824561403509
+    ]
+  },
+  "gates": {
+    "G1.1": "PASS",
+    "G1.2": "PASS",
+    "G1.3": "PASS",
+    "G0.1": "PASS",
+    "G0.2": "PASS"
+  },
+  "stage2_unlocked": true,
+  "s1_streak": 0
+}

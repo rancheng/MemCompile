@@ -1,0 +1,151 @@
+\section{Complete results}
+\label{app:results}
+
+\subsection{4B reader: by domain, and the untouched Web subset}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{4B reader, held-out split by domain (\% correct).} DET: answerable items, exact-match graded. ABS: false-premise items, judged by the 4B model. The last three baseline rows are earlier designs of ours that were run on Enterprise only (Appendix~\ref{app:chronology}).}
+\label{tab:per_domain}
+\tablefont
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Enterprise} ($n$ = 137)} & \multicolumn{3}{c}{\textbf{Web} ($n$ = 165)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Arm} & DET (98) & ALL & ABS (39) & DET (112) & ALL & ABS (53) \\
+\midrule
+Raw agent & 22.4 & 16.8 & 2.6 & 36.6 & 24.8 & 0.0 \\
+Prose memory & 25.5 & 21.9 & 12.8 & 39.3 & 29.7 & 9.4 \\
+RAG & 28.6 & 24.1 & 12.8 & 40.2 & 29.1 & 5.7 \\
+RAG+CoT & 26.5 & 32.8 & 48.7 & 47.3 & 50.9 & 58.5 \\
+Per-route manifests & 25.5 & 27.7 & 33.3 & --- & --- & --- \\
+Agent-written store, depth 2 & 24.5 & 27.7 & 35.9 & --- & --- & --- \\
+Manifests + frontier-written hooks & 25.5 & 27.7 & 33.3 & --- & --- & --- \\
+\midrule
+\rowmc \mca{} & 42.9 & 40.9 & 35.9 & 54.5 & 52.1 & 47.2 \\
+\rowmc \mc{} & 43.9 & 40.9 & 33.3 & 55.4 & 59.4 & 67.9 \\
+\rowmc \mcver{} & 38.8 & 41.6 & 48.7 & 58.9 & 61.2 & 66.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Paired comparisons within each domain (4B reader, answerable items).} $+b/{-}c$: items only the first arm answers correctly / only the second. $p$: exact two-sided McNemar, uncorrected. The Web subset was untouched before the frozen run; the Enterprise subset had been used to evaluate earlier designs.}
+\label{tab:web_only}
+\tablefont\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Web} ($n$ = 112, untouched)} & \multicolumn{2}{c}{\textbf{Enterprise} ($n$ = 98)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Arm} & \textbf{versus} & $+b/{-}c$ & $p$ & $+b/{-}c$ & $p$ \\
+\midrule
+\mca{} & RAG+CoT & $+19/{-}11$ & 0.20 & $+22/{-}6$ & 0.004 \\
+\mc{} & RAG+CoT & $+20/{-}11$ & 0.15 & $+28/{-}11$ & 0.009 \\
+\mcver{} & RAG+CoT & $+24/{-}11$ & 0.041 & $+25/{-}13$ & 0.073 \\
+\midrule
+\mca{} & RAG & $+29/{-}13$ & 0.020 & $+25/{-}11$ & 0.029 \\
+\mc{} & RAG & $+32/{-}15$ & 0.019 & $+29/{-}14$ & 0.032 \\
+\mcver{} & RAG & $+35/{-}14$ & 0.004 & $+24/{-}14$ & 0.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading Tables~\ref{tab:per_domain} and~\ref{tab:web_only}.}
+The pooled result of Section~\ref{sec:results_small} is the sum of a large Enterprise effect and a smaller Web effect.
+Against RAG+CoT, the one-call arms lead by 16 to 17 points on Enterprise and by 7 to 8 on Web.
+The Web difference has the same sign in all three arms but, with 112 items, only the verifier arm passes the conventional threshold, and it would not survive a correction for the six tests in its column.
+Against plain RAG the Web differences are larger and clearer.
+We draw two conclusions.
+The direction of the effect replicates on data that played no part in any design decision.
+Its size on that data is about half the pooled estimate, and a reader who wants a single conservative number for the gain over a prompt-matched retrieval baseline should take the Web figure of roughly eight points, not the pooled twelve.
+
+The Enterprise columns of Table~\ref{tab:per_domain} also show the event that started this work: seven arms within six points of each other, three of them our own.
+And they show an inconsistency we cannot explain: the verifier arm gains 3.5 points over one call on Web answerable items and loses 5.1 on Enterprise.
+Neither difference is distinguishable from zero, which is the more likely explanation.
+
+\subsection{4B reader: pooled paired tests and a stricter grading}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Paired comparisons on the full held-out split (4B reader).} $\Delta$ in percentage points with 95\% paired-bootstrap intervals; exact McNemar $p$.}
+\label{tab:mcnemar}
+\footnotesize\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llcrccrc}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Answerable} ($n$ = 210)} & \multicolumn{3}{c}{\textbf{All} ($n$ = 302)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+\textbf{Arm} & \textbf{versus} & $+b/{-}c$ & $\Delta$\; \ci{95\% CI} & $p$ & $+b/{-}c$ & $\Delta$\; \ci{95\% CI} & $p$ \\
+\midrule
+\mc{} & RAG+CoT & $+48/{-}22$ & $+12.4$ \ci{4.8, 20.0} & 0.003 & $+62/{-}37$ & $+8.3$ \ci{2.0, 14.6} & 0.015 \\
+\mc{} & RAG & $+61/{-}29$ & $+15.2$ \ci{6.7, 23.8} & 0.001 & $+106/{-}33$ & $+24.2$ \ci{16.9, 31.5} & $<10^{-9}$ \\
+\mc{} & Prose mem. & $+64/{-}28$ & $+17.1$ \ci{8.6, 25.7} & $<10^{-3}$ & $+105/{-}30$ & $+24.8$ \ci{17.9, 31.8} & $<10^{-10}$ \\
+\mc{} & Raw agent & $+57/{-}15$ & $+20.0$ \ci{12.9, 27.6} & $<10^{-6}$ & $+106/{-}16$ & $+29.8$ \ci{23.5, 36.4} & $<10^{-16}$ \\
+\midrule
+\mca{} & RAG+CoT & $+41/{-}17$ & $+11.4$ \ci{4.3, 18.6} & 0.002 & $+53/{-}40$ & $+4.3$ \ci{$-$2.0, 10.6} & 0.21 \\
+\mc{} & \mca{} & $+24/{-}22$ & $+1.0$ \ci{$-$5.2, 7.1} & 0.88 & $+45/{-}33$ & $+4.0$ \ci{$-$1.7, 9.9} & 0.21 \\
+\mcver{} & \mc{} & $+13/{-}14$ & $-0.5$ \ci{$-$5.2, 4.3} & 1.00 & $+30/{-}26$ & $+1.3$ \ci{$-$3.6, 6.0} & 0.69 \\
+\mcver{} & RAG+CoT & $+49/{-}24$ & $+11.9$ & 0.005 & $+66/{-}37$ & $+9.6$ & 0.006 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A leniency in exact-match grading, and what it changes.}
+While reading outputs for the case studies we noticed that the benchmark's phrase matcher accepts any answer that contains the gold phrase.
+A refusal that happens to name the right element is therefore graded correct.
+One example: the gold answer is ``Hardware'', and the answer ``There is no evidence of clickable tabs under the main form body for Create Change Request, Hardware, or Incident forms'' passes.
+This helps arms that tend to answer in sentences, and \mc{} is one of them.
+Table~\ref{tab:strict} regrades answerable items so that an answer which the reader itself flagged as an abstention, or which matches a short list of refusal patterns (``there is no'', ``no evidence'', ``cannot be determined'' and similar), is counted wrong.
+The rule is deliberately harsh, since some of those answers do contain the right element in the right role.
+Under it \mca{} loses seven items, \mc{} three, \mcver{} six, RAG+CoT two and the other baselines none.
+The lead of \mc{} over RAG+CoT moves from $+12.4$ to $+11.9$ points ($p$ = 0.003), and that of \mca{} from $+11.4$ to $+9.0$ ($p$ = 0.014).
+The conclusions stand, with slightly smaller margins; the official grading is what we report elsewhere, because it is the benchmark's.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Sensitivity of the primary endpoint to refusal-like answers} (4B reader, 210 answerable items, correct counts).}
+\label{tab:strict}
+\tablefont\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & Raw & Prose & RAG & RAG+CoT & \mca{} & \mc{} & \mcver{} \\
+\midrule
+Official grading & 63 & 69 & 73 & 79 & 103 & 105 & 104 \\
+Strict regrading & 63 & 69 & 73 & 77 & 96 & 102 & 98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Frontier reader: all ten frozen arms}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Frontier reader (\gpt{}), frozen arms (\% correct; counts in parentheses).} The left three columns are the held-out split; the right column is all 422 questions.}
+\label{tab:frontier_full}
+\tablefont
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Arm} & \textbf{Enterprise} (137) & \textbf{Web} (165) & \textbf{Held-out} (302) & \textbf{All} (422) \\
+\midrule
+No retrieval & 20.4 (28) & 36.4 (60) & 29.1 (88) & 27.5 (116) \\
+BM25 & 29.9 (41) & 55.8 (92) & 44.0 (133) & 41.2 (174) \\
+RAG & 38.7 (53) & 69.7 (115) & 55.6 (168) & 54.3 (229) \\
+Iterative RAG & 44.5 (61) & 66.7 (110) & 56.6 (171) & 53.8 (227) \\
+Flat prose & 35.0 (48) & 61.2 (101) & 49.3 (149) & 51.7 (218) \\
+\midrule
+Raw agent & 85.4 (117) & 87.9 (145) & 86.8 (262) & 87.9 (371) \\
+Prose memory, one-pass write & 86.1 (118) & 86.1 (142) & 86.1 (260) & 87.2 (368) \\
+Prose memory, recursive write & 83.9 (115) & 87.9 (145) & 86.1 (260) & 87.4 (369) \\
+\ldots{} one-pass + verifier & 84.7 (116) & 84.2 (139) & 84.4 (255) & 84.8 (358) \\
+\ldots{} recursive + verifier & 78.8 (108) & 83.0 (137) & 81.1 (245) & 82.7 (349) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reading Table~\ref{tab:frontier_full}.}
+The table has two tiers separated by about thirty points, and what separates them is not memory.
+Every arm in the lower tier answers in one to four calls from prefix states or from prose; every arm in the upper tier may take several tool steps and fetch full raw states.
+Within the upper tier the three arms without a verifier are indistinguishable (262, 260 and 260 of 302), so on this benchmark a prose memory added nothing measurable to a frontier reader that could already navigate.
+The write-time cost of that memory was 926 model calls and about 20\,M prompt tokens.
+The verifier rows are discussed in Section~\ref{sec:verify}.
+On all 422 questions the same pattern holds, and the recursive-write verifier arm trails its no-verifier twin by 4.7 points ($+11/{-}31$, $p$ = 0.003); the one-pass pair differs by 2.4 points ($+8/{-}18$, $p$ = 0.076).

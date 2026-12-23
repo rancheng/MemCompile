@@ -1,0 +1,16 @@
+{
+  "complete": "64e3616527b569f44679bb3bf3cdd09400c4a570da4aa2731b74611c15eedc17",
+  "d1": "73c5f02492f6262d23b1b13567ea24f7675b05bc",
+  "edges_sha256": "cc331b8cff71ca40b4cb4fda566fed7d9c7a8f30c0913c5de0f5f80c0057e2e6",
+  "format": 1,
+  "inputs": {
+    "outputs/xbench_stage1_v1_1/scores.jsonl": "43a3c3a21bea478451f709d5ba0db76174337b07851dd68229a8d426140cda5c",
+    "outputs/xbench_stage1_v1_1/search.jsonl": "d22d029b9d73f01a87bf831e0d0ebe0509baedd0c507aec65a0d35437c233425",
+    "outputs/xbench_v2_1/stage2_formal/A2_OneShot/calls.jsonl": "97ddcac3805c237c29feaa243e906f89ac7f04ad626759a6abd31129ba94ea66",
+    "outputs/xbench_v2_1/stage2_formal/A2_OneShot/predictions.jsonl": "56a4b54edc912d6d1e365e1cda9b488547225ac79d8a7955121b023a6e291ae6",
+    "outputs/xbench_v2_1/stage2_formal/d1.json": "56399e3d4dffcb554b8b95b1a5e21c21ebc5e81c432e6cba8fb972013911a5da"
+  },
+  "instrument": "0178ce36ec0b6f649b3a0de7aa08cff8a27113cf6372e58cf3561301a2de18d2",
+  "json_sha256": "f8d8f5a92be7b947883987960caa3595735bf8c74e98897644fa244520f05f0c",
+  "sha256": "0290086cd6f3112e11bad830d0dcdec5ad5db634fedb99d2108fad44bcbbd1e9"
+}

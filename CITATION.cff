@@ -1,23 +1,51 @@
 cff-version: 1.2.0
-title: "When Does Agent Memory Help? Lossless Write-Time Compilation and an Empirical Capacity-Memory Crossover"
-message: "If you use MemCompile or its benchmark artifacts, please cite this paper."
+message: "If you use memcompile or its evaluation materials, please cite the accompanying paper and identify the software version and evaluation protocol."
 type: software
+title: "memcompile"
+version: "0.2.0.dev0"
 authors:
   - family-names: Cheng
     given-names: Ran
-    affiliation: McGill University
-    email: ran.cheng2@mail.mcgill.ca
+    affiliation: "McGill University"
+    email: "ran.cheng2@mail.mcgill.ca"
   - family-names: Jin
     given-names: Yang
-    affiliation: Northwestern University
-    email: y-jin2009@nlaw.northwestern.edu
-version: "0.1.0"
-date-released: "2026-12-02"
-license: MIT
+    affiliation: "Northwestern University"
+    email: "y-jin2009@nlaw.northwestern.edu"
 repository-code: "https://github.com/rancheng/memcompile"
+url: "https://github.com/rancheng/memcompile"
+abstract: >-
+  A Python library for verbatim conversation storage and query-specific
+  evidence compilation under strict token budgets, accompanied by experiments
+  on reader capacity, equal-budget attribution, write-time memory, and
+  benchmark validity.
 keywords:
   - agent memory
-  - memory compilation
-  - retrieval-augmented generation
-  - large language models
-  - long-horizon agents
+  - long-context question answering
+  - evidence retrieval
+  - reranking
+  - reproducibility
+preferred-citation:
+  type: report
+  title: "When Does Agent Memory Help? Lossless Compilation, Equal-Budget Attribution, and Empirical Limits of Write-Time Memory"
+  authors:
+    - family-names: Cheng
+      given-names: Ran
+      affiliation: "McGill University"
+      email: "ran.cheng2@mail.mcgill.ca"
+    - family-names: Jin
+      given-names: Yang
+      affiliation: "Northwestern University"
+      email: "y-jin2009@nlaw.northwestern.edu"
+  url: "https://github.com/rancheng/memcompile/blob/main/paper/main.pdf"
+references:
+  - type: data
+    title: "MemCompile Evaluation Data, Audit Manifests, and XBench-L Dev"
+    authors:
+      - family-names: Cheng
+        given-names: Ran
+        affiliation: "McGill University"
+      - family-names: Jin
+        given-names: Yang
+        affiliation: "Northwestern University"
+    url: "https://huggingface.co/datasets/rancheng222/memcompile-eval-data"

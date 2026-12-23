@@ -1,0 +1,45 @@
+{
+  "n_questions": 48,
+  "reconciliation": {
+    "enterprise": {
+      "states": 3358,
+      "distinct_projected": 2305,
+      "raw_ax_mb": 79.49,
+      "projected_mb": 22.66,
+      "db_mb": 690.02,
+      "spans": 31125,
+      "build_s": 12.91
+    },
+    "web": {
+      "states": 1737,
+      "distinct_projected": 1455,
+      "raw_ax_mb": 65.81,
+      "projected_mb": 13.68,
+      "db_mb": 353.07,
+      "spans": 18683,
+      "build_s": 7.16
+    }
+  },
+  "Arm_DOMClean_4K_2tools": {
+    "correct": 10,
+    "acc_pct": 20.83,
+    "det_correct": 7,
+    "det_acc_pct": 25.93,
+    "bytes_inspected_mean": 135394.1,
+    "retrieval_ms_mean": 46.49,
+    "wall_s_mean": 13.12,
+    "peak_tokens_max": 2593
+  },
+  "vs_original_fts5": {
+    "wins": 3,
+    "losses": 1,
+    "diff_pp": 4.17,
+    "exact_mcnemar_p": 0.625
+  },
+  "vs_raw_grep": {
+    "wins": 3,
+    "losses": 8,
+    "diff_pp": -10.42,
+    "exact_mcnemar_p": 0.2265625
+  }
+}

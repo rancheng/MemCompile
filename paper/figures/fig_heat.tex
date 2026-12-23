@@ -1,0 +1,16 @@
+% Per-question-type accuracy on Locked-302 (4B reader).
+\begin{tikzpicture}[x=1.22cm,y=0.5cm]
+\newcommand{\heatcell}[3]{% col, row, value
+  \pgfmathsetmacro{\sh}{min(100,max(4,1.25*#3-8))}
+  \pgfmathparse{#3>55?1:0}\ifnum\pgfmathresult=1\def\tc{white}\else\def\tc{ink}\fi
+  \pgfmathsetmacro{\xo}{#1>2?0.28:0}
+  \fill[mcblue!\sh!white] (#1+\xo+0.03,-#2-0.94) rectangle (#1+\xo+0.97,-#2-0.06);
+  \node[font=\figfont, text=\tc] at (#1+\xo+0.5,-#2-0.5) {#3};}
+\input{figures/data/heat}
+\foreach \i/\n in {0/Raw agent,1/Prose memory,2/RAG,3/RAG+CoT,4/{\mc{}-A},5/{\mc{}},6/{\mc{}+V}}{\node[anchor=east, font=\figfont] at (-0.08,-\i-0.5) {\n};}
+\foreach \j/\n/\c in {0/Static/96,1/Dynamic/61,2/Procedure/53}{\node[anchor=south, font=\figfont, align=center] at (\j+0.5,0.05) {\n\\[-1pt]{\figsmall\color{ink2}$n$=\c}};}
+\foreach \j/\n/\c in {3/Static/40,4/Dynamic/29,5/Procedure/23}{\node[anchor=south, font=\figfont, align=center] at (\j+0.78,0.05) {\n\\[-1pt]{\figsmall\color{ink2}$n$=\c}};}
+\node[anchor=south, inner sep=0] at (1.5,1.75) {\figtitle{Answerable, exact-match graded}};
+\node[anchor=south, inner sep=0] at (4.78,1.75) {\figtitle{False premise, judge graded}};
+\draw[hair, line width=0.5pt] (-1.9,-4) -- (6.3,-4);
+\end{tikzpicture}

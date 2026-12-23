@@ -1,0 +1,37 @@
+% The bigram gate on a toy page: one banner line inserted between two visits.
+\begin{tikzpicture}[x=1cm,y=1cm]
+\def\lh{0.27}
+% line colours: 12 content lines
+\newcommand{\pageline}[4]{% x, row, colour, label
+  \fill[#3, rounded corners=0.6pt] (#1,-#2*\lh) rectangle ++(1.5,-\lh+0.07);
+  \node[anchor=west, inner sep=0, font=\figsmall, text=ink2] at (#1+0.06,-#2*\lh-0.5*\lh+0.035) {#4};}
+% ---------------- visit t
+\node[anchor=south west, inner sep=0] at (0,0.42) {\figtitle{Visit $t$}};
+\node[anchor=south west, inner sep=0, lab] at (0,0.1) {12 lines; windows of 5, overlap 1};
+\foreach \r/\l in {0/heading A,1/a1,2/a2,3/a3,4/heading B,5/b1,6/b2,7/b3,8/heading C,9/c1,10/c2,11/c3}{\pageline{0}{\r}{hair}{\l}}
+\newcommand{\win}[5]{% x, first row, n rows, colour, x offset
+  \draw[#4] (#1-0.1-#5,-#2*\lh) -- (#1-0.18-#5,-#2*\lh) -- (#1-0.18-#5,-#2*\lh-#3*\lh+0.07) -- (#1-0.1-#5,-#2*\lh-#3*\lh+0.07);}
+\win{0}{0}{5}{ink2, line width=0.5pt}{0}\win{0}{4}{5}{ink2, line width=0.5pt}{0.13}\win{0}{8}{4}{ink2, line width=0.5pt}{0}
+\node[lab, anchor=east] at (-0.36,-2*\lh) {$w_1$}; \node[lab, anchor=east] at (-0.36,-6.5*\lh) {$w_2$}; \node[lab, anchor=east] at (-0.36,-10.5*\lh) {$w_3$};
+\node[lab, anchor=north west, text width=1.6cm, align=left] at (0,-12*\lh-0.08) {all three stored};
+% ---------------- visit t+1, fixed windows
+\def\X{3.3}
+\node[anchor=south west, inner sep=0] at (\X,0.42) {\figtitle{Visit $t{+}1$: exact-match dedup}};
+\node[anchor=south west, inner sep=0, lab] at (\X,0.1) {one banner line inserted at the top};
+\pageline{\X}{0}{mcorange!55}{banner}
+\foreach \r/\l in {1/heading A,2/a1,3/a2,4/a3,5/heading B,6/b1,7/b2,8/b3,9/heading C,10/c1,11/c2,12/c3}{\pageline{\X}{\r}{hair}{\l}}
+\win{\X}{0}{5}{mcorange, line width=0.7pt}{0}\win{\X}{4}{5}{mcorange, line width=0.7pt}{0.13}\win{\X}{8}{5}{mcorange, line width=0.7pt}{0}
+\node[lab, anchor=west, text=mcorange, text width=2.2cm, align=left] at (\X+1.62,-2*\lh) {every window now has different text};
+\node[lab, anchor=west, text=mcorange, text width=2.2cm, align=left] at (\X+1.62,-7.5*\lh) {\textbf{3 new units}\\for 1 new line};
+\node[lab, anchor=north west, text width=3.6cm, align=left] at (\X,-13*\lh-0.08) {cost grows with page length};
+% ---------------- visit t+1, bigram gate
+\def\Y{8.0}
+\node[anchor=south west, inner sep=0] at (\Y,0.42) {\figtitle{Visit $t{+}1$: bigram gate}};
+\node[anchor=south west, inner sep=0, lab] at (\Y,0.1) {store a window only if it adds a line or an adjacent pair};
+\pageline{\Y}{0}{mcblue!55}{banner}
+\foreach \r/\l in {1/heading A,2/a1,3/a2,4/a3,5/heading B,6/b1,7/b2,8/b3,9/heading C,10/c1,11/c2,12/c3}{\pageline{\Y}{\r}{hair}{\l}}
+\win{\Y}{0}{5}{mcblue, line width=0.9pt}{0}\win{\Y}{4}{5}{base, line width=0.7pt}{0.13}\win{\Y}{8}{5}{base, line width=0.7pt}{0}
+\node[lab, anchor=west, text=mcblue, text width=3.6cm, align=left] at (\Y+1.62,-1.5*\lh) {new line \emph{banner}; new pair (\emph{banner}, \emph{heading A})\\\textbf{$\rightarrow$ 1 new unit}};
+\node[lab, anchor=west, text width=3.6cm, align=left] at (\Y+1.62,-8.5*\lh) {all lines and adjacent pairs, including (\emph{a3}, \emph{heading B}), are already stored\\\textbf{$\rightarrow$ skipped}, nothing lost};
+\node[lab, anchor=north west, text width=5cm, align=left] at (\Y,-13*\lh-0.08) {cost independent of page length (Thm.~1)};
+\end{tikzpicture}

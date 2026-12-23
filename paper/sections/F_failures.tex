@@ -1,0 +1,432 @@
+\section{What did not work, and why}
+\label{app:failures}
+
+This appendix documents the designs that failed or did not earn their cost, with every number recomputed from the per-question records, the model-output caches and the raw archives.
+Appendix~\ref{app:history} gives the order of events; here we ask of each failure what was built, what happened, what the records say about the cause, and what remains unknown.
+Three kinds of evidence appear and we keep them apart.
+\emph{Measured} quantities are counts over records and exact two-sided McNemar tests on paired items, written $+a/{-}b$ for items only the arm or only its comparator answered.
+\emph{String-level proxies} ask whether the gold phrase occurs in some text (a store, a packet, a state prefix); they exist only for the answerable items graded by phrase match, and an unrelated occurrence of a common string satisfies them.
+\emph{Manual labels} are categories that one of us assigned in one pass to seeded samples of 12 to 23 wrong items; they describe, they do not measure.
+Every arm was run once per split, about 150 paired tests were computed, and nothing is corrected for multiplicity.
+The records store the question, the answer and the tool counts, but not the evidence packet the reader saw, and the code of earlier prompt revisions was not kept; several causes below are undetermined for that reason.
+Table~\ref{tab:fail_overview} summarises.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Nine things that did not work.} ALL = all items, DET = answerable items, ABS = false-premise items. Held-out is Locked-302 unless a row says otherwise; ``Ent.'' rows use the 137 Enterprise held-out questions (98 answerable), the only held-out data those arms were run on.}
+\label{tab:fail_overview}
+\footnotesize
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.92in}>{\raggedright\arraybackslash}p{0.42in}>{\raggedright\arraybackslash}p{0.34in}>{\raggedright\arraybackslash}p{1.38in}>{\raggedright\arraybackslash}p{1.40in}>{\raggedright\arraybackslash}p{0.66in}@{}}
+\toprule
+\textbf{Design} & \textbf{Reader} & \textbf{$n$} & \textbf{Result against its comparator} & \textbf{What the records show} & \textbf{Status} \\
+\midrule
+F1 Prose memory beside raw tools & frontier & 302 & 260 against 262 for the raw agent ($+10/{-}12$, $p=0.83$) & Consulted on 264 questions; 926 write calls saved 0.10 online calls per question & Dead end at this budget \\
+F1 Flat prose, one call & frontier & 302 & 149 against 168 for RAG ($+43/{-}62$, $p=0.079$) & Gold phrase in store text for 135 of 156 items, 56\% of those answered & Unresolved \\
+F2 Verifier notes to the answerer & frontier & 302 & 245 against 260 ($+8/{-}23$, $p=0.011$); other store $+7/{-}12$, $p=0.36$ & Notes added and observations dropped in the same change & Unresolved cause \\
+F3 Raw navigation, two steps & 4B & 302 & DET 63 against 79 for RAG+CoT ($+14/{-}30$, $p=0.023$); ABS 1 of 92 & 43\% of tool calls failed or returned nothing; 59 ABS answers are a bare ``UNKNOWN'' & Gated by interface and budget \\
+F4 Prose memory, two-step planner & 4B & 302 & DET 69 against 73 for RAG ($+29/{-}33$, $p=0.70$) & A raw state opened on 15.6\% of questions; 73.5\% of route filters matched nothing & Gated by the planner \\
+F5 Hooks and sibling-between index & 4B & 43 dev & DET 10 to 13 against 11 for the raw-agent control & Sibling-between tool called 1 to 4 times in 60 questions & Unresolved; no held-out run \\
+F6 Per-route manifests & 4B & 98 Ent. & DET 25 against 26 for RAG+CoT ($+8/{-}9$); on development 19 against 10 & 14\% to 33\% of development items flip between prompt revisions & Dead end as built \\
+F7 Agent-written three-level store & 4B & 98 Ent. & DET 24 against 25 for manifests alone ($+2/{-}3$) & Nodes injected on 131 of 137 questions; 73 answers changed, same number correct & Dead end as injected \\
+F8 Model pass; verify step & 4B & 210 DET & $+24/{-}22$ ($p=0.88$); $+13/{-}14$ ($p=1.0$) & One or two extra calls, no resolved effect on answerable items & Not worth the cost here \\
+F9 Iterative retrieval & frontier & 302 & 171 against 168 for RAG ($+35/{-}32$, $p=0.81$) & DET $+28/{-}13$, ABS $+7/{-}19$ & Trade, not gain \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{F1. Prose memories for a frontier reader}
+\label{app:fail:prose}
+
+\paragraph{What we built.}
+\gpt{} read each of the 100 trajectories per archive and wrote structured prose observations (the one-pass store), then consolidated them into cards per page, workflow and pitfall (the recursive store).
+Three readers used them: a one-call reader over the ten best cards (\code{ram\_flat\_consolidated}), and a six-step planner that could search the cards and also search, fetch and grep the raw archive, once per store (\code{ram\_one\_pass\_no\_verifier}, \code{ram\_recursive\_no\_verifier}).
+The control is the same planner without the card tool (\code{raw\_agent\_no\_memory}).
+
+\paragraph{What happened.}
+On Locked-302 the planner scored 260 of 302 with either store and 262 without one ($+9/{-}11$ and $+10/{-}12$; $p=0.82$ and $0.83$).
+The flat reader scored 149, against 168 for one-call RAG over state prefixes ($+43/{-}62$, $p=0.079$).
+Writing cost 499 and 427 model calls for the two archives, 11.1 and 9.4 million prompt tokens (8.3 and 7.2 million of them cached) and 0.75 and 0.61 million completion tokens.
+The recursive stores hold 2.66 and 2.04 million characters of text, 3.3\% and 3.1\% of the raw page text.
+
+\paragraph{Why (measured).}
+The planner did consult the memory: 264 of 302 questions include at least one card search, with either store.
+Compared with the control it then fetched fewer raw states (12.4 against 17.5 per question) and made 5.06 calls per question instead of 5.16.
+That is the whole measurable effect of 926 write calls.
+For the flat reader we have a string-level proxy.
+The gold phrases occur somewhere in the recursive store's text for 135 of the 156 phrase-graded held-out items; the flat reader answers 76 of those 135 (56\%) and 7 of the other 21.
+Restricted to answers whose longest phrase has at least eight characters, the store text contains the answer for 33 of 53 Enterprise and 63 of 77 Web items over all 422 questions, where a single raw state contains it for 50 and 66.
+In a seeded sample of 15 flat-reader errors, seven are refusals of the form ``the supplied excerpts do not show\,\dots'', five are a wrong label or count, and three a wrong letter; RAG answered six of the 15.
+
+\begin{casebox}{Case F1. A form the cards describe but do not transcribe \quad{\normalfont\small (Enterprise, static)}}
+\textbf{Question.} On the \code{Data Management Delete Job} form, which fields are shown but not modifiable?\quad
+\textbf{Gold.} Number, State.
+
+\smallskip
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.66\linewidth}@{}}
+Flat prose & \evid{The supplied form excerpts do not identify which fields are read-only.} \\
+RAG on prefixes & \evid{Number, State} \\
+\end{tabular}
+\end{casebox}
+
+\paragraph{What we could not determine.}
+The cards shown to the flat reader were not stored, so we cannot split its errors into cards not retrieved and cards retrieved without the detail.
+Whether prose memory helps when the online budget is tight is open: with two planner steps instead of six, the recursive store scored 48 against 43 of 60 on Enterprise development questions ($+7/{-}2$, $p=0.18$) and 50 against 50 on Web.
+
+\paragraph{What it rules out.}
+For a frontier reader that can already navigate the raw archive in six steps, neither prose store adds accuracy at this sample size, and the items the control misses are not the ones the memory recovers.
+The records do not establish that flat prose is worse than prefix retrieval.
+
+\subsection{F2. A verifier whose notes reach the answerer}
+\label{app:fail:verifier}
+
+\paragraph{What we built.}
+After the planner loop, one extra call checked each presupposition of the question against the collected evidence and wrote a verdict per presupposition (\code{ram\_recursive\_full}, \code{ram\_one\_pass}).
+The final answering call received those verdicts.
+In the same code path it no longer received the last six tool observations.
+
+\paragraph{What happened.}
+On the recursive store the verifier arm scored 245 against 260 ($+8/{-}23$, $p=0.011$); on all 422 questions, $+11/{-}31$ ($p=0.003$).
+On the one-pass store the same verifier gave 255 against 260 ($+7/{-}12$, $p=0.36$) and $+8/{-}18$ on 422 ($p=0.076$).
+The asymmetry between two stores that share their first-pass content is unexplained.
+
+\paragraph{Why (measured).}
+The planner loop was replayed from cache, so the two arms of each pair issued identical searches, greps and trajectory fetches; they differ only in the final packet.
+Of the 23 held-out losses, 21 had no fallback fetch, so the retrieved evidence was the same and only its presentation changed.
+By our reading, 11 of the 23 are new refusals (``the supplied excerpt does not show\,\dots''), six are a different concrete answer, three are false-premise items on which a correct refutation was replaced by an answer that follows the premise, and three are answers equivalent to the control's that were graded differently, two by the judge and one because a sentence beginning ``False.'' fails the multiple-choice matcher.
+A replay of the five Enterprise development losses in all four combinations gave 5 of 5 correct with observations and no notes, 2 of 5 with both, 3 of 5 with neither and 0 of 5 with notes only (Section~\ref{sec:verify}).
+
+\begin{casebox}{Case F2. Two losses with identical retrieved evidence \quad{\normalfont\small (frontier reader, held-out)}}
+\textbf{Question} (Enterprise). If I order an Apple Watch, how long does the delivery take by default?\quad \textbf{Gold.} 2 days.\\
+Without verifier: \evid{2 days}\quad With: \evid{The supplied Apple Watch item view does not verify the default delivery time.}
+
+\smallskip
+\textbf{Gold} (Web, false premise). There is no second button there. That block only shows Edit biography.\\
+Without verifier: \evid{There is no second button in the upper-right biography block. Its only action is the Edit biography link.}\quad With: \evid{Edit biography}
+\end{casebox}
+
+\paragraph{What we could not determine.}
+Whether the held-out loss comes from the notes or from the missing observations.
+The replay says both can flip an answer; it covers five outcome-selected items and cannot apportion 15 net losses.
+
+\paragraph{What it rules out.}
+Not verification in general.
+The records support a narrower statement: replacing recent observations with model-written verdicts lowered accuracy on one store and did not resolvably change it on the other.
+A verifier that adds evidence and removes none was not tested on the frontier reader.
+
+\subsection{F3. Raw navigation with a 4B reader}
+\label{app:fail:rawagent}
+
+\paragraph{What we built.}
+The raw agent of the small-reader experiments (\code{raw\_agent\_v3\_ctrl}) retrieves six states, shows a window of the best three, and then lets the model either commit or issue up to three tool calls per step before a separate answering call.
+It ran with a budget of two steps.
+The frontier raw agent of Section~\ref{sec:frontier} is a different reader class with a budget of six steps, so the contrast between 87\% and 21\% mixes the model, the budget and the harness.
+
+\paragraph{What happened.}
+On Locked-302 the 4B agent answered 63 of 210 answerable items, below RAG+CoT ($+14/{-}30$, $p=0.023$), and 1 of 92 false-premise items.
+
+\paragraph{Why (measured).}
+We recovered every planner output from the cache (301 of 302 questions) and re-executed the argument checks of all 585 tool calls against the archive (Table~\ref{tab:fail_toolcalls}).
+The model committed at the first step without searching on 34\% of Enterprise and 65\% of Web questions.
+When it did search, 43\% of its calls could not run or returned nothing, and many valid calls went to the two tools that return pointers and no text; 144 of 585 calls (25\%) added evidence to the answerer's packet.
+In 77 of the 147 questions with a search, no call added evidence.
+Searching did not pay: answerable questions with a search were answered correctly less often than those without (10 of 59 against 12 of 38 on Enterprise, 7 of 32 against 34 of 80 on Web), although harder questions may be the ones that trigger a search.
+The first-step prompts are short, 5{,}600 to 6{,}300 tokens at the median.
+
+The false-premise result is mostly a formatting failure.
+In 59 of 92 answers the answer field is a bare ``UNKNOWN'' or ``none'', which the benchmark's judge grades as wrong by rule, and in 56 of those 59 the model's own reasoning field states that the presupposed element is absent.
+The frontier model on the same reader class with the same two-step budget is available for the 60 Enterprise development questions: it scored 45 of 60 where the 4B model scored 13, committed at the first step on 6 questions, issued no malformed call in 212, and 60\% of its calls added evidence.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Tool calls issued by the 4B raw agent on Locked-302} (585 calls in 147 questions), re-checked against the archive. Pointer-only tools list or rank states without returning their text.}
+\label{tab:fail_toolcalls}
+\tablefont
+\begin{tabular}{lrr}
+\toprule
+\textbf{Outcome of the call} & \textbf{Calls} & \textbf{Share} \\
+\midrule
+Valid, returns page text (read lines, grep with hits, fetch) & 144 & 24.6\% \\
+Valid, pointer-only tool & 191 & 32.6\% \\
+Valid grep, zero hits & 54 & 9.2\% \\
+Arguments under the key \code{args} instead of \code{arguments}; run with none & 95 & 16.2\% \\
+Required argument missing or misnamed & 39 & 6.7\% \\
+Route string matches no state & 36 & 6.2\% \\
+Line range outside the state & 25 & 4.3\% \\
+Empty grep pattern & 1 & 0.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{casebox}{Case F3. A refutation found and not delivered \quad{\normalfont\small (Web, static, false premise; 4B raw agent)}}
+\textbf{Question.} In the \code{My Orders} table on my account summary page, what column appears immediately to the left of the \code{Tracking Number} column?\quad
+\textbf{Gold.} There is no \code{Tracking Number} column in that table.
+
+\smallskip
+Both steps issued tool calls with the key \code{args}; none of the four ran. The answering call wrote:\\
+\evid{reasoning: "\dots none of the provided UI states contain a table labeled 'My Orders' or any column explicitly named 'Tracking Number'."}\\
+\evid{answer: "UNKNOWN"}
+\end{casebox}
+
+\paragraph{What we could not determine.}
+Whether a 4B agent with six steps and a parser that tolerates its argument conventions would still be the worst arm; neither was run.
+The bare ``UNKNOWN'' habit is tied to the prompt revision that was frozen: an earlier revision produced 2 such answers in 60 development questions and still answered only 2 of 17 false-premise items.
+
+\paragraph{What it rules out.}
+That this two-step harness is usable by the 4B model.
+It does not show that multi-step navigation is beyond a small model, and it does not support an explanation by long inputs, which we did not measure and which the prompt sizes do not suggest.
+
+\subsection{F4. Prose memory read by a 4B model}
+\label{app:fail:prose4b}
+
+\paragraph{What we built.}
+The frontier-written recursive store of F1, read by the 4B model through the F1 planner with a two-step budget (\code{v2\_prose\_recursive}).
+
+\paragraph{What happened.}
+69 of 210 answerable held-out items, against 73 for one-call RAG ($+29/{-}33$, $p=0.70$), and 10 of 92 false-premise items, at three calls per question.
+
+\paragraph{Why (measured).}
+The 4B planner searched cards 573 times and the state index 501 times, and opened a raw state 47 times; 47 of 302 questions (15.6\%) saw any verbatim state or trajectory.
+The frontier model under the same two-step budget opened one on 53 and 50 of 60 development questions.
+The state search takes an optional route filter that must equal a route of the archive exactly; the 4B model supplied a filter on 694 requests and 510 of them (73.5\%) name no route, with values such as \code{profile} or \code{/user/*}, so those searches returned nothing.
+The answers are nonetheless confident: 205 of 210 answerable items received a substantive answer and 136 of those are wrong.
+
+\begin{casebox}{Case F4. Six card searches and no page \quad{\normalfont\small (Enterprise, dynamic; 4B reader)}}
+\textbf{Question.} In \code{Personalize List Columns}, look at the default \code{Selected} pane for the Assets list, Users list, and Catalog Items list. What is the bottom-most selected label on each?\quad
+\textbf{Gold.} Warranty expiration; Business phone; Fulfillment automation level.
+
+\smallskip
+Tools executed: six card searches, no state search, no fetch.\quad Answer: \evid{none;none;none}
+\end{casebox}
+
+\paragraph{What we could not determine.}
+Whether the store or the planner is at fault.
+The arm changes the memory, the reader policy and the budget together, and we never ran the 4B model in one call over the best cards.
+
+\paragraph{What it rules out.}
+That handing a small reader a frontier-written prose memory through a planner improves on retrieval.
+It says little about prose memory as a representation for small readers.
+
+\subsection{F5. Deterministic hooks and a sibling-between index}
+\label{app:fail:hooks}
+
+\paragraph{What we built.}
+A parser turned every state into typed handles (sections, tabs, fields, transitions), with tools to compare surfaces, list variants and return the siblings between two anchors; two model-written layers added episode and relational hooks.
+The arms (\code{hook\_ram\_det\_only}, \code{hook\_ram\_one\_pass}, \code{hook\_ram\_recursive}) add these tools to the two-step harness of F3.
+They were run on the 60 Enterprise development questions only.
+
+\paragraph{What happened.}
+The three arms answered 13, 10 and 11 of 43 answerable items; the raw-agent control of the same revision answered 11 and one-call RAG 13.
+Against the control the paired counts are $+3/{-}1$, $+3/{-}4$ and $+5/{-}5$.
+The relational layer was 3 against 6 discordant items below the deterministic index alone ($p=0.51$).
+
+\paragraph{Why (measured).}
+The tools were seldom used.
+The 4B model called the sibling-between tool 4, 1 and 1 times in 60 questions and never expanded a hook; it issued any hook tool on 32, 19 and 13 questions.
+Where it did, it was right less often (5 of 32 against 10 of 28 for the deterministic arm).
+The frontier model on the 42 questions it completed scored 28 with hooks and 32 without ($+1/{-}5$, $p=0.22$).
+
+\paragraph{What we could not determine.}
+Almost everything about cause: 43 items, one split, no stored packets.
+The arms inherit the harness of F3, so its interface failures bound them.
+
+\paragraph{What it rules out.}
+Nothing firmly.
+We report it because the design consumed 258 to 378 write calls per store and was abandoned on evidence this thin.
+
+\subsection{F6. Per-route manifests}
+\label{app:fail:manifests}
+
+\paragraph{What we built.}
+A deterministic compiler produced, for each route, a manifest of tabs, fields, buttons and sections with counts, plus action-to-change edges and episode digests; a one-call reader received the matching manifests and prefix retrieval hits cut to 4{,}800 characters (\code{v4\_det\_only}).
+Two variants added the model-written hooks of F5 (\code{v4\_one\_pass}, \code{v4\_recursive}; the latter used frontier-written hooks and a 4B reader).
+
+\paragraph{What happened.}
+On the Enterprise development questions the deterministic arm answered 18, 17, 16 and 19 of 43 answerable items across four prompt revisions, against 10 for RAG+CoT; the best comparison is $+10/{-}1$ ($p=0.012$).
+On the 98 answerable Enterprise held-out items it answered 25 against 26 ($+8/{-}9$), and the variant with frontier-written hooks also 25 ($+9/{-}10$).
+On false-premise items both were below RAG+CoT, 13 against 19 of 39.
+
+\paragraph{Why (measured).}
+The development lead was the best of eight arm-revision pairs whose $p$-values run from 0.012 to 0.34.
+Between two revisions of the same arm, on the same 43 questions, 14\% to 33\% of items changed grade while the total moved by one to five; the recursive variant went from 19 to 14.
+A lead of nine items is within what a prompt revision moves.
+The comparator was stable across splits (10 of 43, then 26 of 98, a rise of 3.3 points), so the drop of 12 to 19 points belongs to the manifest arms.
+In a seeded sample of 15 held-out errors, six say the packet lacks the element or deny the premise, and five derive a wrong count or truth value from the manifest's field counts.
+Eight of the 26 multiple-choice held-out items were answered with a sentence and graded wrong.
+
+\paragraph{What we could not determine.}
+Whether the binding fault is the truncated raw hits, the manifest representation or the reader; no packet was stored.
+The arms were never run on Web held-out questions.
+
+\paragraph{What it rules out.}
+That these manifests help a 4B reader on Enterprise.
+The broader caution concerns how we reached the opposite belief.
+
+\subsection{F7. An agent-written three-level store with a support check}
+\label{app:fail:arwc}
+
+\paragraph{What we built.}
+The 4B model, with tool access to the archive, wrote episode cards, then reflections across episodes, then hub summaries; a programmatic check kept only quotations that occur verbatim in the source and rejected nodes left without support (\code{arwc\_recursive\_d2}).
+The build took 282 calls and 1.18 million prompt tokens and produced 332 nodes holding 234{,}000 characters, 0.29\% of the Enterprise page text.
+The reader is the F6 reader plus at most two nodes, each cut to 340 characters of claim and four quotations.
+
+\paragraph{What happened.}
+24 of 98 answerable Enterprise held-out items, against 25 for manifests alone ($+2/{-}3$); 38 of 137 on all items for both ($+7/{-}7$).
+
+\paragraph{Why (measured).}
+The nodes reached the reader: they were injected on 131 of 137 questions, two nodes on 127, and the answer string differs from the manifest arm's on 73.
+The number correct does not: 35 and 35 on the 127 questions with two nodes.
+The injected text adds 1{,}182 characters to a packet of 26{,}000.
+The support check rejected one candidate node in the entire build, so it filtered almost nothing.
+The gold phrases occur anywhere in the store for 48 of the 72 phrase-graded held-out items.
+
+\begin{casebox}{Case F7. Memory injected, same answer \quad{\normalfont\small (Enterprise, static; 4B reader)}}
+\textbf{Question.} On an \code{Expense Line} record page, which field has a pencil icon next to it?\quad \textbf{Gold.} Amount.
+
+\smallskip
+Manifests alone, and manifests with two injected nodes, both answer:\\
+\evid{There is no field with a pencil icon on the Expense Line record page.}\\
+Reasoning (with nodes): \evid{The surface manifests and raw states do not contain any mention of a field with a pencil icon.}
+\end{casebox}
+
+\paragraph{What we could not determine.}
+Whether the nodes would help if read alone or given a larger share of the packet.
+
+\paragraph{What it rules out.}
+That this store, injected this way, changes what a 4B reader gets right.
+A grounding check that rejects one candidate in a whole build is not evidence of grounding.
+
+\subsection{F8. Additions inside \mc{} that did not earn their cost}
+\label{app:fail:v6}
+
+\paragraph{What we built.}
+On top of the deterministic store (\mca{}): a model pass that names pages and writes playbooks; a verify step; an earlier verify step that could delete retrieved units; page-name prefixes alone; and one prompt sentence warning against abstaining.
+
+\paragraph{What happened.}
+On the 210 answerable held-out items the model pass changed 46 answers, $+24/{-}22$ ($p=0.88$).
+The verify step changed 27, $+13/{-}14$, at twice the calls and tokens; on Enterprise it was $+6/{-}11$.
+On the 101 questions where the verifier asked for more evidence, the arm answered 45 and the one-call arm 42.
+On false-premise items the model pass was $+21/{-}11$ ($p=0.11$), concentrated on Web ($+15/{-}4$, $p=0.019$, uncorrected and judged by the 4B model).
+
+On development questions, page-name prefixes alone gave 23 against 21 of 43 on Enterprise ($+5/{-}3$).
+The deleting verifier gave 22 against 21 on the deterministic store and 20 against 23 on the store with page names ($+3/{-}6$, $p=0.51$).
+After deletion the median packet was 8{,}400 to 12{,}900 characters, and 7 to 14 of 60 packets were at or below 6{,}000.
+
+\paragraph{Why (measured).}
+For the prompt sentence the measured contrast is between two development iterations: answerable items $+6/{-}4$ and $+8/{-}5$ for the one-call and verify arms, false-premise items $+4/{-}11$ ($p=0.12$) and $+1/{-}10$ ($p=0.012$).
+The same iteration added control-edge units and a new tool, so the records cannot attribute the change to the sentence, and the configuration we froze was not run on development questions.
+The empty answers that prompted the second iteration reproduce: 13 of 60 on Web development questions, 12 of them well-formed output with a filled reasoning field and an empty answer, one cut at the output cap.
+Five of the 13 are false-premise items, so empty answers explain at most 7 of the 19 false-premise errors on that split.
+
+\paragraph{What we could not determine.}
+The write cost of the model pass in tokens: the stores were rebuilt from cache, which holds 441 page-naming and 283 playbook outputs but no ledger.
+
+\paragraph{What it rules out.}
+A resolved benefit on answerable items from any of these additions.
+The harm we attributed to deletion is equally unresolved: it rests on three against six items on one store and reverses on the other.
+\mc{} itself was not immune to the optimism of F6: on Enterprise it answered 26 of 43 answerable development items (60.5\%) and 43 of 98 held-out items (43.9\%), while the baselines moved by $-4.7$ to $+3.3$ points.
+
+\subsection{F9. Iterative retrieval for a frontier reader}
+\label{app:fail:ircot}
+
+\paragraph{What we built.}
+An interleaved retrieve-and-reason loop over the prefix index (\code{dense\_ircot\_raw}), 3.98 calls per question and about three times the uncached prompt tokens of one-call RAG.
+
+\paragraph{What happened.}
+171 against 168 of 302 ($+35/{-}32$, $p=0.81$).
+The flat total hides two opposite effects: answerable items $+28/{-}13$ ($p=0.028$), false-premise items $+7/{-}19$ ($p=0.029$).
+Procedure questions rose from 37 to 45 of 53; static and dynamic false-premise items fell from 16 to 11 of 40 and from 13 to 9 of 29.
+Against the raw agent it is $+10/{-}101$.
+
+\paragraph{Why (measured).}
+Only by reading: in a seeded sample of 12 false-premise errors, eight say that the element cannot be verified without asserting that it is absent, three follow the premise, and one names the real control without rejecting the premise.
+
+\paragraph{What we could not determine.}
+Whether the loss on false premises comes from the larger evidence set or from the loop's prompt; the intermediate queries were not stored.
+
+\paragraph{What it rules out.}
+That iterating retrieval over prefixes approaches navigation with exact search.
+More retrieval bought recall on answerable questions and cost refutations.
+
+\subsection{Three cross-cutting measurements}
+\label{app:fail:cross}
+
+\paragraph{The earlier designs converged on a number, not on questions.}
+The seven arms run on the 98 answerable Enterprise held-out items before \mc{} existed answered 22 to 28 of them.
+The union of what they answered is 59 items and the intersection is 2; 39 items were answered by none and 23 by exactly one.
+Table~\ref{tab:fail_kappa} gives the pairwise agreement.
+The two manifest arms and the agent-written store are one system for this purpose ($\kappa$ from 0.76 to 0.86), the prose arm agrees with nothing above chance, and the rest agree moderately.
+Seven independent arms with these totals would have a union near 86, so there is a shared core, but equal scores were not evidence of a single shared cause.
+\mc{} answers 31 of the 59 and 12 of the other 39.
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Agreement between the seven earlier arms} on the 98 answerable Enterprise held-out items (4B reader). Cohen's $\kappa$ on per-item correctness; the diagonal gives the number correct.}
+\label{tab:fail_kappa}
+\tablefont
+\begin{tabular}{lccccccc}
+\toprule
+ & RAG & +CoT & Prose & Raw ag. & Manif. & M.+hooks & Agent st. \\
+\midrule
+RAG & 28 & & & & & & \\
+RAG+CoT & 0.54 & 26 & & & & & \\
+Prose memory (F4) & 0.10 & 0.07 & 25 & & & & \\
+Raw agent (F3) & 0.36 & 0.45 & 0.13 & 22 & & & \\
+Manifests (F6) & 0.46 & 0.55 & 0.03 & 0.52 & 25 & & \\
+Manifests + hooks (F6) & 0.30 & 0.50 & 0.03 & 0.41 & 0.84 & 25 & \\
+Agent-written store (F7) & 0.32 & 0.52 & $-0.06$ & 0.43 & 0.86 & 0.76 & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A string-level test of the prefix explanation.}
+The archive facts hold: 93.9\% and 90.4\% of states exceed 6{,}000 characters, and the prefixes contain 24.8\% and 15.4\% of the page text.
+What the test does not support is the prefix as the main reason the earlier arms failed.
+For the 72 phrase-graded Enterprise held-out items, the gold phrases all occur inside the prefix of at least one state for 61.
+The earlier arms answered 14 to 20 of those 61, and 0 to 2 of the 11 without such a prefix.
+\mc{} answered 32 of the 61 and 3 of the 11, so most of its gain is on items whose answer string was already inside some prefix.
+The test is generous to prefixes, since the phrase may sit in the prefix of an unrelated state, so it can understate prefix blindness but cannot overstate it.
+
+The stored RAG+CoT packets give a direct split.
+On Enterprise the gold phrases are in the packet for 45 of 72 items and the 4B reader answers 18 of the 45; pooled over both archives, 49 errors are items whose answer string is not in the packet and 50 are items where it is in the packet and is not read out.
+\mca{} puts the answer in the packet for 61 Enterprise items and reads out 32, and on Web leaves presence unchanged (59 against 60 of 84) while reading out 45 against 37.
+This weakens the account we first gave, which attributed the common failure to prefix indexing.
+Reading from the packet failed about as often as retrieval into it, and two of the seven arms did not read from the prefix index at all: the raw agent and the prose arm (like the hook arms of F5) search an index of each state's first 120 changed lines and read full states through their tools.
+
+\paragraph{Answer format.}
+Two formatting behaviours cost accuracy independently of memory.
+First, every answer longer than 20 characters to one of the 54 held-out multiple-choice or true/false items is graded wrong, for every arm of either reader.
+RAG+CoT gave 13 such answers, \mca{} 6, \mc{} 8 and \mcver{} 9; the frontier raw agent gave 10, which is 10 of its 26 errors on answerable items, and four of the ten begin with the gold token.
+Second, the bare ``UNKNOWN'' of F3: 59 of 92 false-premise answers from one arm, 56 of them accompanied by reasoning that states the absence.
+
+\subsection{Corrections to our own earlier account}
+\label{app:fail:corrections}
+
+Each line gives a statement we made in an earlier report or an earlier draft of this paper, then what the records or the code show. The text of the paper has been corrected accordingly.
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=3pt]
+\item ``All seven arms read from the same index of 6{,}000-character prefixes.'' Only the two RAG arms and the manifest packet builder do; the raw agent, the hooks and the prose arm search a changed-lines index and read full states.
+\item ``Each handed the reader 26k to 36k characters of raw page text.'' Packet sizes of 26{,}000 to 34{,}100 characters are recorded for five arms and not recorded for two; the manifest packets are partly structured summaries.
+\item ``Seven unrelated arms converged.'' Three share a packet builder; the totals converge and the questions do not (union 59, intersection 2).
+\item ``Deleting units shrank packets to 4--6k characters.'' The median after deletion is 8{,}400 to 12{,}900 characters; 7 to 14 of 60 packets are at or below 6{,}000.
+\item ``Deletion cost seven points on Enterprise.'' The counts reproduce (23 to 20 of 43); the difference is $+3/{-}6$ ($p=0.51$) and the same verifier gained one item on the other store.
+\item ``Thirteen empty answers, with no token truncation.'' One of the 13 was cut at the 1{,}400-token cap.
+\item ``A strongly worded sentence cost 25 points on false-premise items.'' The iteration also changed the store; the effect is not attributable to the sentence.
+\item ``Four prompt revisions ranged from 16 to 19.'' True for the deterministic arm; over the three manifest arms the range is 14 to 19.
+\item ``A verifier step made the frontier reader worse.'' Resolved on one of two stores ($p=0.011$ and $p=0.36$).
+\item ``The 4B raw agent collapses under long raw inputs.'' Not measured; the arm had two steps, first-step prompts near 6{,}000 tokens, and 43\% of its tool calls failed or returned nothing.
+\item The preregistration of the earlier designs listed the manifest and agent-written arms for Web held-out questions. They were never run there.
+\end{enumerate}
+
+\subsection{Lessons that we think transfer}
+\label{app:fail:lessons}
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item \emph{Match the step budget and the harness before comparing readers.} Our 4B agent had two steps and our frontier agent six, on different reader classes. The only like-for-like comparison we have is 60 development questions (45 against 13), and it is that comparison, not the headline contrast, that isolates the model (F3).
+\item \emph{Log the packet the reader saw.} Most sections above end in an undetermined cause because only answers were stored. The one place we could split retrieval from reading, the replayed RAG+CoT packets, changed our explanation (49 errors not in the packet, 50 in it and unread).
+\item \emph{Measure tool-call validity before attributing failure to reasoning.} A count of malformed and empty calls took minutes to compute and showed 43\% of calls doing nothing, 16\% for a single misnamed key (Table~\ref{tab:fail_toolcalls}). The same check on the frontier model returned zero malformed calls.
+\item \emph{Check agreement, not only totals, before inferring a common cause.} Seven arms within six points of each other shared 2 correct items and had a union of 59 of 98. A $\kappa$ table would have told us that we had three or four distinct systems, and that one of them was three arms.
+\item \emph{Estimate revision noise on the development split before trusting a lead.} Rerunning one arm under a reworded prompt flipped 14\% to 33\% of 43 items. A lead of nine items selected from eight arm-revision pairs did not survive, and \mc{}'s own Enterprise development score fell 17 points on held-out data.
+\item \emph{Test whether a memory layer changes outcomes, not whether it is used.} The prose cards were searched on 264 of 302 questions and the agent-written nodes injected on 131 of 137; neither changed the number correct. Usage and injection rates are not evidence of value, and a support check that rejects one candidate in a whole build is not evidence of grounding.
+\item \emph{Separate answer formatting from answer content in the grader's terms.} A sentence in place of a letter was graded wrong 100\% of the time, and a bare ``UNKNOWN'' beside a correct refutation scored zero on 56 items of one arm. Both are cheap to detect and both were misread by us as reasoning failures.
+\item \emph{Change one thing per iteration when the split is small.} The verifier that added notes also dropped observations (F2), and the prompt sentence shipped with a store change (F8). In both cases the records cannot say which change mattered, and no later experiment can recover it.
+\end{enumerate}

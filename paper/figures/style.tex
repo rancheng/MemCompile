@@ -1,0 +1,53 @@
+% ---------------------------------------------------------------------------
+% Visual system shared by every figure and table in the paper.
+% One accent per role, everything else in ink and warm greys.
+% Palette validated for colour-vision deficiency (blue / orange / aqua pass all-pairs).
+% ---------------------------------------------------------------------------
+\definecolor{ink}{HTML}{1C1C1A}        % primary text and strokes
+\definecolor{ink2}{HTML}{52514E}       % secondary text
+\definecolor{mute}{HTML}{8B8A85}       % tertiary text, baseline marks
+\definecolor{hair}{HTML}{D9D8D3}       % hairlines, grid
+\definecolor{wash}{HTML}{F5F4F0}       % panel fill
+\definecolor{mcblue}{HTML}{2A78D6}     % compiled memory (ours)
+\definecolor{mcblueL}{HTML}{E4EEFA}
+\definecolor{mcorange}{HTML}{EB6834}   % frontier reader / loss / risk
+\definecolor{mcorangeL}{HTML}{FCE9E0}
+\definecolor{mcaqua}{HTML}{1BAF7A}     % retained raw archive / gain
+\definecolor{mcaquaL}{HTML}{E0F4EC}
+\definecolor{base}{HTML}{A3A29C}       % baselines
+
+\newcommand{\figfont}{\sffamily\fontsize{6.8}{8.2}\selectfont}
+\newcommand{\figsmall}{\sffamily\fontsize{6.0}{7.2}\selectfont}
+\newcommand{\figtitle}[1]{{\sffamily\fontsize{7.0}{8.4}\selectfont\bfseries\color{ink}#1}}
+\newcommand{\panel}[1]{{\sffamily\fontsize{8}{9.5}\selectfont\bfseries\color{ink}#1}}
+
+\tikzset{
+  every picture/.append style={font=\figfont, text=ink, line cap=round, line join=round},
+  card/.style={draw=hair, line width=0.5pt, rounded corners=2.5pt, fill=white, inner sep=4.5pt, align=flush left},
+  cardblue/.style={card, draw=mcblue!70, fill=mcblueL},
+  cardorange/.style={card, draw=mcorange!70, fill=mcorangeL},
+  cardaqua/.style={card, draw=mcaqua!80, fill=mcaquaL},
+  cardwash/.style={card, draw=hair, fill=wash},
+  flow/.style={-{Stealth[length=4.2pt,width=3.6pt]}, line width=0.65pt, draw=ink2},
+  flowblue/.style={flow, draw=mcblue},
+  flowmute/.style={flow, draw=mute, dash pattern=on 2pt off 1.6pt},
+  lab/.style={font=\figsmall, text=ink2},
+  tag/.style={font=\figsmall\bfseries, text=white, fill=ink, rounded corners=1.5pt, inner xsep=3pt, inner ysep=1.6pt},
+}
+\pgfplotsset{
+  mc/.style={
+    axis line style={draw=ink2, line width=0.45pt},
+    axis lines=left,
+    tick style={draw=ink2, line width=0.4pt}, tick align=outside, major tick length=2.2pt,
+    tick label style={font=\figsmall, text=ink2, /pgf/number format/assume math mode=true, /pgf/number format/1000 sep={,}},
+    label style={font=\figfont, text=ink},
+    title style={font=\figfont\bfseries, text=ink, align=left, anchor=south west, at={(rel axis cs:0,1.04)}},
+    grid style={draw=hair, line width=0.35pt},
+    legend style={font=\figsmall, draw=none, fill=none, text=ink2, cells={anchor=west}, row sep=-1pt},
+    every axis plot/.append style={line width=0.9pt},
+    clip=false,
+  },
+}
+% Tables: quiet rules, small sans numerals for arm names are avoided; arms use readable names.
+\newcommand{\ours}[1]{\textcolor{mcblue}{#1}}
+\newcommand{\rowours}{\rowcolor{mcblueL}}

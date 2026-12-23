@@ -1,0 +1,6 @@
+row arm n in_ok in_wrong out_ok out_wrong
+0 hybrid_rerank_cot 156 35.3 32.7 1.3 30.8
+1 abl_naive_fulldepth 156 43.6 33.3 1.3 21.8
+2 abl_denoise_exact 156 41.0 28.8 1.3 28.8
+3 abl_ui_bigram 156 44.9 27.6 1.3 26.3
+4 v6_atomic_1call 156 49.4 28.2 1.3 21.2
