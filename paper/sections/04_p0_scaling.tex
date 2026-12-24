@@ -1,0 +1,169 @@
+\subsection{Pre-Registered Capability, Budget, and Representation Scaling}
+\label{sec:p0_scaling}
+
+The historical comparisons in Section~\ref{sec:frontier} suggest that the value of compilation falls as readers become more capable. They also leave two explanations open. The one-call systems differed in prompting and reasoning effort across phases, and the navigating agents had different tool interfaces and step limits. We designed three paired experiments to distinguish these explanations. The results change our account of the one-call regime and establish a crossover when raw access permits multi-step search (Figure~\ref{fig:p0_scaling}).
+
+\paragraph{Protocol and estimands.}
+We pre-registered the hypotheses, contrasts and analysis in protocol \texttt{P0-SCALING-v1.0} on 24 December 2026. We report the dated harness amendment below. All experiments use DET-210, the frozen answerable subset of Locked-302, comprising 112 Web and 98 Enterprise questions. Every answer is graded deterministically by the official \texttt{score\_v2\_result} function with \texttt{judge\_llm=None}. We use temperature zero throughout. The experiments share reader outputs wherever the model and arm coincide. The resulting $24+5+15=44$ distinct model--arm cells contain 9{,}240 final answers, with no missing cells.
+
+Let $a_m(R)$ denote percentage accuracy for reader $m$ under policy $R$. We measure three paired gains in percentage points,
+\[
+  d_1(m)=a_m(R3)-a_m(R1),\qquad
+  d_2(m)=a_m(R3)-a_m(A1),\qquad
+  d_3(m)=a_m(R5)-a_m(R2).
+\]
+Here $R1$ is raw prefix retrieval, $R2$ retrieves full-depth raw windows, $R3$ is deterministic \mca{}, $A1$ navigates the raw archive, and $R5$ compresses the $R2$ packet after seeing the question. H1 predicts a negative slope of $d_1$ over the seven pre-specified Qwen ranks. H2 and H3 predict positive differences-in-differences (DiDs), $d_j(\mathrm{4B})-d_j(\mathrm{sol})$, for $j=2,3$, where the anchors are Qwen3-4B-Instruct-2507 and \texttt{gpt-6.2-sol}.
+
+\paragraph{Inference.}
+We resample questions within domain, retaining the full vector of paired outcomes for each sampled question. We use 20{,}000 bootstrap draws with seed 20261224, report 95\% intervals and studentised bootstrap $p$-values, and apply Holm--Bonferroni correction across H1--H3 at familywise $\alpha=0.05$. We also report paired sign-flip tests. The 47 secondary pairwise contrasts form a separate Holm family based on exact McNemar tests. Contrasts are computed before rounding the displayed accuracies.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Pre-registered tests on DET-210 under strict scoring.} H1 is in percentage points per Qwen rank. H2 and H3 are in percentage points. The verdict requires the predicted direction and a Holm-adjusted $p<0.05$.}
+\label{tab:p0_confirmatory}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
+\hline
+Test & Estimate & 95\% CI & $p_{\rm boot}$ & $p_{\rm Holm}$ & $p_{\rm sf}$ & Verdict \\
+\hline
+H1 $<0$ & $+1.037$ & $[-0.136,+2.211]$ & 0.08885 & 0.08885 & 0.09390 & Opposite sign \\
+H2 $>0$ & $+23.81$ & $[+14.76,+32.86]$ & 0.00005 & 0.00015 & 0.00001 & Supported \\
+H3 $>0$ & $+7.14$ & $[+0.95,+13.33]$ & 0.02310 & 0.04620 & 0.03072 & Supported \\
+\hline
+\end{tabular*}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_p0_scaling}
+\caption{\textbf{Reader capability, online budget and evidence representation on DET-210.} The one-call advantage of compilation over prefix retrieval persists at the frontier. Allowing the raw comparator four navigation steps reverses the ordering at the frontier. Query-conditioned extraction from a fixed raw packet has its largest advantage between the two anchors at 4B. Tables~\ref{tab:p0_onecall}--\ref{tab:p0_representations} distinguish strict scoring from exploratory format recovery.}
+\label{fig:p0_scaling}
+\end{figure}
+
+\paragraph{A conflict in the answer instructions.}
+The common system prompt requires a JSON object of the form \texttt{\{\char34 answer\char34: \char34...\char34\}}. Some benchmark questions themselves request a \texttt{\textbackslash boxed\{...\}} answer. Several readers followed the latter instruction, producing answers that the strict parser could not recover. The frequency depends on the packet as well as the reader. For example, Qwen3.5-9B has 107 format failures with $R1$ and 149 with $R3$, while \texttt{qwen3.5-plus} has 161 and 158. We retain strict scoring as the primary endpoint. An exploratory sensitivity analysis also recovers boxed answers from the same generations and submits them to the same deterministic grader. We denote this analysis by $+\mathrm{boxed}$. It changes neither the questions nor the model outputs. It leaves both anchor DiDs, their intervals and their test statistics unchanged.
+
+\paragraph{P0-1. Does compilation lose value as readers improve?}
+Twelve readers receive either $R1$ or $R3$ in a single call ($B=1$). We use the same system prompt, a neutral \texttt{EVIDENCE} field without arm identifiers, a 1{,}600-token output limit and disabled thinking on Qwen. Table~\ref{tab:p0_onecall} gives the complete sweep. The first seven rows follow the registered ordinal coordinate $C_1$.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{P0-1. One-call compilation versus raw prefix retrieval.} Accuracies are percentages and $d_1=R3-R1$ is in percentage points. The interval is for the strict contrast. Failures count strict answer-format failures out of 210 for $R1/R3$. The last column reports the ratio of mean reader tokens, $R1/R3$.}
+\label{tab:p0_onecall}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr r c r r r@{}}
+\hline
+& \multicolumn{4}{c}{Strict} & $+\mathrm{boxed}$ & & \\
+Reader & $R1$ & $R3$ & $d_1$ & 95\% CI & $d_1$ & Failures & Tokens \\
+\hline
+Qwen3-0.6B & 4.29 & 7.14 & $+2.86$ & $[0.00,6.19]$ & $+3.33$ & 155/102 & $2.32\times$ \\
+Qwen3-4B & 33.33 & 36.67 & $+3.33$ & $[-3.81,10.95]$ & $+3.33$ & 0/2 & $2.33\times$ \\
+Qwen3.5-9B & 15.71 & 13.33 & $-2.38$ & $[-7.14,2.38]$ & $+10.48$ & 107/149 & $2.23\times$ \\
+qwen3.5-flash & 30.00 & 43.33 & $+13.33$ & $[6.19,20.95]$ & $+10.95$ & 35/23 & $2.32\times$ \\
+qwen3.5-plus & 8.57 & 10.00 & $+1.43$ & $[-3.33,6.19]$ & $+9.52$ & 161/158 & $2.23\times$ \\
+qwen3.8-max & 43.33 & 52.86 & $+9.52$ & $[1.90,17.14]$ & $+12.86$ & 6/11 & $2.33\times$ \\
+qwen4-max & 50.48 & 57.62 & $+7.14$ & $[-0.95,15.24]$ & $+10.00$ & 10/17 & $2.32\times$ \\
+\hline
+gpt-5.4-nano & 31.90 & 36.67 & $+4.76$ & $[-2.38,11.90]$ & $+4.76$ & 0/0 & $2.33\times$ \\
+gpt-5.4-mini & 39.05 & 45.71 & $+6.67$ & $[-0.95,14.29]$ & $+6.67$ & 4/2 & $2.33\times$ \\
+gpt-6.2-sol & 45.71 & 60.00 & $+14.29$ & $[7.14,21.43]$ & $+14.29$ & 0/0 & $2.33\times$ \\
+claude-haiku-5-5 & 41.90 & 51.90 & $+10.00$ & $[1.90,18.10]$ & $+9.52$ & 66/64 & $2.46\times$ \\
+claude-sonnet-5-5 & 38.57 & 48.10 & $+9.52$ & $[1.90,17.14]$ & $+8.10$ & 80/63 & $2.45\times$ \\
+\hline
+\end{tabular*}
+\end{table}
+
+\textbf{H1 fails in the opposite direction.} The strict slope is $+1.037\pp$ per rank (Table~\ref{tab:p0_confirmatory}). Its interval includes zero, so the primary test does not establish a positive slope either. Leaving out any one Qwen model gives slopes between $+0.760$ and $+1.239\pp$ per rank. With boxed recovery the slope is $+1.361\pp$ per rank (95\% CI $[+0.119,+2.619]$, $p_{\rm boot}=0.0351$, $p_{\rm sf}=0.0415$). This exploratory result is significantly positive in the direction opposite to H1.
+
+Compilation improves pooled accuracy for 11 of 12 readers under strict scoring and all 12 with boxed recovery. The sole strict loss, on 9B, changes from $-2.38$ to $+10.48\pp$. At the frontier, $R3$ raises accuracy from 45.71\% to 60.00\% while reducing mean reader tokens from 10{,}680 to 4{,}592. Of 62 discordant answers, 46 favour compilation and 16 favour prefix retrieval ($p_{\rm McNemar}=0.00018$, $p_{\rm Holm47}=0.0067$). On Web alone the frontier gain is $+6.25\pp$ (95\% CI $[-3.57,+15.18]$), compared with $+23.47\pp$ on Enterprise. The earlier Web loss of $11.61\pp$ in Table~\ref{tab:onecall_interaction} does not reproduce under the common prompt and reasoning configuration.
+
+\paragraph{Alternative capability coordinates.}
+Across all twelve readers, the symmetric coordinate $C_2=(a_m(R1)+a_m(R3))/2$ gives a slope of $+2.254\pp$ in $d_1$ per ten points of capability (Spearman $\rho=0.771$, $p=0.0052$). With boxed recovery the corresponding values are $+2.115\pp$, $\rho=0.719$ and $p=0.0104$. Since $C_2$ shares outcomes with the response, we also compute a cross-domain coordinate $C_3$ using the mean accuracy in the other domain. Enterprise gain against Web capability has slope $+3.203\pp$ per ten points ($\rho=0.746$, $p=0.0073$), or $+3.860\pp$ with recovery ($\rho=0.707$, $p=0.0131$). The reverse association is weak, with slopes of $+0.727$ and $-0.618\pp$ respectively ($p=0.624$ and $0.629$). The evidence for complementarity is strongest on Enterprise. These cross-model associations are descriptive and do not imply a monotone gain at every rank.
+
+\paragraph{P0-2. What changes when raw access permits navigation?}
+Five readers run three policies, $R1$, $R3$ and the repaired raw agent $A1$. Every agent has the same six raw-archive tools, at most four routing steps ($B=4$), an initial router limit of 18{,}000 characters and a packet limit of 36{,}000 characters. The shared deterministic adapter accepts \texttt{arguments}, \texttt{args}, \texttt{params} and \texttt{parameters}, maps \texttt{pattern} and \texttt{query} as well as \texttt{route} and \texttt{canonical\_route}, coerces integer fields and applies bounded JSON repair. Following a 26-item 4B telemetry audit, dated Amendment v1.0.1 added wrapping of bare arrays and single-call objects. We archived the pre-amendment log and used the amended harness for all five reported agents. The common step limit replaces the historical two-versus-six-step comparison. The compiled policy still answers in one call, so $d_2$ measures the choice between two policies with different realised expenditure.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{P0-2. One-call compilation versus four-step raw navigation.} Each block reports percentage accuracy and $d_2=R3-A1$ in percentage points. The last column gives the paired 95\% interval under boxed recovery. The anchor contrasts and intervals are identical under both scoring rules.}
+\label{tab:p0_agent}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrc@{}}
+\hline
+& \multicolumn{3}{c}{Strict} & \multicolumn{4}{c}{$+\mathrm{boxed}$ (exploratory)} \\
+Reader & $R3$ & $A1$ & $d_2$ & $R3$ & $A1$ & $d_2$ & 95\% CI \\
+\hline
+Qwen3-4B & 36.67 & 30.00 & $+6.67$ & 36.67 & 30.00 & $+6.67$ & $[0.00,13.33]$ \\
+Qwen3.5-9B & 13.33 & 16.67 & $-3.33$ & 48.57 & 40.48 & $+8.10$ & $[0.95,15.24]$ \\
+gpt-5.4-mini & 45.71 & 38.57 & $+7.14$ & 46.19 & 38.57 & $+7.62$ & $[0.95,14.29]$ \\
+qwen3.5-plus & 10.00 & 9.05 & $+0.95$ & 48.10 & 51.43 & $-3.33$ & $[-10.00,3.33]$ \\
+gpt-6.2-sol & 60.00 & 77.14 & $-17.14$ & 60.00 & 77.14 & $-17.14$ & $[-23.81,-10.48]$ \\
+\hline
+\end{tabular*}
+\end{table}
+
+\textbf{H2 is supported.} The advantage of compilation changes from $+6.67\pp$ at 4B to $-17.14\pp$ at the frontier, a paired DiD of $+23.81\pp$ (95\% CI $[+14.76,+32.86]$, $p_{\rm Holm}=0.00015$). The corresponding estimates are $+25.00\pp$ on Web and $+22.45\pp$ on Enterprise. The frontier agent answers 88.39\% of Web and 64.29\% of Enterprise questions. Its pooled advantage over compilation survives secondary correction ($p_{\rm McNemar}=1.25\times10^{-6}$, $p_{\rm Holm47}=5.1\times10^{-5}$). The 4B contrast alone is less precise ($p_{\rm McNemar}=0.0759$).
+
+The middle of the curve is sensitive to formatting (Table~\ref{tab:p0_agent}). At 9B, $R3/A1$ have 149/107 format failures. At \texttt{qwen3.5-plus} the counts are 158/168. This latter reader lies near the apparent crossover $C^*$, with a strict difference of $+0.95\pp$ (95\% CI $[-4.29,+6.19]$) and a recovered difference of $-3.33\pp$ ($p_{\rm McNemar}=0.401$). Neither estimate locates a precise threshold. For \texttt{gpt-5.4-mini}, the strict gain is $+7.14\pp$ (95\% CI $[+0.48,+13.81]$, $p_{\rm McNemar}=0.0581$). After recovery, the nominal McNemar $p$-values for 9B and mini are 0.0396 and 0.0402. Neither survives correction over the secondary family.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Raw-agent telemetry and online expenditure.} Steps and tokens are means per question. $P/E/S$ counts in-budget proposed, executed and successful tool calls across 210 questions. Error is $100(1-S/P)$. Empty and parse report the logged empty-result and router-parse failure rates in percent. $A1$ tokens include prompts and completions across the trajectory. $R3$ gives the one-call reader total.}
+\label{tab:p0_telemetry}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr rrr rr@{}}
+\hline
+Reader & Steps & $P/E/S$ & Error & Empty & Parse & $A1$ tokens & $R3$ tokens \\
+\hline
+Qwen3-4B & 3.31 & 1635/1468/1434 & 12.29 & 28.73 & 0.29 & 43{,}035 & 5{,}036 \\
+Qwen3.5-9B & 3.99 & 1295/1292/1291 & 0.31 & 37.88 & 14.68 & 47{,}967 & 5{,}358 \\
+gpt-5.4-mini & 2.66 & 491/480/480 & 2.24 & 21.04 & 36.20 & 30{,}412 & 4{,}572 \\
+qwen3.5-plus & 3.47 & 1416/1416/1414 & 0.14 & 29.77 & 8.09 & 47{,}650 & 5{,}371 \\
+gpt-6.2-sol & 2.82 & 1141/1141/1141 & 0.00 & 15.60 & 0.00 & 36{,}325 & 4{,}592 \\
+\hline
+\end{tabular*}
+\end{table}
+
+\paragraph{What limits navigation?}
+The 9B and mini agents spend approximately $9.0\times$ and $6.7\times$ the online tokens of their compiled counterparts. Their tool error rates are only 0.31\% and 2.24\%, yet their recovered accuracies trail compilation by $8.10$ and $7.62\pp$. Empty results occur on 37.88\% and 21.04\% of calls, compared with 15.60\% at the frontier (Table~\ref{tab:p0_telemetry}). Thus successful tool execution alone is insufficient. The pattern is consistent with differences in search planning and query formulation. Router parsing also remains unreliable for some readers, particularly mini, and 4B retains a 12.29\% tool error rate. The telemetry cannot isolate their causal contributions. The endpoint reversal survives the shared harness repair.
+
+\paragraph{P0-3. Which representation should the reader see?}
+We cross the same five readers with five evidence representations. $R1$ uses prefix retrieval with a 34{,}000-character cap. $R2$, $R3$ and $R4$ use an 18{,}500-character cap for full-depth raw windows, deterministic compilation and query-blind write-time prose respectively. For $R5$, \texttt{gpt-6.2-sol} receives the question and the byte-identical $R2$ packet. The compressor selects verbatim substrings, validated against the source, with a 4{,}000-character output cap. Mean extracts contain 742 characters on Web ($15.8\times$ compression) and 1{,}050 on Enterprise ($15.4\times$), with zero truncations. The $R5-R2$ contrast holds the retrieved input fixed and charges the extra online call to $R5$.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{P0-3. Five representations on DET-210.} Accuracies are percentages. A slash separates strict and exploratory boxed-recovery scores where they differ. $d_3=R5-R2$ is in percentage points. The last column separates mean $R5$ reader tokens from total deployment tokens, including 4{,}457.1 compressor tokens per question.}
+\label{tab:p0_representations}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\hline
+Reader & $R1$ & $R2$ & $R3$ & $R4$ & $R5$ & $d_3$ & Reader/total \\
+\hline
+4B & 33.33 & 32.86 & 36.67 & 22.86 & 38.10 & $+5.24$ & 525/4982 \\
+9B & 15.71/38.10 & 15.24/42.38 & 13.33/48.57 & 11.90/24.29 & 29.52/41.43 & $+14.29/-0.95$ & 690/5147 \\
+mini & 39.05/39.52 & 45.24/46.19 & 45.71/46.19 & 25.71 & 46.67 & $+1.43/+0.48$ & 493/4950 \\
+plus & 8.57/38.57 & 8.10/42.86 & 10.00/48.10 & 5.71/21.90 & 34.29/42.38 & $+26.19/-0.48$ & 570/5027 \\
+sol & 45.71 & 47.62 & 60.00 & 30.48 & 45.71 & $-1.90$ & 508/4965 \\
+\hline
+\end{tabular*}
+\end{table}
+
+\textbf{H3 is supported.} Query-conditioned extraction improves 4B accuracy by $5.24\pp$ and reduces frontier accuracy by $1.90\pp$, giving a DiD of $+7.14\pp$ (95\% CI $[+0.95,+13.33]$, $p_{\rm Holm}=0.04620$). The domain estimates are $+8.04\pp$ on Web and $+6.12\pp$ on Enterprise. At 4B, $R5$ has the highest point estimate among all six policies, 38.10\%, against 36.67\% for $R3$ and 30.00\% for $A1$. The individual $R5-R2$ contrast has $p_{\rm McNemar}=0.0801$, and the $1.43\pp$ lead over $R3$ is unresolved. At the frontier, $R5$ trails $R3$ by $14.29\pp$ (95\% CI $[-20.95,-7.62]$, $p_{\rm Holm47}=0.003919$).
+
+\paragraph{Compression and answer compliance.}
+For 9B, moving from $R2$ to $R5$ reduces format failures from 151 to 57 and increases strict accuracy by $14.29\pp$ ($p_{\rm McNemar}=1.38\times10^{-6}$). For plus the corresponding counts are 166 and 38, with a gain of $26.19\pp$ ($p_{\rm McNemar}=4.87\times10^{-13}$). With recovery these differences become $-0.95$ and $-0.48\pp$. The large strict gains on these readers therefore depend heavily on answer compliance. The anchor interaction does not.
+
+\paragraph{Depth, structure and prose.}
+At the frontier, moving from prefix retrieval to full-depth raw windows gives $+1.90\pp$ (95\% CI $[-5.71,+9.52]$). Moving from full-depth windows to compiled evidence gives a further $+12.38\pp$ (95\% CI $[+5.71,+19.05]$, $p_{\rm Holm47}=0.02468$). The latter contrast captures the combined contribution of deterministic views, denoising and packet selection beyond raw depth. Query-blind prose scores below compilation for all five readers under both scoring rules. The strict gaps range from $1.43$ to $29.52\pp$. With boxed recovery they range from $13.81$ to $29.52\pp$, and all five survive the secondary correction in that exploratory analysis.
+
+\paragraph{Compute accounting.}
+A short final packet can conceal substantial online computation. For 4B, $R5$ uses 524.9 reader tokens and 4{,}457.1 compressor tokens, totalling 4{,}982.0, compared with 4{,}753.1 for $R2$ and 5{,}035.5 for $R3$. Across readers the $R5$ total ranges from 4{,}950.4 to 5{,}146.7 tokens. The compressor is a frontier model, so similar token totals need not imply similar monetary cost or latency. These totals describe online model usage and exclude offline construction and retrieval infrastructure.
+
+\begin{finding}
+At one call, source-preserving compilation complements reader capability across the observed range. Allowing raw navigation up to four steps produces a capability-dependent reversal between 4B and the frontier. On a fixed raw packet, query-conditioned extraction benefits the weaker anchor more, while query-blind prose loses accuracy at every tested tier.
+\end{finding}

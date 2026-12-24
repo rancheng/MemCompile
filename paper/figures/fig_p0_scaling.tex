@@ -1,0 +1,124 @@
+% Pre-registered P0 controlled scaling results on DET-210 (112 Web + 98 Enterprise).
+% Uses the shared style.tex palette (mcblue, mcorange, mcaqua, base, ink).
+\begin{tikzpicture}
+% ---------------------------------------------------------------------------
+% Panel (a): P0-1 Single-call (B=1) R3 MemCompile-A minus R1 RAG Prefix across 12 models
+% ---------------------------------------------------------------------------
+\begin{axis}[
+  name=pa, mc,
+  width=4.3cm, height=4.5cm,
+  xmin=0, xmax=66, ymin=-4, ymax=19,
+  xlabel={Mean capability $C_{\mathrm{mean}}$ (\%)},
+  ylabel={$\Delta_{\mathrm{prefix}} = \mathrm{R3} - \mathrm{R1}$ (pp)},
+  ymajorgrids, xtick={10,25,40,55}, ytick={0,5,10,15},
+  title={\panel{a}\;\;P0-1: Single call ($B\!=\!1$)},
+  legend style={at={(0.03,0.97)}, anchor=north west, font=\figsmall, draw=none, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt},
+]
+  \draw[mute, dashed, line width=0.55pt] (axis cs:0,0) -- (axis cs:66,0);
+  \addplot[only marks, mark=*, mark size=2.0pt, color=mcblue] coordinates {
+    (8.33, 3.33)
+    (35.00, 3.33)
+    (43.33, 10.48)
+    (42.62, 10.95)
+    (43.33, 9.52)
+    (49.76, 12.86)
+    (58.33, 10.00)
+  };
+  \addlegendentry{Qwen (7)}
+  \addplot[only marks, mark=square*, mark size=1.9pt, color=mcorange] coordinates {
+    (34.29, 4.76)
+    (42.86, 6.67)
+    (52.86, 14.29)
+  };
+  \addlegendentry{OpenAI (3)}
+  \addplot[only marks, mark=diamond*, mark size=2.3pt, color=mcaqua] coordinates {
+    (49.05, 9.52)
+    (45.00, 8.10)
+  };
+  \addlegendentry{Anthropic (2)}
+  \addplot[ink2, line width=0.8pt, dash pattern=on 2.5pt off 1.5pt, domain=8:60] {8.65 + 0.2115*(x - 42.06)};
+  \node[lab, anchor=west] at (axis cs:9.5,1.8) {\tiny 0.6B};
+  \node[lab, anchor=north] at (axis cs:35.0,2.4) {\tiny 4B};
+  \node[lab, anchor=south] at (axis cs:52.8,14.9) {\tiny \textbf{sol}};
+  \node[lab, anchor=north] at (axis cs:58.3,9.0) {\tiny q4-max};
+  \node[lab, anchor=south east, text=mcblue] at (axis cs:65,-3.6) {\tiny 12/12 $>0$ ($\rho\!=\!+0.72$)};
+\end{axis}
+
+% ---------------------------------------------------------------------------
+% Panel (b): P0-2 Repaired-harness equal-budget agentic crossover (B=4 vs B=1)
+% ---------------------------------------------------------------------------
+\begin{axis}[
+  name=pb, mc, at={($(pa.east)+(1.3cm,0)$)}, anchor=west,
+  width=4.3cm, height=4.5cm,
+  xmin=-0.45, xmax=4.45, ymin=14, ymax=98,
+  xtick={0,1,2,3,4},
+  xticklabels={4B, mini, 9B, plus, sol},
+  xticklabel style={font=\figsmall, text=ink},
+  xlabel={Reader tier},
+  ylabel={DET-210 accuracy (\%)},
+  ymajorgrids, ytick={20,40,60,80},
+  title={\panel{b}\;\;P0-2: Repaired agent ($B\!=\!4$)},
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\figsmall, draw=none, fill=none, inner sep=1pt},
+]
+  \addplot[mcblue, mark=*, mark size=2.0pt, line width=1.15pt] coordinates {
+    (0, 36.67)
+    (1, 46.19)
+    (2, 48.57)
+    (3, 48.10)
+    (4, 60.00)
+  };
+  \addlegendentry{R3 compiled (1 call)}
+  \addplot[mcorange, mark=square*, mark size=1.9pt, line width=1.15pt] coordinates {
+    (0, 30.00)
+    (1, 38.57)
+    (2, 40.48)
+    (3, 51.43)
+    (4, 77.14)
+  };
+  \addlegendentry{A1 repaired agent}
+  \draw[ink2, dotted, line width=0.65pt] (axis cs:2.71,24) -- (axis cs:2.71,62);
+  \node[lab, anchor=south, text=ink] at (axis cs:2.71,62) {\tiny $C^*$};
+  \node[lab, anchor=south, text=mcblue] at (axis cs:0,38.5) {\tiny 36.7};
+  \node[lab, anchor=west, text=mcorange] at (axis cs:0.12,28.8) {\tiny 30.0};
+  \node[lab, anchor=east, text=mcorange] at (axis cs:3.82,74.8) {\tiny \textbf{77.1}};
+  \node[lab, anchor=north, text=mcblue] at (axis cs:4,58.0) {\tiny 60.0};
+  \node[lab, anchor=south east, text=ink2] at (axis cs:4.4,14.8) {\tiny DiD $+23.8$\,pp ($p\!=\!0.00015$)};
+\end{axis}
+
+% ---------------------------------------------------------------------------
+% Panel (c): P0-3 Five-way representation matrix (H3 compression crossover & R4 drop)
+% ---------------------------------------------------------------------------
+\begin{axis}[
+  name=pc, mc, at={($(pb.east)+(1.15cm,0)$)}, anchor=west,
+  width=4.3cm, height=4.5cm,
+  xmin=-0.45, xmax=4.45, ymin=10, ymax=86,
+  xtick={0,1,2,3,4},
+  xticklabels={4B, mini, 9B, plus, sol},
+  xticklabel style={font=\figsmall, text=ink},
+  xlabel={Reader tier},
+  ymajorgrids, ytick={20,40,60,80},
+  title={\panel{c}\;\;P0-3: Five representations},
+  legend columns=2,
+  legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, draw=none, fill=none, inner sep=1pt, column sep=2pt, /tikz/every even column/.style={column sep=3pt}},
+]
+  \addplot[mcblue, mark=*, mark size=1.9pt, line width=1.1pt] coordinates {
+    (0, 36.67) (1, 46.19) (2, 48.57) (3, 48.10) (4, 60.00)
+  };
+  \addlegendentry{R3 compiled}
+  \addplot[mcaqua, mark=triangle*, mark size=2.2pt, line width=1.1pt] coordinates {
+    (0, 38.10) (1, 46.67) (2, 41.43) (3, 42.38) (4, 45.71)
+  };
+  \addlegendentry{R5 Q-cond}
+  \addplot[ink2, mark=o, mark size=1.8pt, line width=0.85pt, dash pattern=on 3pt off 1.5pt] coordinates {
+    (0, 32.86) (1, 46.19) (2, 42.38) (3, 42.86) (4, 47.62)
+  };
+  \addlegendentry{R2 full-depth}
+  \addplot[base, mark=x, mark size=2.2pt, line width=0.9pt, dotted] coordinates {
+    (0, 22.86) (1, 25.71) (2, 24.29) (3, 21.90) (4, 30.48)
+  };
+  \addlegendentry{R4 blind}
+  \node[lab, anchor=south east, text=mcaqua!80!black] at (axis cs:4.35,10.8) {\tiny H3 DiD $+7.1$\,pp ($p\!=\!0.046$)};
+  \node[lab, anchor=east, text=mcblue] at (axis cs:3.82,60.5) {\tiny 60.0};
+  \node[lab, anchor=north, text=base] at (axis cs:4,29.0) {\tiny 30.5};
+\end{axis}
+\end{tikzpicture}

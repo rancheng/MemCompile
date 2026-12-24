@@ -1,0 +1,245 @@
+{
+  "protocol": "P0-SCALING-v1.0.1",
+  "files": {
+    "outputs/p0_scaling/PREREG_SPEC.json": {
+      "bytes": 11731,
+      "sha256": "859b2b42b28ddeb095e3d7e9375b46b1040de7eaf834bc91c9107dfab0a4726f"
+    },
+    "outputs/p0_scaling/analysis/p0_scaling_report.json": {
+      "bytes": 66677,
+      "sha256": "5742d203f6d8c67df614cf868f5e03ca23e9a05c7a499877d14f6d9247521f07"
+    },
+    "outputs/p0_scaling/analysis/p0_scaling_report_boxed_sensitivity.json": {
+      "bytes": 66306,
+      "sha256": "08a35903c2e9f5f79feec4ee895ac2c13242756958739b893581c3d3e8cb6d0e"
+    },
+    "outputs/p0_scaling/p0_2_agent/Qwen__Qwen3-4B-Instruct-2507__A1_repaired_raw_agent.jsonl": {
+      "bytes": 1606107,
+      "sha256": "4de9a32c2dac6b733687bf76393a00710a73c5a58e91d02b9cc948a0b8bed332"
+    },
+    "outputs/p0_scaling/p0_2_agent/Qwen__Qwen3.5-9B__A1_repaired_raw_agent.jsonl": {
+      "bytes": 1861465,
+      "sha256": "2019abd3cfc9a202eee002d514a0f169a80338f5c0b8c1c7f3ba994b1c2ddb43"
+    },
+    "outputs/p0_scaling/p0_2_agent/_pre_amendment_v1_0_4B_partial.jsonl": {
+      "bytes": 153840,
+      "sha256": "d2192ccac2db5fb4c33e5217dc95f25fee398e74dae82d90c5ee4248bc6e5b2f"
+    },
+    "outputs/p0_scaling/p0_2_agent/gpt-5.4-mini__A1_repaired_raw_agent.jsonl": {
+      "bytes": 934197,
+      "sha256": "70f26d574f38360f4238402009ac9abc8e69fff26a0a5fb4ee6bf64c62d3f1ad"
+    },
+    "outputs/p0_scaling/p0_2_agent/gpt-6.2-sol__A1_repaired_raw_agent.jsonl": {
+      "bytes": 1385559,
+      "sha256": "820abc392d4d1a26d60492e5e8f1e43292d7fbd085850718606ef0f3c91becee"
+    },
+    "outputs/p0_scaling/p0_2_agent/qwen3.5-plus__A1_repaired_raw_agent.jsonl": {
+      "bytes": 2010648,
+      "sha256": "16b1d00f7496887b9e51e46a74d9199984021bb39c996f27ac21dfa797cdbbd1"
+    },
+    "outputs/p0_scaling/packets/PACKET_MANIFEST.json": {
+      "bytes": 2076,
+      "sha256": "254f2facc34a250aac280487751b04c697b32996834ecfb6e6b076bed8874db5"
+    },
+    "outputs/p0_scaling/packets/R5_compressor_trace.jsonl": {
+      "bytes": 1081183,
+      "sha256": "0ad8f7c5d52c299794669bd15478984839254b86b88f281e7cae45da9296375b"
+    },
+    "outputs/p0_scaling/packets/enterprise/enterprise_det__R1_raw_prefix.packets.jsonl": {
+      "bytes": 3690008,
+      "sha256": "106aa7103be402ec71e0e49fffc2ec9dca3643cb9185c845d4453b044f71320c"
+    },
+    "outputs/p0_scaling/packets/enterprise/enterprise_det__R2_raw_fulldepth.packets.jsonl": {
+      "bytes": 1719701,
+      "sha256": "2d9ce1835b3e371a9479cf46619d20f672898cf6d971efe491dfed2078a4c668"
+    },
+    "outputs/p0_scaling/packets/enterprise/enterprise_det__R3_memcompile_a.packets.jsonl": {
+      "bytes": 1792097,
+      "sha256": "1bb1549af21a5af50698c36fb74475f298d6827f523d5dceadad294edbeda95f"
+    },
+    "outputs/p0_scaling/packets/enterprise/enterprise_det__R4_llm_summary_blind.packets.jsonl": {
+      "bytes": 1600031,
+      "sha256": "ddb39253055d551d8f10dece74485e007d5585803a49cee3269d879ef4452448"
+    },
+    "outputs/p0_scaling/packets/enterprise/enterprise_det__R5_qcond_compress_on_fulldepth.packets.jsonl": {
+      "bytes": 556256,
+      "sha256": "36a3c43435c8eac496865771f1fce90e943602c0e4fe4193015c1157cb5021f0"
+    },
+    "outputs/p0_scaling/packets/web/web_det__R1_raw_prefix.packets.jsonl": {
+      "bytes": 4480544,
+      "sha256": "7ef71fe564f1b8ebd06a8d9eed42e19d4815a4188a4012c93ec15a77eb91a111"
+    },
+    "outputs/p0_scaling/packets/web/web_det__R2_raw_fulldepth.packets.jsonl": {
+      "bytes": 1458251,
+      "sha256": "2f1f387a39cf5620e283ad267272fe73bfb7a9ec8713fc9b247a60ef23692943"
+    },
+    "outputs/p0_scaling/packets/web/web_det__R3_memcompile_a.packets.jsonl": {
+      "bytes": 1530756,
+      "sha256": "81a8a5c22e2a56fdeb117baad914e98eb55aa247fad86e484c49c74cc9af84c5"
+    },
+    "outputs/p0_scaling/packets/web/web_det__R4_llm_summary_blind.packets.jsonl": {
+      "bytes": 1713922,
+      "sha256": "412f3102d734ab16299e494f6098ffcc6ba983ff57848613d73247462c2464a3"
+    },
+    "outputs/p0_scaling/packets/web/web_det__R5_qcond_compress_on_fulldepth.packets.jsonl": {
+      "bytes": 524927,
+      "sha256": "cc69a548b7cdcf94e01fedb428296f58192f16a75f7e868194e91396557d1cc5"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3-0.6B__R1_raw_prefix.jsonl": {
+      "bytes": 232133,
+      "sha256": "0a349323885ed8e5e2d03afe72e1a8e70c3db0b4472bbecfd8702aec72796b30"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3-0.6B__R3_memcompile_a.jsonl": {
+      "bytes": 239679,
+      "sha256": "e6811be50b9491619888489df9c052ed29bc62b40512f68b7cff8ed46568db40"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3-4B-Instruct-2507__R1_raw_prefix.jsonl": {
+      "bytes": 238138,
+      "sha256": "460ee075a2001a5c0e06911a733093f8b7d75e534f144220624b5d41e4d74716"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3-4B-Instruct-2507__R2_raw_fulldepth.jsonl": {
+      "bytes": 238999,
+      "sha256": "605facd012c36267c50498e073b9ebca772d6e31ae9b881acf48bb1ab82fce08"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3-4B-Instruct-2507__R3_memcompile_a.jsonl": {
+      "bytes": 238243,
+      "sha256": "de09e389a6681386e4f239c05fa414462024ceb6f2f7205c5b92fa6d3ca5967a"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3-4B-Instruct-2507__R4_llm_summary_blind.jsonl": {
+      "bytes": 238268,
+      "sha256": "ed3bf85c4496d6db0c3ae822348900573c1e5242ccdce3922ce17a80d6b81371"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3-4B-Instruct-2507__R5_qcond_compress_on_fulldepth.jsonl": {
+      "bytes": 239976,
+      "sha256": "548e0a83e8937fe2be37c06fdb28c936baeccb6362d16bb2a1f510a656c92763"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3.5-9B__R1_raw_prefix.jsonl": {
+      "bytes": 434976,
+      "sha256": "a1bdf904336c06af3a0dd71625d9ebf44faa0d56ca30fe0be257da7391315d89"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3.5-9B__R2_raw_fulldepth.jsonl": {
+      "bytes": 514008,
+      "sha256": "10a8adb0c3dd736cef3450297ca607eed3cb81b97a1d63d8ff8d033070a7418d"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3.5-9B__R3_memcompile_a.jsonl": {
+      "bytes": 510545,
+      "sha256": "414437e252a898f7374a03d8c4a017cfa25dd9517b52f272361a9e54055a0db7"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3.5-9B__R4_llm_summary_blind.jsonl": {
+      "bytes": 417789,
+      "sha256": "b7b82eef83bfc5d316994fc0426925235b7a43fa6f00aa42ec0c52386292b113"
+    },
+    "outputs/p0_scaling/single_call/Qwen__Qwen3.5-9B__R5_qcond_compress_on_fulldepth.jsonl": {
+      "bytes": 371003,
+      "sha256": "36077919cf8cfcbd09b07061b1eaf87d18ced55f13bf9af24b394622aaf7acf1"
+    },
+    "outputs/p0_scaling/single_call/claude-haiku-5-5__R1_raw_prefix.jsonl": {
+      "bytes": 240189,
+      "sha256": "60840dd83bced216ef62195e0bb811217025c593a75371d1bb9e5193f18d9726"
+    },
+    "outputs/p0_scaling/single_call/claude-haiku-5-5__R3_memcompile_a.jsonl": {
+      "bytes": 241213,
+      "sha256": "1b1c2e9ce0980426592152babe18f95ce5d883d73a1ea5e663439f865aa6b363"
+    },
+    "outputs/p0_scaling/single_call/claude-sonnet-5-5__R1_raw_prefix.jsonl": {
+      "bytes": 239076,
+      "sha256": "1b6846f326eddcfff6797b4f3dec365d35bc843c4802fa44d108fa71d2b6a709"
+    },
+    "outputs/p0_scaling/single_call/claude-sonnet-5-5__R3_memcompile_a.jsonl": {
+      "bytes": 241807,
+      "sha256": "f41dbb16ac9080eb11e232d274de9e4d0c10e9151f23ae6836374f3c14a17992"
+    },
+    "outputs/p0_scaling/single_call/gpt-5.4-mini__R1_raw_prefix.jsonl": {
+      "bytes": 240400,
+      "sha256": "d8aecfafc83b3a6ce7ad3b6fd5122e729329441725f353943cf857a0a6ea5a9f"
+    },
+    "outputs/p0_scaling/single_call/gpt-5.4-mini__R2_raw_fulldepth.jsonl": {
+      "bytes": 239999,
+      "sha256": "17006f79a2460ca5d7f02e7e2d3dc22b968c6c1b99b13dc4c06b5e162bb8cde2"
+    },
+    "outputs/p0_scaling/single_call/gpt-5.4-mini__R3_memcompile_a.jsonl": {
+      "bytes": 239600,
+      "sha256": "bab7550bca298613799ebccdebfaca032ed4e0a0d6bab6ef9d7fc0f47b166be8"
+    },
+    "outputs/p0_scaling/single_call/gpt-5.4-mini__R4_llm_summary_blind.jsonl": {
+      "bytes": 241886,
+      "sha256": "2108ce0e539d6d840ca94d68261612b37306c8a0cc3f98e94f3e23c6b7f29203"
+    },
+    "outputs/p0_scaling/single_call/gpt-5.4-mini__R5_qcond_compress_on_fulldepth.jsonl": {
+      "bytes": 241844,
+      "sha256": "d396a9fd52baeffdf416ea851a5858e08c3769e2a698091c2c5a8b69f2fc8b77"
+    },
+    "outputs/p0_scaling/single_call/gpt-5.4-nano__R1_raw_prefix.jsonl": {
+      "bytes": 240975,
+      "sha256": "870e4412567ca25e051811ddf453aace9d2a673222cb9b2dc983d89899b48018"
+    },
+    "outputs/p0_scaling/single_call/gpt-5.4-nano__R3_memcompile_a.jsonl": {
+      "bytes": 241198,
+      "sha256": "6de6180246f01eb61574acced20dd616901bcf1abdd38a1f4fd33498eb70ac5a"
+    },
+    "outputs/p0_scaling/single_call/gpt-6.2-sol__R1_raw_prefix.jsonl": {
+      "bytes": 240271,
+      "sha256": "ccc7aaaee50a4a85e177dea2202f20027e6de5427cd2c4c94baf4cb3a308c153"
+    },
+    "outputs/p0_scaling/single_call/gpt-6.2-sol__R2_raw_fulldepth.jsonl": {
+      "bytes": 240275,
+      "sha256": "faf766b1b98cb4905f5e5a7c91527f6e3d4bafb12a4fbb60e3d60b367e967e37"
+    },
+    "outputs/p0_scaling/single_call/gpt-6.2-sol__R3_memcompile_a.jsonl": {
+      "bytes": 239713,
+      "sha256": "f908ef17a2f4b29330a0377326a69d375a0f5896aaa53dbe3ff1ba79c6639201"
+    },
+    "outputs/p0_scaling/single_call/gpt-6.2-sol__R4_llm_summary_blind.jsonl": {
+      "bytes": 241424,
+      "sha256": "03a45ef94ed1b3d034aace97fdf924e5cc9b3fe2a28254134c944dbea845a16b"
+    },
+    "outputs/p0_scaling/single_call/gpt-6.2-sol__R5_qcond_compress_on_fulldepth.jsonl": {
+      "bytes": 242364,
+      "sha256": "9c50e9e7949fe4c7bf46f030316cd14765aaa910692cc899af8fe0b1f0f892fc"
+    },
+    "outputs/p0_scaling/single_call/qwen3.5-flash__R1_raw_prefix.jsonl": {
+      "bytes": 270773,
+      "sha256": "47a9fdf2fc5445e77fe39ff8e7e9a53f1dd4a3ab714f66d8041cad968d780dd1"
+    },
+    "outputs/p0_scaling/single_call/qwen3.5-flash__R3_memcompile_a.jsonl": {
+      "bytes": 254761,
+      "sha256": "852882475cc06e9e12d48b756cd1c1abd38c2014a87dd44a729e285646f1ebe6"
+    },
+    "outputs/p0_scaling/single_call/qwen3.5-plus__R1_raw_prefix.jsonl": {
+      "bytes": 482121,
+      "sha256": "cc87b312935d088b12dc86e0f08fd12b1cc11fa152cb78ecff49d36216800077"
+    },
+    "outputs/p0_scaling/single_call/qwen3.5-plus__R2_raw_fulldepth.jsonl": {
+      "bytes": 455498,
+      "sha256": "8e7439d47496a76ba72c1fdf21675b855f96f3441d5e848591c02849b68bc5a5"
+    },
+    "outputs/p0_scaling/single_call/qwen3.5-plus__R3_memcompile_a.jsonl": {
+      "bytes": 528321,
+      "sha256": "27f952932a5c5035b99af7f0a12970c18b396a97416ea46595226dad0e0c3217"
+    },
+    "outputs/p0_scaling/single_call/qwen3.5-plus__R4_llm_summary_blind.jsonl": {
+      "bytes": 445783,
+      "sha256": "c020cf4ac5e11d426b8f3e072ff905c6ae167475bc085e78a02edd1bbf25e84e"
+    },
+    "outputs/p0_scaling/single_call/qwen3.5-plus__R5_qcond_compress_on_fulldepth.jsonl": {
+      "bytes": 270835,
+      "sha256": "2fe4afdad077e52af632208aad16b449df0dda1ab611afa976955102e4380cff"
+    },
+    "outputs/p0_scaling/single_call/qwen3.8-max__R1_raw_prefix.jsonl": {
+      "bytes": 238966,
+      "sha256": "9fd9958720179ec35d60e6580438ecd03e17cea448bcc7821705df29f53460b9"
+    },
+    "outputs/p0_scaling/single_call/qwen3.8-max__R3_memcompile_a.jsonl": {
+      "bytes": 238583,
+      "sha256": "6e2dbdf97ffab231659eca32ac1044cdd15e7eb5ccf93c6034a720fc5257ae95"
+    },
+    "outputs/p0_scaling/single_call/qwen4-max__R1_raw_prefix.jsonl": {
+      "bytes": 246051,
+      "sha256": "32a890b27287f108672106433d5a742955fd0d96acfc606e43604ede4f0b2f13"
+    },
+    "outputs/p0_scaling/single_call/qwen4-max__R3_memcompile_a.jsonl": {
+      "bytes": 251346,
+      "sha256": "85ba89bd3d85e4bda43b4a9f28cb8ad6fe5f49a9d7a7336474a3d5ad301af238"
+    }
+  }
+}

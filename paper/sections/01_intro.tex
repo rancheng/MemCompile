@@ -3,15 +3,9 @@
 
 An agent can keep the exact observation that settles a future question and still answer the question wrongly.
 
-Here is a case from our data.
-While working in a ServiceNow portal, an agent opens a \emph{Report} record page.
-The page is recorded as an accessibility tree of 13{,}019 characters. On line 213 of 223, under a heading \emph{Related Links}, there is one button, \emph{Launch Dependency Assessment}.
-Later someone asks what the only entry under Related Links on that page is.
-Figure~\ref{fig:anatomy} shows four systems answering.
-A memory of prose notes says the excerpts do not show the section. Nobody wrote the link down, because nobody knew it would matter.
-A retrieval system says there is no such section. It indexes the first 6{,}000 characters of each state, and the link is at character 12{,}335.
-A small model given tools to search the archive and page through raw states reports that the entry was not found. The line was within its reach, among two hundred others, and two tool steps did not bring it to the line.
-The fourth system gives the right answer from a 36-line excerpt.
+While working in a ServiceNow portal, an agent opens a \emph{Report} record page. Its accessibility tree contains 13{,}019 characters. On line 213 of 223, under \emph{Related Links}, there is one button, \emph{Launch Dependency Assessment}. Later someone asks what the only entry under Related Links on that page is.
+
+Figure~\ref{fig:anatomy} shows four systems answering. A memory of prose notes says the excerpts do not show the section. Nobody wrote the link down, because nobody knew it would matter. A retrieval system says there is no such section. It indexes the first 6{,}000 characters of each state, and the link is at character 12{,}335. A small model given tools to search the archive and page through raw states reports that it could not find the entry. Two tool steps did not bring it to the relevant line. The fourth system answers correctly from a 36-line excerpt.
 
 \begin{figure}[t]
 \centering
@@ -20,94 +14,67 @@ The fourth system gives the right answer from a 36-line excerpt.
 \label{fig:anatomy}
 \end{figure}
 
-The three failures look alike from outside. They differ in whether the observation was \emph{retained}, whether retrieval made it \emph{accessible}, and whether the reader could \emph{use} the resulting representation.
-Much work on agent memory asks what a model should write down~\citep{packer2023memgpt,park2023generative,xu2025amem,chhikara2025mem0}.
-The example suggests a further question. If the original observations remain available, how much does a particular way of organising them add for the reader that will answer the question?
+The three failures look alike from outside. They differ in whether the observation was \emph{retained}, whether retrieval made it \emph{accessible}, and whether the reader could \emph{use} the resulting representation. Much work on agent memory asks what a model should write down~\citep{packer2023memgpt,park2023generative,xu2025amem,chhikara2025mem0}. The example suggests a further question. If the original observations remain available, how much does organising them add for the reader that will answer the question, given the time it has to search?
 
 \paragraph{The marginal value of memory.}
-Let $M$ be a memory design, $C$ the capability of the reader, $B$ the online compute budget and $D$ a distribution over questions and their associated histories.
-We define the marginal value of $M$ relative to raw-archive access as
+Let $M$ be a memory design, $C$ the capability of the reader, $B$ the online compute budget and $D$ a distribution over questions and their associated histories. We define the marginal value of $M$ relative to raw-archive access as
 \[
-  \Delta(M; C, B, D) \;=\; \mathbb{E}_D\big[\mathrm{Acc}(M, C, B) - \mathrm{Acc}(\mathrm{Raw}, C, B)\big].
+  \Delta(M;C,B,D)=\mathbb{E}_D\big[\mathrm{Acc}(M,C,B)-\mathrm{Acc}(\mathrm{Raw},C,B)\big].
 \]
-Here $\mathrm{Acc}$ is correctness on the sampled item, and $\mathrm{Raw}$ specifies a source-based comparison system operating under the stated budget.
-For a one-call reader the comparator retrieves raw observations. For an agent allowed to navigate, it can search and fetch directly from the archive.
-We report which operations the comparator can perform, since changing them changes the quantity being estimated.
-A common call limit fixes one component of $B$ while allowing prompt lengths to differ. When comparisons also impose token ceilings, we report those ceilings separately from actual expenditure.
+Here $\mathrm{Acc}$ is correctness on the sampled item. The comparator $\mathrm{Raw}$ retrieves observations for a one-call reader and can search and fetch from the archive when navigation is allowed. Throughout, $B$ describes the available operations and their limits. A policy may use less than its allowance. We distinguish call and step limits, token ceilings and realised expenditure, including any additional controller calls.
 
 Three questions organise the study.
 \begin{enumerate}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
-  \item \textbf{Reader capability.} How does $C$ change the sign and magnitude of $\Delta(M;C,B,D)$?
+  \item \textbf{Reader capability.} Does the value of compilation fall as readers become stronger, and does the answer depend on whether they can navigate?
   \item \textbf{Attribution.} How much of an apparent memory or multi-step reasoning gain comes from retention, retrieval and reranking, evidence representation, or reading?
-  \item \textbf{Compute allocation.} Under fixed online compute $B$, when does write-time preparation or compression conditioned on the arriving question beat raw retrieval?
+  \item \textbf{Compute allocation.} When should a system prepare evidence in advance, and when is it worth paying for compression after seeing the question?
 \end{enumerate}
 
 \paragraph{Setting and exposure.}
-We study question answering over agent execution logs with \lme{}~\citep{longmemevalv2}. Two archives each contain 100 trajectories recorded in enterprise and web applications~\citep{drouin2024workarena,zhou2024webarena}, with 145\,MB of accessibility trees in all and 422 questions about what the agent saw, what its actions changed, and how procedures run.
-The main comparison uses a frontier model and an open-weight model of 4 billion parameters that runs on one consumer GPU.
-We use 120 development questions and a fixed evaluation split of 302, which we call Locked-302.
-In Phase~1, ten frontier (\gpt{}) arms ran on all 422 questions, including the 165 Web questions in Locked-302.
-Before Phase~7, no 4B (\qwen{}) arm or \mc{} design had evaluated or inspected those 165 questions. Earlier 4B designs had evaluated the 137 Enterprise questions in Phase~4.
-We therefore distinguish the Web holdout for the 4B and compiler development process from the broader history of the study (Appendix~\ref{app:history}).
+We study question answering over agent execution logs with \lme{}~\citep{longmemevalv2}. Two archives each contain 100 trajectories recorded in enterprise and web applications~\citep{drouin2024workarena,zhou2024webarena}, with 145\,MB of accessibility trees in all and 422 questions about observations, action effects and procedures. We use 120 development questions and a fixed evaluation split of 302, which we call Locked-302. The original study compares a frontier model with an open-weight 4-billion-parameter reader that runs on one consumer GPU.
 
-\paragraph{1. Reader capability changes the value of a compact packet.}
-Our most direct comparison gives each reader exactly one model call with either raw retrieval (RAG) or the deterministic compiled representation (\mca{}).
-On the 112 Web answerable questions, compilation improves 4B accuracy by $14.29\pp$ and reduces frontier accuracy by $11.61\pp$ (Section~\ref{sec:frontier}).
-The paired difference between these gains is $+25.89\pp$ (95\% CI $[+13.39,+37.50]$, $p=0.00020$). With a prompt-matched RAG+CoT control for the 4B reader it is $+18.75\pp$ ($p=0.00080$).
-Both comparisons eliminate differences in tool steps and tool-call schemas. The interaction analysis is post hoc, and the frontier reader has no RAG+CoT arm.
-On the 98 Enterprise answerable questions, the readers gain $14.29\pp$ and $15.31\pp$ respectively. There, indexing only page prefixes often excludes the evidence altogether.
+In Phase~1, ten frontier (\gpt{}) arms ran on all 422 questions, including the 165 Web questions in Locked-302. Before Phase~7, no 4B (\qwen{}) arm or \mc{} design had evaluated or inspected those 165 questions. Earlier 4B designs had evaluated the 137 Enterprise questions in Phase~4. We therefore distinguish the Web holdout for 4B and compiler development from the broader history of the study (Appendix~\ref{app:history}). Our subsequent pre-registered experiments reuse the 210 answerable questions, comprising 112 Web and 98 Enterprise items. We call this deterministically graded subset DET-210.
 
-The more striking reversal among navigating agents is also harder to interpret.
-The frontier agent searches and fetches from the raw archive and answers 86.8\% of Locked-302, against 55.6\% for retrieval alone. Adding prose memory to its tools gives no apparent improvement.
-For the 4B model, the raw agent is the worst of seven arms at 21.2\%.
-These agents have different tool budgets and prompt expenditures, and the 4B run suffered tool-schema and answer-format failures (Figure~\ref{fig:crossover}). We use the paired one-call comparison to assess reader dependence without these navigation confounds.
+\paragraph{1. Capability and search budget jointly determine the value of compilation.}
+The contrast that motivated this study was striking. On the 112 Web answerable questions, deterministic \mca{} improved 4B accuracy by $14.29\pp$ and reduced frontier accuracy by $11.61\pp$ relative to raw retrieval (Section~\ref{sec:frontier}). The post hoc paired interaction was $+25.89\pp$ (95\% CI $[+13.39,+37.50]$, $p=0.00020$), or $+18.75\pp$ ($p=0.00080$) with a prompt-matched RAG+CoT control for the 4B reader. On the 98 Enterprise answerable questions the gains were $14.29\pp$ and $15.31\pp$ respectively. The frontier comparison spanned phases with different prompts and reasoning effort, and had no RAG+CoT arm (Table~\ref{tab:onecall_interaction}).
+
+The historical navigation results also suggested a reversal. A frontier agent searching raw logs scored 86.8\% on all of Locked-302, against 55.6\% for retrieval and 49.3\% for prose memory. Adding prose memory to its tools gave no apparent improvement. The 4B raw agent scored 21.2\%, the lowest of seven arms. These agents differed in step budgets, prompt expenditure and interface reliability (Figure~\ref{fig:crossover}).
+
+We therefore pre-registered three controlled experiments (Section~\ref{sec:p0_scaling}, Figure~\ref{fig:p0_scaling}). Together they cover 44 distinct model--policy cells and 9{,}240 answers, with no missing cells. Their central finding is a two-axis $(C,B)$ regime law for these archives.
+
+\emph{One call.} P0-1 tests twelve readers with a common prompt and decoding configuration. The predicted decline in the value of compilation fails its test. The within-Qwen slope is $+1.037\pp$ per rank (95\% CI $[-0.136,+2.211]$), opposite to the prediction. Compilation improves pooled accuracy for 11 of 12 readers. An exploratory analysis that recovers boxed answers when question instructions conflict with the JSON system prompt gives positive gains for all twelve. For \texttt{gpt-6.2-sol}, accuracy rises from 45.71\% to 60.00\% as mean reader tokens fall from 10{,}680 to 4{,}592. The earlier frontier Web loss does not reproduce.
+
+\emph{Four steps of raw navigation.} P0-2 gives five readers the same repaired harness, six raw tools and a four-step limit. Relative to this agent, one-call compilation leads by $6.67\pp$ at 4B and trails by $17.14\pp$ at the frontier. The paired difference is $+23.81\pp$ (95\% CI $[+14.76,+32.86]$, $p_{\rm Holm}=0.00015$). The ordering is close to changing at \texttt{qwen3.5-plus}, with substantial uncertainty at that tier. The anchor result is identical under both scoring rules. Strong readers benefit from compact evidence when constrained to one call and can gain still more by navigating the archive themselves.
 
 \paragraph{2. Evidence representation accounts for much of the small-reader gain.}
-With a 5{,}000-token packet, full \mc{} raises 4B accuracy on answerable Locked-302 questions from 37.6\% to 50.0\% against retrieval with a matched prompt, while prompt size falls by more than half (Section~\ref{sec:results_small}).
-The version that uses no model at write time already reaches 49.0\%.
-An ablation (Section~\ref{sec:dissect}) attributes most of the gain to deterministic views of what each action changed and how each episode ran. Reading full pages instead of prefixes gives one to five points that we cannot resolve, and the deduplication rule makes the store three times smaller without making the reader more accurate.
-A layer of model-written page names and procedures and a verification call before answering each changed held-out accuracy by about one point in either direction.
-A verifier that passed notes to the answerer made the frontier reader worse (Section~\ref{sec:verify}).
-For that reader, the deterministic compiled packets scored 60.9\% against 55.6\% for RAG on all items. Our advance hypothesis of superiority failed its test.
+In the original comparison, full \mc{} with a 5{,}000-token packet raises 4B accuracy on answerable Locked-302 questions from 37.6\% to 50.0\% over prompt-matched retrieval ($+12.4\pp$, 95\% CI $[4.8,20.0]$), while prompt size falls by more than half (Section~\ref{sec:results_small}). The version that uses no model at write time already reaches 49.0\%. An ablation (Section~\ref{sec:dissect}) attributes most of the gain to deterministic views of action effects and episode progress. Reading full pages instead of prefixes gives one to five points that we cannot resolve. The deduplication rule makes the store three times smaller without making the reader more accurate.
 
-Attribution also matters when a system appears to benefit from reasoning in steps.
-On XBench v3, histories exceed the reader's window. We hold that window fixed and compare systems under common online budget ceilings (Section~\ref{sec:beyond_lme}).
-At about 3.5k tokens, adding a cross-encoder and packing complete turns raises one-shot accuracy by $29.91\pp$.
-At 12K our multi-step reader beats that control by $8.10\pp$, but its $5.30\pp$ lead over chunked Map-Reduce is unresolved. At 16K the order reverses.
-In 21 of 30 sampled XBench questions both pieces of evidence were independently retrievable from the question alone (Appendix~\ref{app:postdec}). A task can reward finding several passages without requiring the first search result to guide the next search.
+A layer of model-written page names and procedures and a verification call before answering each changed held-out accuracy by about one point in either direction. A verifier that passed notes to the answerer made the frontier reader worse (Section~\ref{sec:verify}). For that reader, deterministic compiled packets scored 60.9\% against 55.6\% for RAG on all items. Our advance hypothesis of superiority failed its test.
+
+P0-3 extends the attribution analysis to five readers and five representations. For \texttt{gpt-6.2-sol}, full-depth raw windows improve on prefix retrieval by $1.90\pp$, and structured compilation adds another $12.38\pp$. Query-blind prose trails compilation for every reader. With boxed recovery, the deficits range from $13.81$ to $29.52\pp$.
+
+Attribution also matters when a system appears to benefit from reasoning in steps. On XBench v3, histories exceed the reader's 4{,}096-token window. We hold that window fixed and compare systems under common online budget ceilings (Section~\ref{sec:beyond_lme}). At about 3.5k tokens, adding a cross-encoder and packing complete turns raises one-shot accuracy from 31.15\% to 61.06\%, a gain of $29.91\pp$. At 12K our multi-step reader beats that control by $8.10\pp$, but its $5.30\pp$ lead over chunked Map-Reduce is unresolved. At 16K the order reverses. Multi-step reading fails all three superiority tests against the strongest budget controls. In 21 of 30 sampled XBench questions both pieces of evidence were independently retrievable from the question alone (Appendix~\ref{app:postdec}). A task can reward finding several passages without requiring one search result to guide the next search.
 
 \paragraph{3. The timing of compression changes what the writer can know.}
-Across five query-blind write-time approaches, none passed its primary superiority test against retrieval from source.
-We observed consolidated notes displacing passages and readers stopping early, and traced losses from a trained linker to the particular turns its neighbours displaced.
+Across five query-blind write-time approaches, none passed its primary superiority test against retrieval from source. We observed consolidated notes displacing passages and readers stopping early, and traced losses from a trained linker to the turns its neighbours displaced.
+
+P0-3 gives a frontier compressor the question and the exact full-depth packet that the unassisted reader would receive. Verbatim extraction raises 4B accuracy from 32.86\% to 38.10\% and changes frontier accuracy from 47.62\% to 45.71\%. The pre-registered interaction is $+7.14\pp$ (95\% CI $[+0.95,+13.33]$, $p_{\rm Holm}=0.0462$). At 4B the final reader consumes 524.9 tokens. The compressor adds 4{,}457.1, bringing online deployment to 4{,}982.0 tokens per question.
+
 Under the benchmark's own protocol, frozen one-call \mc{} with a fixed 9B reader scores 45.5\% on 451 questions, against published figures of 42.8\% and 51.0\% for one-shot retrieval and 58.6\% to 74.9\% for agents that take many steps at query time (Section~\ref{sec:official}). Two expectations we registered for that comparison failed.
 
-Query-conditioned compression offers a different allocation of work.
-After the question arrives, a strong MemOS-V9 controller searches the source archive and writes a short brief for the 9B reader. On Small, the final reader receives 628 tokens on average against 4{,}984 for AgentRunbook-C, a $7.9\times$ reduction.
-With the same controller, the two systems score 88.7\% and 84.3\% on all 451 questions. The difference on the 331 held-out questions is unresolved (286 versus 276, $p=0.099$).
-The saving applies to the final reader's input. The controller's search and synthesis consume additional online tokens, so this comparison leaves the equal-total-budget question open.
+In MemOS-V9, a strong controller searches the source archive after seeing the question and writes a short brief for the 9B reader. On Small, the final reader receives 628 tokens on average against 4{,}984 for AgentRunbook-C, a $7.9\times$ reduction. With the same controller, the two systems score 88.7\% and 84.3\% on all 451 questions. The difference on the 331 held-out questions is unresolved (286 versus 276, $p=0.099$). The controller's search and synthesis consume additional online tokens, leaving the equal-total-budget question open.
 
 \paragraph{The method.}
-\mc{} (Section~\ref{sec:method}) is source-preserving. It keeps the raw archive and builds a separate index of verbatim windows of at most 36 denoised lines.
-A window is stored only if it contains a normalised line or an adjacent pair of lines absent from the stored windows for that route.
-We prove a coverage-preserving compilation guarantee for these lines and pairs and bound the cost of a small insertion independently of page length (Theorem~\ref{thm:bigram}).
-On the two archives the gate stores 8{,}111 and 5{,}611 units where plain windowing produces 42{,}769 and 41{,}173.
-The same pass derives units for state-to-state changes, per-page schemas and episode timelines.
-At read time, retrieval fills a quota per kind of unit, exact search over the raw archive answers the question ``does this string occur anywhere?'', and one model call reads the result.
+\mc{} (Section~\ref{sec:method}) keeps the raw archive and builds a separate index of verbatim windows of at most 36 denoised lines. A window is stored only if it contains a normalised line or an adjacent pair of lines absent from the stored windows for that route. We prove a coverage-preserving compilation guarantee for these lines and pairs and bound the cost of a small insertion independently of page length (Theorem~\ref{thm:bigram}). On the two archives the gate stores 8{,}111 and 5{,}611 units where plain windowing produces 42{,}769 and 41{,}173. The same pass derives units for state-to-state changes, per-page schemas and episode timelines. At read time, retrieval fills a quota per kind of unit, exact search over the raw archive answers the question ``does this string occur anywhere?'', and one model call reads the result.
 
 \paragraph{Scope of the observations.}
-The positive result for full \mc{} concerns one small reader on one benchmark with two archives.
-The gain over prompt-matched retrieval is about twelve points pooled, seventeen on Enterprise and eight on Web. The Web result is the cleaner test of 4B development and is not significant on its own for the one-call system (Section~\ref{sec:results_small}).
-That within-reader test differs from the paired interaction between readers for deterministic \mca{}.
-The compiled system answers 50\% of answerable questions, and procedure questions do not improve at all.
-The method saves prompt tokens and, as we implemented it, does not save time.
-The raw archive remains intact, but the theorem covers only normalised lines and adjacent pairs in denoised visits. A character cap reduces distinct-line coverage to about 99.9\% in the frozen implementation (Section~\ref{sec:compile}).
-The follow-up experiments concern separate readers, archives and interventions.
-The 107 XBench questions had been evaluated eight times during development, and the 19 environments leave wide intervals on paired differences.
-We use these results to account for observed gains and failures without treating the split as a fresh holdout or the task as a test of sequential reasoning.
+The original gain for full \mc{} over prompt-matched 4B retrieval is about twelve points pooled, seventeen on Enterprise and eight on Web. The Web result is the cleaner test of 4B development and is not significant on its own for the one-call system (Section~\ref{sec:results_small}). The compiled system answers 50\% of answerable questions, and procedure questions do not improve at all. The method saves prompt tokens and, as implemented, does not save time. The theorem covers normalised lines and adjacent pairs in denoised visits. A character cap reduces distinct-line coverage to about 99.9\% in the frozen implementation (Section~\ref{sec:compile}).
+
+The pre-registered sweep broadens the reader comparison on these same archives. Its interaction tests concern specified policies and capability coordinates. The 107 XBench questions had been evaluated eight times during development, and the 19 environments leave wide intervals on paired differences. In a separate forum pilot, blind reviewers classified 54 of 55 questions as independent lookups joined together. We distinguish these tasks from sequential reasoning throughout.
 
 \paragraph{Contributions.}
-(i) A two-reader study of ten memory and retrieval designs on agent logs, augmented with paired one-call tests of how the value of compilation changes across readers and domains.
-(ii) \mc{}, a deterministic compiler with a coverage guarantee, and its evaluation, including an ablation of its parts and a measurement of where questions are lost (Section~\ref{sec:dissect}).
+(i) A pre-registered study of capability, budget and representation on DET-210, comprising a twelve-reader one-call sweep, a five-reader comparison with repaired raw navigation, and a five-way representation experiment with explicit compressor accounting (Section~\ref{sec:p0_scaling}).
+(ii) A two-reader study of ten memory and retrieval designs on agent logs, together with \mc{}, its coverage guarantee, component ablations and an analysis of where questions are lost (Section~\ref{sec:dissect}).
 (iii) A fixed-window comparison of one-shot and multi-step reading at explicit token budgets, an analysis of five attempts to improve retrieval by writing before the question arrives (Section~\ref{sec:beyond_lme}), and an equal-controller study of query-conditioned compression.
-(iv) Audits of the grader, a confound in one of our comparisons, the evidence requirements of the questions, and the cost of constructing questions that require a genuine bridge between threads (Appendices~\ref{app:failures} and~\ref{app:postdec}).
+(iv) Audits of the grader, interface and answer-format confounds, the evidence requirements of the questions, and the cost of constructing questions that require a genuine bridge between threads (Appendices~\ref{app:failures} and~\ref{app:postdec}).
 (v) A release containing the frozen research code, one row per arm and question, the scripts that rebuild every figure, and a library whose bare tier has no third-party dependencies.
