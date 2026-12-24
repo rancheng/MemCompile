@@ -2,13 +2,14 @@
 \label{sec:official}
 
 Everything above uses our own split, prompts and readers.
-The benchmark also defines a protocol of its own, in which a memory system ingests the trajectories, returns a context for each question, and a fixed reader, Qwen3.5-9B with thinking enabled, answers from that context; and its authors report six systems under it on the 451 questions of the Small tier~\citep{longmemevalv2}.
+The benchmark also defines a protocol in which a memory system ingests the trajectories, returns a context for each question, and a fixed reader, Qwen3.5-9B with thinking enabled, answers from that context. Its authors report six systems under this protocol on the 451 questions of the Small tier~\citep{longmemevalv2}.
 We ran the frozen one-call \mc{} through the benchmark's harness, unchanged, as a test of how the method stands outside the setting it was developed in.
-Before any reader call we wrote down three expectations against the published point estimates: that \mc{} would exceed retrieval with notes (51.0\%), that it might exceed the retrieval-based agent (58.6\%), and that it would fall short of the coding agents (69.9\% and above).
+Before any reader call we wrote down three expectations against the published point estimates. We expected \mc{} to exceed retrieval with notes (51.0\%), considered it possible that it would exceed the retrieval-based agent (58.6\%), and expected it to fall short of the coding agents (69.9\% and above).
+We then used the same fixed reader to study a distinct allocation of compute in which a controller sees the question before compressing the evidence.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{\lme{} Small under the benchmark's protocol ($n=451$, reader Qwen3.5-9B).} Rows marked \emph{pub.}\ are the point estimates reported by the benchmark's authors; rows marked \emph{ours} are single local runs through the same official harness, with 95\% Wilson intervals. Workflow and static include their false-premise variants, as in the published table. Latency is mean online query-time cost per question excluding the reader. $^{\dagger}$Post hoc. $^{\ddagger}$Mem0 was given the first 6{,}000 characters of each state (see text). The rows below the second rule are our runs of multi-step systems with the controller named in the second column; AgentRunbook-C there is the benchmark's own unmodified module. Our runs cap the memory context at 8{,}500 tokens because the reader is served with a 32K window.}
+\caption{\textbf{\lme{} Small under the benchmark's protocol ($n=451$, reader Qwen3.5-9B).} Rows marked \emph{pub.}\ are the point estimates reported by the benchmark's authors. Rows marked \emph{ours} are single local runs through the same official harness, with 95\% Wilson intervals. Workflow and static include their false-premise variants, as in the published table. Latency is mean online query-time cost per question excluding the reader. $^{\dagger}$Post hoc. $^{\ddagger}$Mem0 was given the first 6{,}000 characters of each state (see text). The rows below the second rule are our runs of multi-step systems with the controller named in the second column. AgentRunbook-C there is the benchmark's own unmodified module. Our runs cap the memory context at 8{,}500 tokens because the reader is served with a 32K window.}
 \label{tab:official}
 \tablefont\setlength{\tabcolsep}{3.4pt}
 \resizebox{\linewidth}{!}{%
@@ -46,46 +47,62 @@ AgentRunbook-C, benchmark code & \texttt{claude-sonnet-5-5} & 83.6 \ci{79.9, 86.
 \paragraph{Frozen one-call \mc{} is not the state of the art on this benchmark.}
 The frozen one-call system answers 205 of 451 questions, 45.5\% (Table~\ref{tab:official}).
 For this frozen one-call arm, the first two pre-registered expectations failed and the third held.
-\mc{} is nominally above published retrieval over slices (42.8\%), a difference its interval does not resolve; it is below retrieval with notes (51.0\%, just outside the interval), 13 points below the retrieval-based agent and 24 to 29 points below the two coding agents.
-Among systems we could run ourselves, it is far above Mem0~\citep{chhikara2025mem0} (12.6\%; $+167/{-}19$ paired), with a caveat on that baseline given below.
+\mc{} is nominally above published retrieval over slices (42.8\%), a difference its interval does not resolve. It is below retrieval with notes (51.0\%, just outside the interval), 13 points below the retrieval-based agent and 24 to 29 points below the two coding agents.
+Among systems we could run ourselves, it is far above Mem0~\citep{chhikara2025mem0} (12.6\%, $+167/{-}19$ paired), with a caveat on that baseline given below.
 Our no-retrieval run scores 3.1\% against a published 1.3\%, which suggests the reader and grading are not materially more lenient in our hands.
 
 \begin{figure}[t]
 \centering
 \input{figures/fig_official}
-\caption{\textbf{Accuracy against query-time latency under the benchmark's protocol.} Hollow markers are published point estimates; filled markers are our runs (bar: 95\% Wilson interval). The systems to the right of the dashed line take several retrieval or tool steps per question, and the two highest use a frontier model to do so.}
+\caption{\textbf{Accuracy against query-time latency under the benchmark's protocol.} Hollow markers are published point estimates. Filled markers are our runs with 95\% Wilson intervals. The systems to the right of the dashed line take several retrieval or tool steps per question, and the two highest use a frontier model to do so.}
 \label{fig:official}
 \end{figure}
 
 \paragraph{The systems above it navigate.}
 Table~\ref{tab:official} and Figure~\ref{fig:official} separate into the same two tiers as Table~\ref{tab:frontier_locked}.
-Systems that retrieve once score between 43\% and 51\%.
+The competitive systems that retrieve once score between 43\% and 51\%.
 Systems that take many steps at query time score between 59\% and 89\%, at 27 to 177 seconds per question, and the strongest ones use a frontier-class model for those steps even though the final reader is the same 9B model.
-This is the result of Section~\ref{sec:frontier} seen from outside: a one-call packet, however it is compiled, does not substitute for a reader or controller that can search again.
+As in Section~\ref{sec:frontier}, the navigating systems can search again when the first evidence proves insufficient. Their accuracy comes with additional online computation.
 
-\paragraph{Equal-controller comparison: the published margin is the controller.}
-We built two multi-step systems on a lossless SQLite/FTS5 store of every recorded state.
-MemOS-V8.1 drives ten structured tools through a five-turn protocol and compiles host-verified evidence; it scores 369/451 (81.8\%), 6.9 points above the published AgentRunbook-C.
+\paragraph{Equal-controller comparison.}
+We built two multi-step systems on a source-preserving SQLite/FTS5 store of every recorded state.
+MemOS-V8.1 drives ten structured tools through a five-turn protocol and compiles host-verified evidence. It scores 369/451 (81.8\%), 6.9 points above the published AgentRunbook-C.
 That margin does not survive an equal-controller comparison.
-The benchmark's own, unmodified AgentRunbook-C module, driven by the same \texttt{gpt-6.2-sol} (low) controller with the same reader and judge, scores 380/451 (84.3\%), and 385/451 at its default effort; against the latter V8.1 is behind ($+21/{-}37$, exact McNemar $p=0.048$).
-The pre-registered falsifier fired, and we attribute the gain over the published row to the controller model, not to the memory architecture.
-An earlier version of this comparison used our own re-implementation of AgentRunbook-C, which scores 355/451, 25 questions below the benchmark's code ($+37/{-}12$, $p=0.0005$); a re-implemented baseline would have turned a deficit into an apparent win.
+The benchmark's own, unmodified AgentRunbook-C module, driven by the same \texttt{gpt-6.2-sol} (low) controller with the same reader and judge, scores 380/451 (84.3\%), and 385/451 at its default effort. Against the latter V8.1 is behind ($+21/{-}37$, exact McNemar $p=0.048$).
+The pre-registered falsifier fired, and the controller change accounts for the apparent gain over the published row.
+An earlier version of this comparison used our own re-implementation of AgentRunbook-C, which scores 355/451, 25 questions below the benchmark's code ($+37/{-}12$, $p=0.0005$). A re-implemented baseline would have turned a deficit into an apparent win.
 
-\paragraph{MemOS-V9: a small lead that is not resolved on held-out questions.}
-MemOS-V9 keeps the benchmark's free-shell agent loop and changes three things: the agent queries the lossless index through a command-line tool, it is told to treat screenshots as the authority for visual questions and to audit the question's presuppositions, and the reader receives only the agent's brief (about 370 tokens of memory context, against about 4{,}700 for AgentRunbook-C).
-We froze it after development on 120 questions and pre-registered the test on the other 331: a lead needed $p<0.05$, a large margin needed five points.
+\paragraph{MemOS-V9 separates query-conditioned compression from write-time selection.}
+A query-blind writer has to anticipate which observations will matter. Across our five write-time paradigms, selecting or promoting records before seeing the question repeatedly failed to establish superiority over source retrieval (Section~\ref{sec:beyond_lme}).
+A query-conditioned compressor can use the actual question to decide which details to preserve in the reader's brief.
+MemOS-V9 retains the benchmark's free-shell agent loop. A strong controller searches the raw source archive through a command-line interface to the index, treats screenshots as the authority for visual questions, and audits the question's presuppositions. It then synthesises a brief that becomes the only memory context supplied to the 9B reader.
+
+\begin{finding}
+\textbf{The final reader receives $7.9\times$ fewer input tokens.}
+On Small, MemOS-V9 gives the 9B reader an average of 628 prompt tokens, against 4{,}984 for AgentRunbook-C. With the same \gpt{} (low) controller, the systems score 400/451 (88.7\%) and 380/451 (84.3\%) respectively.
+The held-out difference is unresolved (286 versus 276 of 331, $p=0.099$).
+The controller's search and synthesis tokens are paid separately. The reduction concerns the final reader input and does not establish a reduction in total online compute.
+\end{finding}
+
+The memory-context portion alone is about 370 tokens for V9 against about 4{,}700 for AgentRunbook-C. The larger figures above include the rest of the final reader prompt.
+The controller and search stage also take time, averaging 42.1 seconds for V9 and 34.4 seconds for the equal-controller baseline, excluding the reader.
+Because V9 changes the search interface and instructions as well as the brief, the experiment evaluates a complete query-conditioned system. An isolated estimate of the effect of shortening the brief would require holding the controller's retrieved evidence fixed.
+
+\paragraph{The accuracy lead is unresolved on held-out questions.}
+We froze V9 after development on 120 questions and pre-registered the test on the other 331. A lead needed $p<0.05$, and a large margin needed five points.
 V9 scores 400/451 (88.7\%).
-On the 331 held-out questions it scores 286 against 276 for the baseline at equal controller ($+20/{-}10$, $p=0.099$) and 278 for the baseline at its default effort ($p=0.22$): neither criterion is met.
-A second independent pass of the frozen system scores 392/451, with a held-out lead of five questions; the two-pass mean lead is 2.6 points.
+On the 331 held-out questions it scores 286 against 276 for the baseline at equal controller ($+20/{-}10$, $p=0.099$) and 278 for the baseline at its default effort ($p=0.22$). Neither criterion is met.
+A second independent pass of the frozen system scores 392/451, with a held-out lead of five questions. The two-pass mean lead is 2.6 points.
 On its own development questions V9 scores 95\%, nine points above its held-out accuracy, where the baseline's two figures differ by three.
-With \texttt{claude-sonnet-5-5} as the controller of both systems the held-out scores are 280 and 275 ($+21/{-}16$, $p=0.51$), and V9's development-set score falls to 86.7\%: the instruction had been fitted to one controller.
+With \texttt{claude-sonnet-5-5} as the controller of both systems the held-out scores are 280 and 275 ($+21/{-}16$, $p=0.51$), and V9's development-set score falls to 86.7\%. The instruction appears to have been fitted to one controller.
 The one advantage that appears under both controllers is on false-premise questions ($+15/{-}7$ and $+16/{-}5$ of 128, the latter $p=0.027$).
+
 A further variant that adjudicates three independent drafts scored 112/120 on development questions against 111, 114 and 111 for single passes, and was dropped.
 Three further variants were tried on 230 inspectable questions with the second controller, where V9 and the official baseline both score 200.
-Per-trajectory field notes written at ingest by a question-agnostic agent and exposed to the query agent scored 198; the notes were read in all 230 sessions and changed which questions were right, not how many.
+Per-trajectory field notes written at ingest by a question-agnostic agent and exposed to the query agent scored 198. The notes were read in all 230 sessions and changed which questions were right, with little change in the total.
 Adjudication over two independent drafts scored 202.
-Re-reading the same briefs with one advisory line removed scored 196, which is the spread of the reader alone: it samples at temperature 0.6.
-Across these five runs 173 questions are right every time, 12 are wrong every time and 45 flip; a majority over any three runs gives 199--207 and an oracle choice among all five gives 218.
+Re-reading the same briefs with one advisory line removed scored 196, illustrating the spread of the reader alone, which samples at temperature 0.6.
+Across these five runs 173 questions are right every time, 12 are wrong every time and 45 flip. A majority over any three runs gives 199--207 and an oracle choice among all five gives 218.
 None of the three was taken to the untouched 221 held-out questions.
 Re-grading the 156 judged items of every arm with a judge from a second model family moves no total by more than two questions.
 
@@ -93,7 +110,7 @@ Re-grading the 156 judged items of every arm with a judge from a second model fa
 The Medium tier gives each question a haystack of 500 trajectories instead of 100.
 We pre-registered the expectation that an indexed store would pull ahead of the baseline's flat summary files as the haystack grows.
 It does not.
-With the \texttt{claude-sonnet-5-5} controller V9 scores 369/451 and AgentRunbook-C 363/451; on the 331 held-out questions both score 272 ($+20/{-}20$).
+With the \texttt{claude-sonnet-5-5} controller V9 scores 369/451 and AgentRunbook-C 363/451. On the 331 held-out questions both score 272 ($+20/{-}20$).
 With the \texttt{gpt-6.2-sol} (low) controller V9 scores 389/451 against 368/451 overall ($+41/{-}20$, $p=0.0099$, driven by $+13/{-}3$ on the 120 development questions), and 279 against 268 on the 331 held-out questions ($+28/{-}17$, $p=0.135$, not statistically resolved).
 Both systems lose about three points from Small to Medium, and the baseline's query time is unchanged (32\,s against 27\,s), because its agent searches the summary files on disk and never reads them whole.
 
@@ -104,10 +121,10 @@ We have not run that system and cannot say whether the five points come from the
 
 \paragraph{Where the questions are lost.}
 Of the 246 questions \mc{} misses, 85 are false-premise questions (it answers 43 of 128).
-On 57 of these the reader returns a bare \code{UNKNOWN}, which the protocol scores as wrong because it requires an explanation of the flaw; a short packet rarely contains enough to show that a premise is false.
-Of the 226 answerable questions with a phrase answer, the gold phrase is in the packet for 159 (70\%), and the reader answers 107 of those; 55 are lost because the phrase never reached the reader and 52 although it did.
+On 57 of these the reader returns a bare \code{UNKNOWN}, which the protocol scores as wrong because it requires an explanation of the flaw. A short packet rarely contains enough to show that a premise is false.
+Of the 226 answerable questions with a phrase answer, the gold phrase is in the packet for 159 (70\%), and the reader answers 107 of those. Of the errors, 55 are lost because the phrase never reached the reader and 52 although it did.
 The remaining losses are 33 of 69 multiple-choice questions and 21 of the 28 judged questions about errors, which come with a screenshot that our retrieval, driven by the question text alone, does not use.
-If the reader had answered every phrase question whose answer was in the packet, the overall score would have been about 57\%, still below the retrieval-based agent: on this protocol the packet, not only the reading of it, is the limit.
+If the reader had answered every phrase question whose answer was in the packet, the overall score would have been about 57\%, still below the retrieval-based agent. Both evidence delivery and reading limit this system.
 
 \paragraph{A wider packet does not help.}
 The frozen packet is about 4{,}700 tokens, sized for a 4B reader, and the protocol permits far more.
@@ -117,12 +134,14 @@ The arm scores 46.8\%, $+34/{-}28$ against the frozen system ($p=0.53$), and its
 The test is weak, since the packet is still a small fraction of what the protocol allows, but it gives no support to the idea that the frozen system was merely starved of context.
 
 \paragraph{What the comparison does and does not license.}
-The published rows are point estimates from another laboratory, and our runs differ from theirs in ways we could not remove: our judge for the 156 model-graded items is \gpt{} where the protocol specifies another model, the reader was served on one 24\,GB GPU with a 32K window, and each of our arms was run once at the protocol's sampling temperature.
-The Mem0 row is the open-source library with its default prompts, a 4B model for extraction and the first 6{,}000 characters of each state as input, because ingesting full states would have taken about ten hours on our hardware; 27\% of its write calls stored nothing, and what it stored is mostly a restatement of the agent's goal and action.
-It shows that extraction over page prefixes fails here, not what Mem0 could do with full pages and a stronger writer.
+The published rows are point estimates from another laboratory, and our runs differ from theirs in several ways.
+Our judge for the 156 model-graded items is \gpt{} where the protocol specifies another model, the reader was served on one 24\,GB GPU with a 32K window, and the primary rows report individual runs at the protocol's sampling temperature.
+The Mem0 row is the open-source library with its default prompts, a 4B model for extraction and the first 6{,}000 characters of each state as input, because ingesting full states would have taken about ten hours on our hardware. Of its write calls, 27\% stored nothing, and what it stored is mostly a restatement of the agent's goal and action.
+This measures extraction over page prefixes. The performance of Mem0 with full pages and a stronger writer remains open.
 Details are in Appendix~\ref{app:official}.
-With those limits stated, the official-protocol results separate cleanly into two regimes.
-Compiling the archive for one-shot retrieval is worth about twelve points to a 4B reader against matched retrieval on our split (Section~\ref{sec:results_small}), yet under the benchmark's protocol with a 9B thinking reader frozen one-call \mc{} (45.5\%) sits level with plain retrieval and behind every multi-step system.
-Moving to a multi-step controller over a lossless store raises accuracy to between 82\% and 89\%, but the benchmark's own agentic baseline reaches 84\% to 85\% with the same controller, and none of our three systems leads it by a resolved margin on questions we did not develop on, at either haystack size.
-What our multi-step systems do show is that the reader needs very little: V9 matches or exceeds the baseline while handing the 9B reader about one eighth of the prompt (628 against 4{,}984 tokens on average).
-The 156 judged items were graded by \texttt{gpt-6.2-sol} and re-graded by \texttt{claude-opus-5-5}; the controller of the published rows (GPT-5.4-mini) and the protocol's judge were not reachable from our account, so the published rows and ours are not like-for-like.
+
+The official-protocol results distinguish write-time preparation for one-shot retrieval from query-conditioned compression by a navigating controller.
+Compiling the archive is worth about twelve points to a 4B reader against matched retrieval on our split (Section~\ref{sec:results_small}), yet under the benchmark's protocol with a 9B thinking reader frozen one-call \mc{} (45.5\%) sits level with plain retrieval and behind every multi-step system.
+Moving to a multi-step controller over a source-preserving store raises accuracy to between 82\% and 89\%, but the benchmark's own agentic baseline reaches 84\% to 85\% with the same controller, and none of our three systems leads it by a resolved margin on questions we did not develop on, at either haystack size.
+V9 demonstrates that a controller with access to the question and the source can deliver a much shorter final reader prompt while retaining competitive observed accuracy. Establishing an advantage at fixed total online compute requires accounting for every controller call as well as the final reader.
+The 156 judged items were graded by \texttt{gpt-6.2-sol} and re-graded by \texttt{claude-opus-5-5}. The controller of the published rows (GPT-5.4-mini) and the protocol's judge were not reachable from our account, so the published rows and ours are not like-for-like.

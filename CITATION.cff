@@ -27,7 +27,7 @@ keywords:
   - reproducibility
 preferred-citation:
   type: report
-  title: "When Does Agent Memory Help? Lossless Compilation, Equal-Budget Attribution, and Empirical Limits of Write-Time Memory"
+  title: "Do Stronger Models Need Less Memory? How Reader Capability, Evidence Representation, and Compute Budget Govern Long-Horizon Agent Memory"
   authors:
     - family-names: Cheng
       given-names: Ran

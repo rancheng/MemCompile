@@ -1,16 +1,17 @@
-\section{\mc{}: compile once, keep everything, read a small packet}
+\section{\mc{}: source-preserving compilation for a small evidence packet}
 \label{sec:method}
 
-\mc{} rests on one decision: the writer does not decide what matters.
-It keeps the raw archive untouched, and next to it builds a store of small verbatim units in which each distinct piece of page content appears once.
-The reader then works from a short packet of those units instead of from whole states.
+\mc{} separates retention from preparation.
+It keeps the raw archive untouched and builds a second store of small verbatim windows and deterministic views of the observed states.
+The gate admits windows that contribute a previously unseen line or adjacent pair. Individual lines can occur in several admitted windows.
+The reader then works from a short packet of retrieved evidence, with the raw archive available for exact search.
 Figure~\ref{fig:system} shows the two halves.
-The method is deliberately plain. It is closer to careful indexing than to a new retrieval model, and every step before the optional model pass is deterministic.
+Every step before the optional model pass is deterministic.
 
 \begin{figure}[t]
 \centering
 \resizebox{\linewidth}{!}{\input{figures/fig_system}}
-\caption{\textbf{\mc{} in one picture.} \emph{Write time:} every state is denoised, cut into windows, and passed through a per-route gate that stores a window only if it contributes a new line or a new adjacent pair of lines. Counts are Enterprise / Web. The raw archive is retained for exact search. \emph{Read time:} units are retrieved with a quota per unit kind, joined with exact tool results into a packet of at most 18{,}500 characters, and answered in one call. An optional second call may reorder or add evidence; its own text is not passed on.}
+\caption{\textbf{\mc{} in one picture.} \emph{Write time.} Every state is denoised, cut into windows, and passed through a per-route gate that stores a window only if it contributes a new line or a new adjacent pair of lines. Counts are Enterprise / Web. The raw archive is retained for exact search. \emph{Read time.} Units are retrieved with a quota per unit kind, joined with exact tool results into a packet of at most 18{,}500 characters, and answered in one call. An optional second call may reorder or add evidence. Its own text is not passed on.}
 \label{fig:system}
 \end{figure}
 
@@ -18,11 +19,11 @@ The method is deliberately plain. It is closer to careful indexing than to a new
 \label{sec:compile}
 
 \paragraph{Denoise.}
-For each state we drop three kinds of lines: large navigation and banner blocks (an indented subtree of 10 or more lines that is at most 65\% of the page), structural wrappers with no label (\code{generic}, \code{none}, \code{LineBreak} and similar), and a text node that repeats the label of the line above it.
+For each state we drop three kinds of lines. These are large navigation and banner blocks (an indented subtree of 10 or more lines that is at most 65\% of the page), structural wrappers with no label (\code{generic}, \code{none}, \code{LineBreak} and similar), and a text node that repeats the label of the line above it.
 We also strip element ids and a few attributes that carry no content (\code{visible}, \code{clickable}).
 Each surviving line keeps its original line number, so any unit can be traced back to an exact span of the raw state.
 Denoising keeps 87.9\% of lines on Enterprise and 74.3\% on Web.
-It is the one lossy step in the pipeline, which is why the raw archive stays available to the reader's exact-search tools.
+The derived index therefore omits some source content. The reader's exact-search tools retain access to the original observations.
 
 \paragraph{Window.}
 The denoised lines of a state are cut into windows of up to $W{=}36$ lines with an overlap of $O{=}5$.
@@ -33,7 +34,7 @@ Fixed windows interact badly with repetition.
 If a page gains one status banner at the top between two visits, every window below it shifts by one line, every window's text changes, and exact-match deduplication stores the whole page again (Figure~\ref{fig:gate}).
 Content-defined chunking solves a similar problem for file synchronisation by choosing boundaries from the content itself~\citep{muthitacharoen2001lbfs}.
 We use a simpler rule that fits line-structured pages.
-For each route $r$ (the URL path with ids removed) we keep two sets: $S_1(r)$, the lines seen so far, and $S_2(r)$, the adjacent pairs of lines seen so far, both after a normalisation $\nu$ that removes line numbers, collapses whitespace and folds case.
+For each route $r$ (the URL path with ids removed) we keep two sets, $S_1(r)$ for the lines seen so far and $S_2(r)$ for the adjacent pairs of lines seen so far, both after a normalisation $\nu$ that removes line numbers, collapses whitespace and folds case.
 A window $c=(\ell_a,\dots,\ell_b)$ on route $r$ is stored as a \code{ui} unit if and only if
 \begin{equation}
   \exists\, i\in[a,b]:\ \nu(\ell_i)\notin S_1(r)
@@ -42,12 +43,12 @@ A window $c=(\ell_a,\dots,\ell_b)$ on route $r$ is stored as a \code{ui} unit if
   \label{eq:gate}
 \end{equation}
 after which all of its lines and pairs are added to $S_1(r)$ and $S_2(r)$.
-Pairs are tracked, and not only lines, because many questions are about adjacency: what sits under a heading, what lies between two buttons, in what order the tabs appear.
+We track pairs because many questions concern local adjacency, such as what sits under a heading or which control immediately follows a particular button.
 
 \begin{figure}[t]
 \centering
 \resizebox{\linewidth}{!}{\input{figures/fig_gate}}
-\caption{\textbf{Why a gate on lines and adjacent pairs.} A toy page of 12 lines is visited twice; the second visit has one extra banner line. With exact-match deduplication every shifted window is new. The gate stores only the window that contains the new line and its new neighbour pair. Section-boundary snapping is omitted from the toy for clarity.}
+\caption{\textbf{Why a gate on lines and adjacent pairs.} A toy page of 12 lines is visited twice. The second visit has one extra banner line. With exact-match deduplication every shifted window is new. The gate stores only the window that contains the new line and its new neighbour pair. Section-boundary snapping is omitted from the toy for clarity.}
 \label{fig:gate}
 \end{figure}
 
@@ -65,13 +66,25 @@ Let consecutive windows overlap by at least one line, and let $\mathcal{U}(r)$ b
 \end{proof}
 
 With our settings $s=W-O=31$ without boundary snapping and $s\ge 11$ with it, so one inserted banner costs at most two to four units however long the page is.
-A deletion creates one new adjacent pair and is covered by the same argument.
+A deletion creates at most one new adjacent pair and is covered by the same argument.
 
 \paragraph{What the theorem does and does not promise.}
-Coverage is stated for denoised lines up to $\nu$; it says nothing about lines the denoiser removed, and it treats two lines that differ only in case as one.
-It also assumes unit text is stored in full.
-The frozen implementation used for the experiments in this paper caps a unit at 2{,}200 characters and a line at 200, so we measured coverage directly instead of assuming it: 99.90\% of the 79{,}710 distinct (route, line) pairs on Enterprise and 99.96\% of 38{,}869 on Web are present in a stored unit, and 99.86\% and 99.96\% of adjacent pairs (Appendix~\ref{app:archive}).
-The shortfall comes from the unit cap. Lines are compared after the 200-character cut, which affects 0.42\% and 0.15\% of raw lines; their tails survive only in the raw archive. The released library sizes each window to fit before it marks anything as covered, so the invariant holds exactly there, and it ships an independent audit that lists any miss.
+Theorem~\ref{thm:bigram} establishes coverage-preserving compilation for normalised unigrams and adjacent pairs (2-grams) of denoised lines.
+It says nothing about lines the denoiser removed, and it treats two lines that differ only in case as one.
+It gives no guarantee for higher-order sequences, repeated occurrences or global visit order.
+
+For example, suppose the history contains a visit with the consecutive lines $A\to B\to C$.
+When the gate processes this window, suppose two stored units from other visits to the same route already contain $A\to B\to D$ and $E\to B\to C$.
+All three lines are in $S_1(r)$, and both $(A,B)$ and $(B,C)$ are in $S_2(r)$.
+The gate therefore skips the window $A\to B\to C$.
+The two stored units are compatible with a history in which that trigram never occurred. A reader examining only these compiled windows cannot deduce whether the three lines ever occurred consecutively. The raw archive preserves the original visit and resolves the ambiguity.
+This distinction between a source-preserving system and a coverage guarantee on its index matters whenever a question asks about a particular occurrence or a longer sequence.
+
+The theorem also assumes unit text is stored in full.
+The frozen implementation used for the experiments in this paper caps a unit at 2{,}200 characters and a line at 200, so we measured coverage directly.
+Stored units contain 99.90\% of the 79{,}710 distinct (route, line) pairs on Enterprise and 99.96\% of 38{,}869 on Web, and 99.86\% and 99.96\% of adjacent pairs (Appendix~\ref{app:archive}).
+The shortfall comes from the unit cap. Lines are compared after the 200-character cut, which affects 0.42\% and 0.15\% of raw lines. Their tails survive only in the raw archive.
+The released library sizes each window to fit before it marks anything as covered, so the invariant holds exactly there, and it ships an independent audit that lists any miss.
 
 \paragraph{What the gate buys.}
 Figure~\ref{fig:growth} in the appendix tracks the store as trajectories are ingested.
@@ -84,7 +97,7 @@ Four more unit kinds are built in the same pass, each addressing a question type
 A \code{diff} unit records the lines added and removed between two consecutive states together with the action that caused the change.
 An \code{edge} unit aggregates, per source route and action, the interactive controls that appear or disappear.
 A \code{schema} unit is the union over all visits to a route of its tabs, form fields with their flags, and table columns, with counts.
-A \code{proc} unit is a one-page timeline of a trajectory: goal, outcome and the ordered routes and actions.
+A \code{proc} unit is a one-page timeline of a trajectory containing its goal, outcome and ordered routes and actions.
 Every \code{ui} unit is headed by a readable form of its route (\code{change\_request\_list.do} becomes ``change request list''), the page title and the nearest heading.
 The whole pass takes under eight seconds per archive on one CPU core and produces a store of 23.4\,MB and 11.1\,MB on disk, 29\% and 17\% of the raw text.
 
@@ -94,23 +107,23 @@ The whole pass takes under eight seconds per archive on one CPU core and produce
 Questions name pages by function (``the customer edit page''), while logs name them by URL.
 They also ask about procedures that are spread over several episodes.
 Two additions use a language model at write time, still without seeing any question.
-First, for each route the model reads the schema and sample units and proposes a page name, an entity type and a short list of capabilities; this text is \emph{prepended} to the route's units as a retrieval prefix and never replaces a line.
-Second, for each trajectory the model writes a structured playbook (workflow name, modules in order, rules, steps, lesson) from the goal, the outcome, the agent's notes and any prose that is rare across the archive (document frequency at most 15\% of trajectories, which separates a knowledge-base article from a site footer); playbooks that share vocabulary are clustered and merged into a standard operating procedure.
+First, for each route the model reads the schema and sample units and proposes a page name, an entity type and a short list of capabilities. This text is \emph{prepended} to the route's units as a retrieval prefix and never replaces a line.
+Second, for each trajectory the model writes a structured playbook (workflow name, modules in order, rules, steps, lesson) from the goal, the outcome, the agent's notes and any prose that is rare across the archive (document frequency at most 15\% of trajectories, which separates a knowledge-base article from a site footer). Playbooks that share vocabulary are clustered and merged into a standard operating procedure.
 In our experiments the same 4B model that reads also writes these, at a cost of 452 and 272 calls per archive and less than 1\,MB of added text.
 We call the store without this pass \mca{} (atomic) and the store with it \mc{}.
-Section~\ref{sec:results_small} shows that the pass helps less than we expected, and we report it that way.
+Section~\ref{sec:results_small} measures the incremental benefit of this pass.
 
 \subsection{Reading}
 \label{sec:read}
 
 \paragraph{Retrieval with a quota per unit kind.}
-All arms in this paper share one retrieval stack: BM25~\citep{robertson2009bm25} and a dense encoder fused by reciprocal rank~\citep{cormack2009rrf}, then a cross-encoder reranker.
-Ranking all unit kinds in one list lets long \code{diff} units crowd out short \code{ui} and \code{schema} units, so \mc{} retrieves each kind separately and fills a fixed quota: page content first, then schemas, then transitions, then procedure units, nine units in all.
+The compiled arms share a retrieval stack of BM25~\citep{robertson2009bm25} and a dense encoder fused by reciprocal rank~\citep{cormack2009rrf}, followed by a cross-encoder reranker.
+Ranking all unit kinds in one list lets long \code{diff} units crowd out short \code{ui} and \code{schema} units, so \mc{} retrieves each kind separately and fills a fixed quota. Page content comes first, then schemas, transitions and procedure units, nine units in all.
 When a question reads like a procedure question the order changes to favour procedure units.
 
 \paragraph{Exact tools.}
-Three cheap operations run on the raw archive, not on the store.
-If the question quotes a literal, the reader's harness searches every state for it and reports either the matching states or the fact that it occurs nowhere, which is the strongest evidence a false-premise question can receive.
+Three cheap operations supplement retrieval without an additional model call.
+If the question quotes a literal, the reader's harness searches every raw state for it and reports either the matching states or the fact that it occurs nowhere, which is strong evidence for evaluating a false premise.
 If the question asks what lies between two labels, the harness returns the sibling lines between them.
 If the question compares several named pages, one unit per name is guaranteed a place.
 
@@ -121,7 +134,7 @@ On Locked-302 the packet averages 5{,}269 prompt tokens.
 \paragraph{An optional second call that can only add.}
 Two of our earlier designs motivated a restriction (Section~\ref{sec:verify}).
 A verifier that wrote notes for the answerer made a frontier reader worse on one of two stores, and a verifier allowed to delete retrieved units gave a 4B reader nothing we could resolve while removing evidence it could not get back.
-\mcver{} therefore gives the verifier a narrow interface: it reads the packet and returns the indices of units to move to the front and up to three tool calls (search, fetch a route's units, exact search, siblings between).
+\mcver{} therefore gives the verifier a narrow interface. It reads the packet and returns the indices of units to move to the front and up to three tool calls (search, fetch a route's units, exact search, siblings between).
 The harness executes the calls, places new and promoted units first, keeps the rest behind them, and calls the answerer in a fresh context.
 
 \begin{proposition}[What the verifier can change]
@@ -129,6 +142,6 @@ The harness executes the calls, places new and promoted units first, keeps the r
 Let $U_0$ be the retrieved units, $\pi\subseteq U_0$ the promoted ones and $U_{\mathrm{gap}}$ the units returned by the verifier's tool calls. The answerer's evidence is $\mathrm{dedup}(U_{\mathrm{gap}}\oplus\pi\oplus(U_0\setminus\pi))$ cut to the packet budget, together with tool results. Then (a) the answerer's input contains no free text written by the verifier other than the query strings echoed inside tool results, and (b) whenever the budget does not bind, every unit of $U_0$ is still present.
 \end{proposition}
 
-The statement is immediate from the construction; we spell it out because both clauses carry a caveat.
+The statement follows directly from the construction. Both clauses carry a caveat.
 When the budget binds, promoted units can displace units from the tail of $U_0$.
-And in the frozen run the exact-search result repeats the pattern it was asked for, a short string chosen by the verifier; the released library suppresses it.
+In the frozen run the exact-search result repeats the pattern it was asked for, a short string chosen by the verifier. The released library suppresses it.

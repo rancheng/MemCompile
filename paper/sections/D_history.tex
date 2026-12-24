@@ -8,42 +8,48 @@ We describe the path because the order of events determines how the held-out res
 \label{app:chronology}
 
 \paragraph{Phase 1: a frontier study.}
-We first evaluated ten retrieval and memory designs with \gpt{} on all 422 questions (4{,}220 runs; Table~\ref{tab:frontier_full}).
+We first evaluated ten retrieval and memory designs with \gpt{} on all 422 questions (4{,}220 runs, Table~\ref{tab:frontier_full}).
+These runs included all 165 Web and 137 Enterprise questions subsequently designated as Locked-302.
 The prose memory used here took 499 and 427 write-time calls per archive (about 11\,M and 9\,M prompt tokens).
-The outcome was not what we set out to show: a reader that navigates the raw archive with no memory at all matched our memory designs, and a verifier step made things worse.
+The outcome differed from our expectation. A reader that navigates the raw archive with no additional memory matched our memory designs, and a verifier step made things worse.
 
 \paragraph{Phases 2--4: a small reader, and three designs that did not transfer.}
 We moved to \qwen{} served locally and built, in turn, a deterministic parser with a sibling-between index, a compiled store of per-route manifests and action edges, and a three-level store written by an agent with tool access to the archive and a check that rejected unsupported statements.
-On the Enterprise development questions the second of these looked strong: 19 of 43 answerable items (44.2\%) against 10 of 43 (23.3\%) for RAG+CoT, although four prompt revisions of the same design had ranged from 16 to 19.
-We then froze the code and ran seven arms on the 137 Enterprise held-out questions.
+On the Enterprise development questions the second of these looked strong, with 19 of 43 answerable items (44.2\%) against 10 of 43 (23.3\%) for RAG+CoT, although four prompt revisions of the same design had ranged from 16 to 19.
+In Phase~4 we froze the code and ran seven 4B arms on the 137 Enterprise held-out questions.
 Every arm, including ours, landed between 22.4\% and 28.6\% on answerable items (Table~\ref{tab:per_domain}).
 A 21-point development lead had become a one-point deficit.
 
 \paragraph{Phase 5: diagnosis.}
 Looking for what the arms had in common, we found that the retrieval arms and the manifest designs read from an index of 6{,}000-character state prefixes, and that the arms with recorded packets handed the reader 26k to 34k characters of page text.
 The measurements in Section~\ref{sec:setting} followed.
-That diagnosis was partly right. A later recomputation from the raw records (Appendix~\ref{app:failures}) shows that two of the seven arms did not use the prefix index, that the arms agreed on a score and not on which questions they answered, and that reading from the packet failed about as often as retrieval into it.
+That diagnosis was partly right. A later recomputation from the raw records (Appendix~\ref{app:failures}) shows that two of the seven arms did not use the prefix index, that the arms agreed on a score without agreeing on which questions they answered, and that reading from the packet failed about as often as retrieval into it.
 
 \paragraph{Phase 6: \mc{} on the development split.}
-Three iterations on the 120 development questions produced the present design (Table~\ref{tab:dev_ladder}): full-depth compilation with the gate; then the optional model pass, quota retrieval, the additive verifier and a fix for empty answers; then control-edge units and the unquoted ``between'' tool.
-The last iteration's prompt contained a strongly worded warning against abstaining; in that iteration accuracy on answerable development items rose by 3.6 points and fell on false-premise items by 25, although the same iteration also changed the store, so the effect cannot be assigned to the sentence alone.
+Three iterations on the 120 development questions produced the present design (Table~\ref{tab:dev_ladder}). The first introduced full-depth compilation with the gate. The second added the optional model pass, quota retrieval, the additive verifier and a fix for empty answers. The third added control-edge units and the unquoted ``between'' tool.
+The last iteration's prompt contained a strongly worded warning against abstaining. In that iteration accuracy on answerable development items rose by 3.6 points and fell on false-premise items by 25, although the same iteration also changed the store, so the effect cannot be assigned to the sentence alone.
 We removed that sentence and froze everything else.
 The frozen configuration is therefore the third iteration's store and retrieval with the second iteration's answer prompt, a combination that was not itself run on the development split before freezing.
 
 \paragraph{Phase 7: held-out evaluation.}
-With hashes of the 15 source files recorded and the primary endpoint written down, we ran all arms on Locked-302.
+With hashes of the 15 source files recorded and the primary endpoint written down, we ran the frozen 4B comparison on Locked-302.
+This was the first evaluation of the 165 Web held-out questions by any 4B arm or \mc{} design.
 
 \paragraph{What this means for the held-out numbers.}
-The 165 Web held-out questions were not used by any arm before Phase 7.
-The 137 Enterprise held-out questions were seen in Phase 4, by earlier designs and by the baselines, before \mc{} existed.
-No \mc{} design choice was tuned on them, but the decision to abandon the earlier designs and to look for a common cause was a reaction to those results.
+The holdout status is specific to the development process being evaluated.
+Phase~1 ran all ten frontier (\gpt{}) arms on all 422 questions, including the 165 Web held-out questions.
+Before Phase~7, those 165 questions had never been evaluated or inspected by any 4B (\qwen{}) arm or any \mc{} design.
+The 137 Enterprise held-out questions had already been evaluated in Phase~4 by earlier 4B designs and by their baselines, before \mc{} existed.
+No \mc{} design choice was tuned directly on them, but the decision to abandon the earlier designs and to look for a common cause was a reaction to those results.
 We therefore report the Web subset separately wherever it matters (Section~\ref{sec:results_small}, Table~\ref{tab:web_only}).
+It is the cleaner holdout for the small-reader and compiler development process. The frontier comparisons on that subset reuse questions evaluated in Phase~1.
 
 \begin{table}[h]
 \centering
-\caption{\textbf{Development history on the 120 development questions (4B reader).} Answerable items only ($n$ = 43 Enterprise, 41 Web); correct counts in parentheses. ``Hard prune'' lets the verifier delete retrieved units; ``additive'' is the design of Section~\ref{sec:read}. The frozen configuration combines iteration 3's store with iteration 2's prompt.}
+\caption{\textbf{Development history on the 120 development questions (4B reader).} Answerable items only ($n$ = 43 Enterprise, 41 Web), with correct counts in parentheses. ``Hard prune'' lets the verifier delete retrieved units. ``Additive'' is the design of Section~\ref{sec:read}. The frozen configuration combines iteration 3's store with iteration 2's prompt.}
 \label{tab:dev_ladder}
 \tablefont
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 \textbf{Iteration} & \textbf{Arm} & \textbf{Enterprise} & \textbf{Web} & \textbf{Both} \\
@@ -62,7 +68,7 @@ We therefore report the Web subset separately wherever it matters (Section~\ref{
 3 & \mc{}, one call & 60.5 (26) & 39.0 (16) & 50.0 (42) \\
 3 & \mcver{}, additive & 62.8 (27) & 41.5 (17) & 52.4 (44) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Ten things that went wrong}
@@ -72,15 +78,15 @@ Table~\ref{tab:pitfalls} lists the failures we consider most likely to recur in 
 Three deserve a sentence more than the table allows.
 
 \emph{The prefix (row 1)} cost us three designs.
-Nothing failed loudly: retrieval returned plausible states, readers produced plausible answers, and development scores moved.
-The signal we acted on was that several designs converged on the same held-out number; Appendix~\ref{app:fail:cross} shows that this signal was weaker than we took it to be, since three of the seven arms share a packet builder and the arms agree on few questions.
+Nothing failed loudly. Retrieval returned plausible states, readers produced plausible answers, and development scores moved.
+The signal we acted on was that several designs converged on the same held-out number. Appendix~\ref{app:fail:cross} shows that this signal was weaker than we took it to be, since three of the seven arms share a packet builder and the arms agree on few questions.
 
 \emph{The development split (row 3)} misled us by 22 points on 43 items.
-A Wilson interval on 19 of 43 spans 30\% to 59\%, and prompt revisions alone moved the count between 16 and 19. The lead was never established; we read it as established because it agreed with what we hoped.
+A Wilson interval on 19 of 43 spans 30\% to 59\%, and prompt revisions alone moved the count between 16 and 19. The lead was never established. We read it as established because it agreed with what we hoped.
 
-\emph{Empty answers (row 5)} looked like a reasoning failure and were a formatting failure.
+\emph{Empty answers (row 5)} initially looked like a reasoning failure.
 The 4B reader wrote a correct refutation in its reasoning field and left the answer field empty, which the benchmark scores as wrong.
-We found it only by reading raw outputs.
+We found this formatting failure only by reading raw outputs.
 
 \begin{table}[h]
 \centering
@@ -88,20 +94,21 @@ We found it only by reading raw outputs.
 \label{tab:pitfalls}
 \footnotesize
 \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}r>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
 \toprule
  & \textbf{Failure} & \textbf{How it showed} & \textbf{Change} \\
 \midrule
 1 & Indexing a 6{,}000-char prefix of each state & Seven arms (three of them sharing a packet builder) scored 22--29\% on held-out Enterprise answerable items & Compile all lines of every state \\
 2 & Verifier output given to the answerer in place of recent observations & Frontier reader lost 5.0 points held-out ($p$ = 0.011) & Verifier returns indices and tool calls only \\
-3 & Trusting a small development split & +20.9 points on 43 items became $-$1.0 on 98 held-out items & Freeze, then test on the larger split; report intervals \\
-4 & Letting a 4B verifier delete retrieved units & 23 to 20 of 43 on one Enterprise store ($+3/{-}6$, not resolved; $+1$ item on the other store); median packet 8--13k chars & Promote, never delete \\
-5 & Empty answer field on refutations & 0 of 19 false-premise Web items correct, 13 of 60 answers empty, 12 of them complete output with a filled reasoning field & Examples in the prompt; recover the refutation from the reasoning field \\
-6 & Line numbers inside deduplication hashes; fixed windows & 19{,}330 Enterprise units; gold unit ranked 77--175 by BM25 for route-named pages & Normalise before hashing; bigram gate; readable route names \\
-7 & One ranked list for all unit kinds; a 26-line cap on diffs & Long diff units displaced short page units; opened menus cut off & Quota per kind; separate control-edge units \\
-8 & Output cap too small for write-time JSON & 44 of 100 playbooks produced; 56 truncated and retried & Cap raised from 520 to 1{,}400 tokens; shorter lists requested \\
+3 & Trusting a small development split & +20.9 points on 43 items became $-$1.0 on 98 held-out items & Freeze, then test on the larger split and report intervals \\
+4 & Letting a 4B verifier delete retrieved units & 23 to 20 of 43 on one Enterprise store ($+3/{-}6$, unresolved, $+1$ item on the other store), median packet 8--13k chars & Promote, never delete \\
+5 & Empty answer field on refutations & 0 of 19 false-premise Web items correct, 13 of 60 answers empty, 12 of them complete output with a filled reasoning field & Examples in the prompt and recovery of the refutation from the reasoning field \\
+6 & Line numbers inside deduplication hashes and fixed windows & 19{,}330 Enterprise units, gold unit ranked 77--175 by BM25 for route-named pages & Normalise before hashing, use the bigram gate and readable route names \\
+7 & One ranked list for all unit kinds and a 26-line cap on diffs & Long diff units displaced short page units, opened menus cut off & Quota per kind and separate control-edge units \\
+8 & Output cap too small for write-time JSON & 44 of 100 playbooks produced, 56 truncated and retried & Cap raised from 520 to 1{,}400 tokens and shorter lists requested \\
 9 & A 4B model as judge of refutations & Manual check found word-for-word matches graded wrong & Exact-match items are the primary endpoint \\
-10 & A strongly worded prompt sentence & +3.6 points on answerable, $-$25.0 on false-premise items; a store change shipped in the same iteration & Sentence removed before freezing; cause not separable \\
+10 & A strongly worded prompt sentence & +3.6 points on answerable, $-$25.0 on false-premise items, a store change shipped in the same iteration & Sentence removed before freezing, cause not separable \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}

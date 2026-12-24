@@ -1,13 +1,82 @@
-\subsection{A frontier reader: navigation wins, and compilation does not replace it}
+\subsection{Reader capability and the marginal value of compilation}
 \label{sec:frontier}
 
-The study began with a frontier reader, and its results frame what a compiled store is for.
+Does the same memory design help one reader and hurt another?
+We first test this question with exactly one model call per arm, using the same questions for both readers.
+We then examine navigation, where differences in tool budgets and interface reliability complicate the comparison.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Held-out results with the frontier reader (\gpt{}, Locked-302).} Tokens are prompt tokens per question net of cache hits. The ten upper rows are frozen arms from the first phase of the study. The last two rows, added afterwards under a written protocol, give the frontier reader the same compiled packets the 4B reader received ($^{\dagger}$post hoc).}
+\caption{\textbf{Paired one-call interaction on Locked-302 answerable questions.} Each reader's $\Delta$ is the accuracy of \mca{} minus the indicated raw-retrieval control. All differences and 95\% paired bootstrap intervals are in percentage points. The interaction is $\mathrm{DiD}=\Delta_{\mathrm{4B}}-\Delta_{\mathrm{frontier}}$. The final column gives two-sided paired sign-flip $p$-values for the interaction. Panel B changes only the 4B control. The interaction analysis is post hoc.}
+\label{tab:onecall_interaction}
+\tablefont\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrcr@{}}
+\toprule
+\textbf{Domain} & $n$ & $\Delta_{\mathrm{4B}}$ & $\Delta_{\mathrm{frontier}}$ & \textbf{DiD} & \textbf{95\% CI for DiD} & $p$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{A. Same comparator for both readers (\mca{} versus RAG)}} \\
+\rowmc Web & 112 & $+14.29$ & $-11.61$ & $\mathbf{+25.89}$ & $[+13.39,+37.50]$ & $0.00020$ \\
+Enterprise & 98 & $+14.29$ & $+15.31$ & $-1.02$ & $[-13.27,+11.22]$ & $1.0$ \\
+All answerable & 210 & $+14.29$ & $+0.95$ & $\mathbf{+13.33}$ & $[+4.76,+21.90]$ & $0.0053$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{B. Prompt-matched 4B control (4B RAG+CoT, frontier RAG)}} \\
+\rowmc Web & 112 & $+7.14$ & $-11.61$ & $\mathbf{+18.75}$ & $[+8.93,+28.57]$ & $0.00080$ \\
+Enterprise & 98 & $+16.33$ & $+15.31$ & $+1.02$ & $[-10.20,+12.24]$ & $1.0$ \\
+All answerable & 210 & $+11.43$ & $+0.95$ & $\mathbf{+10.48}$ & $[+2.86,+18.10]$ & $0.0093$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{A paired test of reader dependence.}
+For each question $i$ and reader $c$, let $d_{ic}$ be the correctness indicator for deterministic \mca{} minus that for raw RAG.
+The per-question interaction is $z_i=d_{i,\mathrm{4B}}-d_{i,\mathrm{frontier}}$. Its mean estimates the difference in marginal value,
+\[
+  \widehat{\mathrm{DiD}}=\frac{1}{n}\sum_{i=1}^{n}z_i
+  =\widehat{\Delta}_{\mathrm{4B}}-\widehat{\Delta}_{\mathrm{frontier}}.
+\]
+We computed this post hoc from the frozen \code{locked302\_per\_item.csv} records, pairing the \code{v6\_atomic\_1call} and \code{hybrid\_rerank\_raw} arms within each reader and item.
+We resampled questions jointly across all four outcomes for 20{,}000 paired bootstrap draws (seed 20261224) and used a two-sided paired sign-flip permutation test on $z_i$.
+Table~\ref{tab:onecall_interaction} reports the resulting interactions, calculated before rounding the individual gains.
+Every arm issues exactly one model call. No model-driven tool steps or tool-call schemas enter this comparison. Prompt lengths, representation and reader training can still differ.
+
+\paragraph{A one-call crossover on Web.}
+On the 112 Web answerable questions, the 4B reader gains $14.29\pp$ from compilation ($+29/{-}13$ discordant outcomes, $p=0.020$, 95\% CI $[+3.57,+25.00]$).
+The frontier reader loses $11.61\pp$ on the same questions ($+8/{-}21$, $p=0.024$, 95\% CI $[-20.54,-2.68]$).
+The paired interaction is $+25.89\pp$ ($t=4.19$, 95\% CI $[+13.39,+37.50]$, $p=0.00020$).
+This directly tests the difference between the gains rather than inferring an interaction from separate tests for the two readers.
+
+On the 98 Enterprise answerable questions, the 4B gain is $+14.29\pp$ ($+25/{-}11$, $p=0.029$) and the frontier gain is $+15.31\pp$ ($+26/{-}11$, $p=0.020$).
+The interaction is $-1.02\pp$ (95\% CI $[-13.27,+11.22]$, $p=1.0$). The point estimates are nearly identical, although the interval permits meaningful differences.
+Across all 210 answerable questions, the gains are $+14.29\pp$ for 4B ($+54/{-}24$, $p=0.00090$) and $+0.95\pp$ for the frontier reader ($+34/{-}32$, $p=0.902$).
+The interaction is $+13.33\pp$ ($t=2.97$, 95\% CI $[+4.76,+21.90]$, $p=0.0053$).
+
+\paragraph{Controlling the 4B prompt.}
+The original 4B RAG and \mca{} arms differ in their answer prompts. Panel B substitutes the prompt-matched 4B RAG+CoT baseline and retains the frontier RAG baseline, since the frontier arm did not run RAG+CoT.
+The Web interaction remains $+18.75\pp$ (95\% CI $[+8.93,+28.57]$, $p=0.00080$), with gains of $+7.14\pp$ for 4B and $-11.61\pp$ for the frontier reader.
+On Enterprise, $+16.33\pp$ and $+15.31\pp$ give an interaction of $+1.02\pp$ (95\% CI $[-10.20,+12.24]$, $p=1.0$).
+The pooled interaction remains $+10.48\pp$ (95\% CI $[+2.86,+18.10]$, $p=0.0093$), from gains of $+11.43\pp$ and $+0.95\pp$.
+Thus the Web crossover survives the stricter available prompt control, although the two readers lack a fully crossed prompt comparison.
+
+\paragraph{Why the domains differ.}
+The packet audit in Section~\ref{sec:dissect} suggests a mechanism.
+On Enterprise, indexing the first 6{,}000 characters of each state excludes much of the evidence. Compilation raises gold-phrase presence from 45 to 61 of 72 phrase items. Recovering missing observations can help either reader.
+On Web, the raw-prefix and compiled packets already contain the phrase on 60 and 59 of 84 items respectively.
+Here the compact, structured representation helps the 4B reader while the frontier reader does better with the larger raw packet. The resulting single-call interaction ranges from $+18.8\pp$ to $+25.9\pp$ across the two controls ($p<0.001$ for each).
+Phrase presence is a diagnostic on a subset, and similar aggregate counts need not refer to identical questions. The audit supports this interpretation without isolating every effect of retrieval and representation.
+
+\paragraph{Including false-premise questions.}
+With the same RAG comparator as in Panel A, the 4B gain on all 165 Web questions is $+23.03\pp$ and the frontier gain is $-4.24\pp$.
+The interaction is $+27.27\pp$ (95\% CI $[+16.97,+37.58]$, $p=5.0\times10^{-5}$).
+Across all 302 items the interaction is $+14.90\pp$ (95\% CI $[+7.28,+22.85]$, $p=0.00040$).
+We give priority to answerable questions because false-premise scoring also depends on refutation format and model judgement.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Held-out results with the frontier reader (\gpt{}, Locked-302).} Tokens are prompt tokens per question net of cache hits. The ten upper rows are frozen arms from the first phase of the study, evaluated on all 422 questions and reported here on Locked-302. The last two rows, added afterwards under a written protocol, give the frontier reader the same compiled packets the 4B reader received ($^{\dagger}$post hoc).}
 \label{tab:frontier_locked}
 \tablefont\setlength{\tabcolsep}{3.6pt}
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccrrr}
 \toprule
 \textbf{Arm} & \textbf{Answerable} & \textbf{All} & \textbf{False premise} & \textbf{Calls} & \textbf{Tokens} & \textbf{Time} \\
@@ -28,53 +97,55 @@ Prose memory + tools, recursive & 86.2 & 86.1 & \textbf{85.9} & 5.1 & 63{,}224 &
 \rowmc \mca{} packets, one call$^{\dagger}$ & 59.5 & 60.9 & 64.1 & 1 & 6{,}974 & 36 \\
 \rowmc \mc{} packets, one call$^{\dagger}$ & 59.5 & 62.6 & 69.6 & 1 & 7{,}733 & 34 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{With a frontier reader, the arms that can navigate win by thirty points.}
-Table~\ref{tab:frontier_locked} has two tiers.
+Table~\ref{tab:frontier_locked} has two tiers among the original retrieval and memory arms.
 Arms that read prefix states or prose, in one call or iteratively, reach 44\% to 57\% on all items.
 Arms that may take several tool steps over the raw archive, searching, paging through full states and running exact searches, reach 81\% to 87\%.
-The best arm has no memory at all: the raw agent answers 262 of 302, against 168 for one-shot RAG ($+31.1$ points; $+104/{-}10$).
-A prose memory layered on the same tools neither helps nor hurts (260 of 302 for both write strategies).
+The raw agent answers 262 of 302, against 168 for one-shot RAG ($+31.1$ points, $+104/{-}10$).
+A prose memory layered on the same tools gives 260 of 302 for both write strategies.
 A prose memory \emph{without} the tools scores below one-shot RAG.
-For this reader the decisive resource is access to the full raw record over several steps, and it pays for that with about 65{,}000 prompt tokens and a minute per question.
+For this reader the best observed configuration uses full raw records over several steps, at a cost of about 65{,}000 prompt tokens and a minute per question.
 
 \paragraph{Compiled packets, read by the frontier model.}
-The frozen experiments left one cell empty: what a frontier reader does with the compiled store.
-After the main results were known we filled it, with the frozen reader code and stores and with two hypotheses written down beforehand (Appendix~\ref{app:posthoc}): that compiled packets would beat one-shot RAG for this reader (H1), and that the raw agent would still beat compiled packets (H2).
-The primary arm was the deterministic store, \mca{}; the store with the model pass, written by the 4B model, was a secondary arm.
+The original frontier experiments left one cell empty, namely how the frontier reader would perform with the compiled store.
+After the main results were known we filled it with the frozen reader code and stores and with two hypotheses written down beforehand (Appendix~\ref{app:posthoc}). We expected compiled packets to beat one-shot RAG for this reader (H1), and the raw agent to beat compiled packets (H2).
+The primary arm was the deterministic store, \mca{}. The store with the model pass, written by the 4B model, was a secondary arm.
 The packets are the ones the 4B reader received (all 604 packet lengths match the frozen run).
+These two advance hypotheses are distinct from the subsequent paired interaction analysis in Table~\ref{tab:onecall_interaction}.
 
-H2 held: 60.9\% for compiled packets against 86.8\% for the raw agent ($-25.8$ points; $+5/{-}83$).
+H2 held. Compiled packets scored 60.9\% against 86.8\% for the raw agent ($-25.8$ points, $+5/{-}83$).
 \textbf{H1 did not hold.}
-Compiled packets lead RAG by 5.3 points on all items, with an interval of $[-1.0, 11.6]$ and $p=0.13$, and by 1.0 on answerable items ($p=0.90$).
-The pooled figure hides opposite effects in the two domains: on Enterprise compiled packets are better by 16.8 points ($+38/{-}15$, $p=0.002$), and on Web answerable items they are \emph{worse} by 11.6 ($+8/{-}21$, $p=0.024$).
-A frontier reader can make use of ten 6{,}000-character raw states, and where those happen to contain the answer a larger raw packet can beat a smaller compiled one. Section~\ref{sec:dissect} gives a likely reason: on Web the prefix packet and the compiled packet contain the answer string equally often, so only a reader that struggles with raw states benefits from the compiled form.
-The secondary arm tells the same story with one difference: \mc{} packets tie RAG on answerable items (the same 125 of 210 as \mca{}) and lead it by 7.0 points on all items ($[0.7, 13.2]$, $p=0.042$), the extra margin coming from judged false-premise items.
+Compiled packets lead RAG by 5.3 points on all items, with an interval of $[-1.0,11.6]$ and $p=0.13$, and by 1.0 on answerable items ($p=0.90$).
+The pooled figure hides opposite effects across domains. On all Enterprise items compiled packets are better by 16.8 points ($+38/{-}15$, $p=0.002$), and on Web answerable items they are \emph{worse} by 11.6 ($+8/{-}21$, $p=0.024$).
+A frontier reader can make use of ten 6{,}000-character raw states, and where those happen to contain the answer a larger raw packet can beat a smaller compiled one (Section~\ref{sec:dissect}).
+The secondary arm, \mc{}, scores the same 125 of 210 as \mca{} on answerable items, close to RAG, and leads RAG by 7.0 points on all items ($[0.7,13.2]$, $p=0.042$). The extra margin comes from judged false-premise items.
 One nominal pass out of four tests, on the secondary arm and the judged endpoint, does not rescue H1.
-By the falsifier we wrote down, we do not claim that compilation helps a strong reader.
+By the falsifier we wrote down, we do not claim general superiority of compilation for the frontier reader.
 
 \begin{figure}[t]
 \centering
 \input{figures/fig_crossover}
-\caption{\textbf{The same four designs under two readers} (answerable items, Locked-302). The raw agent is the worst design for the 4B reader and the best for the frontier reader; compiled one-call packets are the best for the 4B reader and tie with RAG for the frontier reader. The 4B agents have a shorter tool budget than the frontier agents (two steps against six), so the two orange endpoints differ in harness as well as in model.}
+\caption{\textbf{The same four designs under two readers} (answerable items, Locked-302). The raw agent is the worst design for the 4B reader and the best for the frontier reader. Compiled one-call packets are the best of these four for the 4B reader and close to RAG for the frontier reader. The orange endpoints differ in harness and tool budget (two steps against six). Table~\ref{tab:onecall_interaction} compares the one-call arms without these navigation confounds.}
 \label{fig:crossover}
 \end{figure}
 
-\paragraph{The crossover.}
+\paragraph{The navigation crossover is confounded.}
 Figure~\ref{fig:crossover} puts the two readers side by side on the designs that were run on both.
-The ordering reverses.
-For the 4B reader: compiled packets 49.0\%, RAG 34.8\%, prose memory with tools 32.9\%, raw agent 30.0\%.
-For the frontier reader: raw agent 87.6\%, prose memory with tools 86.2\%, compiled packets 59.5\%, RAG 58.6\%.
-Giving a reader the means to navigate is worth 28 points to the frontier model over its best one-call arm and is worth less than nothing to the 4B model.
-Compiling the packet is worth 14 points to the 4B model and about one to the frontier model.
-The two readers differ in more than size, and the 4B agent had two tool steps where the frontier agent had six, so this is an observation about two systems and not a law about capacity.
-The one like-for-like comparison we have, the same two-step harness on 60 Enterprise development questions, gives 45 correct for the frontier model and 13 for the 4B model, and an inspection of the 4B agent's tool calls shows malformed or empty calls where the frontier model issues none (Appendix~\ref{app:fail:rawagent}).
-The reversal is therefore real for these systems, and part of it is an interface failure that a better harness might remove; but it is enough to show that ``which memory design is best'' has no answer that is independent of the reader.
+For the 4B reader, the ordering is compiled packets 49.0\%, RAG 34.8\%, prose memory with tools 32.9\%, raw agent 30.0\%.
+For the frontier reader it is raw agent 87.6\%, prose memory with tools 86.2\%, compiled packets 59.5\%, RAG 58.6\%.
+Navigation leads the frontier model's best one-call arm by 28 points and falls behind the 4B model's one-call arms. Compilation gains about 14 points for the 4B reader and about one for the frontier reader.
+
+The navigating agents differ in both reader and harness. The 4B agent had two tool steps and averaged 19{,}239 prompt tokens, against six steps and 64{,}938 tokens for the frontier agent.
+In the 4B run, 43\% of tool calls failed or returned empty results. Of 585 calls, 95 failed because the interface expected \code{arguments} where the model supplied \code{args}.
+The audit also identified 56 of 59 \code{UNKNOWN} formatting losses on false-premise items (Appendix~\ref{app:fail:rawagent}).
+With the same two-step harness on 60 Enterprise development questions, the frontier model answers 45 correctly and the 4B model 13. The inspection finds malformed or empty calls for the 4B agent where the frontier model issues none.
+These observations describe two deployed systems. A repaired interface and matched budgets could change the navigation ordering, so we draw the reader-dependent representation result from the one-call comparison.
 
 \paragraph{The same evidence, two readers.}
-Because the packets are identical, the comparison between the two \mca{} rows isolates the reading step.
-On the 210 answerable items both readers are right on 90 and both wrong on 72; the frontier reader alone is right on 35 and the 4B reader alone on 13.
-So a much stronger reader converts the same evidence into 10.5 more points, and for a third of the questions no reader we tried could answer from the packet.
-That third is the cost of answering in one shot from eleven units, and it is what multi-step navigation recovers.
+Because the \mca{} packets are identical, comparing the two readers on those packets isolates the reading step from evidence selection.
+On the 210 answerable items both readers are right on 90 and both wrong on 72. The frontier reader alone is right on 35 and the 4B reader alone on 13.
+The frontier reader converts the same evidence into 10.5 more points, while a third of the questions defeat both readers.
+This residual includes questions whose answers may be absent from the one-shot packet of eleven units and questions on which both readers fail to use available evidence. Multi-step navigation can search for additional observations, at the larger online cost reported above.

@@ -1,4 +1,4 @@
-\begin{thebibliography}{37}
+\begin{thebibliography}{40}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -54,6 +54,11 @@ Bradley Efron and Robert~J. Tibshirani.
 \newblock \emph{An Introduction to the Bootstrap}.
 \newblock Chapman \& Hall, 1993.
 
+\bibitem[Guo and Guo(2026)]{guo2026filtering}
+Tian-Hao Guo and Chong-Yao Guo.
+\newblock Agent memory as rate-limited filtering.
+\newblock \emph{arXiv preprint arXiv:2611.02361}, November 2026.
+
 \bibitem[Guti{\'e}rrez et~al.(2024)Guti{\'e}rrez, Shu, Gu, Yasunaga, and
   Su]{gutierrez2024hipporag}
 Bernal~Jim{\'e}nez Guti{\'e}rrez, Yiheng Shu, Yu~Gu, Michihiro Yasunaga, and
@@ -63,12 +68,21 @@ Bernal~Jim{\'e}nez Guti{\'e}rrez, Yiheng Shu, Yu~Gu, Michihiro Yasunaga, and
 \newblock In \emph{Advances in Neural Information Processing Systems
   (NeurIPS)}, volume~37, pages 59532--59569, 2024.
 
-\bibitem[He et~al.(2026)He, Zhoubian, Yang, Wen, Wang, Hu, Yang, Zhang, Nie,
-  Han, and Zhai]{he2026memorytax}
+\bibitem[He et~al.(2026{\natexlab{a}})He, Zhoubian, Yang, Wen, Wang, Hu, Yang,
+  Zhang, Nie, Han, and Zhai]{he2026memorytax}
 Xuan He, Sining Zhoubian, Ruozhen Yang, Yuhao Wen, Zhineng Wang, Yuyang Hu,
   Ke~Yang, Yuyu Zhang, Ping Nie, Jiawei Han, and ChengXiang Zhai.
 \newblock Memory tax: Dissecting the net value of agent memory.
-\newblock \emph{arXiv preprint arXiv:2610.34073}, October 2026.
+\newblock \emph{arXiv preprint arXiv:2610.34073}, October 2026{\natexlab{a}}.
+
+\bibitem[He et~al.(2026{\natexlab{b}})He, Wang, Zhi, Hu, Chen, Yin, Chen, Wu,
+  Ouyang, Wang, Pei, McAuley, Choi, and Pentland]{he2026memoryarena}
+Zexue He, Yu~Wang, Churan Zhi, Yuanzhe Hu, Tzu-Ping Chen, Lang Yin, Ze~Chen,
+  Tong~Arthur Wu, Siru Ouyang, Zihan Wang, Jiaxin Pei, Julian McAuley, Yejin
+  Choi, and Alex Pentland.
+\newblock {MemoryArena}: Benchmarking agent memory in interdependent
+  multi-session agentic tasks.
+\newblock \emph{arXiv preprint arXiv:2602.16313}, 2026{\natexlab{b}}.
 
 \bibitem[Hong et~al.(2025)Hong, Troynikov, and Huber]{hong2025contextrot}
 Kelly Hong, Anton Troynikov, and Jeff Huber.
@@ -260,6 +274,12 @@ An~Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen
   Yu, Chang Gao, Chengen Huang, Chenxu Lv, et~al.
 \newblock {Qwen3} technical report.
 \newblock \emph{arXiv preprint arXiv:2505.09388}, 2025.
+
+\bibitem[Zhang and Ma(2026)]{zhang2026memarena}
+Jiadong Zhang and Xiaosong Ma.
+\newblock {MemArena}: An ego-centric benchmark for on-device agentic personal
+  memory assistants at scale.
+\newblock \emph{arXiv preprint arXiv:2608.02613}, 2026.
 
 \bibitem[Zhang et~al.(2025)Zhang, Li, Long, Zhang, Lin, Yang, Xie, Yang, Liu,
   Lin, Huang, and Zhou]{zhang2025qwen3emb}
