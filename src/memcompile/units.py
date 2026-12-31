@@ -16,13 +16,38 @@ _STOPWORDS = frozenset({
 })
 
 
+_CJK_RUN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
+
+
+def _cjk_bigrams(text: str) -> list[str]:
+    """Character bigrams for CJK runs.
+
+    FTS5's unicode61 tokenizer treats a whole CJK run as one token, so a
+    Chinese query term almost never equals a document token and retrieval
+    returns nothing. Indexing and querying CJK bigrams restores recall
+    without a segmentation dependency.
+    """
+    terms: list[str] = []
+    for run in _CJK_RUN.findall(text):
+        if len(run) == 1:
+            terms.append(run)
+        else:
+            terms.extend(run[i:i + 2] for i in range(len(run) - 1))
+    return terms
+
+
 def _query_terms(query: str) -> list[str]:
     raw = re.findall(r"[^\W_]+", query.casefold())
     # Prefer informative terms (digits, long identifiers, non-stopwords)
     kept = [w for w in dict.fromkeys(raw) if len(w) >= 2 and (w not in _STOPWORDS or any(c.isdigit() for c in w))]
     if not kept:
         kept = list(dict.fromkeys(raw))
-    return kept[:32]
+    # Replace whole-CJK-run terms with bigrams (see _cjk_bigrams).
+    terms = [w for w in kept if not _CJK_RUN.fullmatch(w)]
+    for w in _cjk_bigrams(query):
+        if w not in terms:
+            terms.append(w)
+    return terms[:32]
 
 
 class UnitStore:
@@ -88,6 +113,13 @@ class UnitStore:
 
         def _do() -> None:
             for u in units:
+                bigrams = _cjk_bigrams(u.searchable_text)
+                if bigrams:
+                    u = CompiledUnit(
+                        unit_id=u.unit_id, kind=u.kind, ref=u.ref,
+                        searchable_text=u.searchable_text + " " + " ".join(bigrams),
+                        compiler_version=u.compiler_version, score=u.score,
+                    )
                 cur = db.execute(
                     """INSERT OR IGNORE INTO compiled_units(
                         namespace, unit_id, turn_seq, record_id, kind, thread, offset,
